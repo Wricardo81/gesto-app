@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Definir nova senha | BitsAgenda
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="./css/recuperacao-senha.css?v=1"
+    >
+</head>
+
+<body>
+    <main class="auth-shell">
+        <section class="auth-card">
+            <div class="auth-marca">
+                <span class="auth-dot"></span>
+                BitsAgenda
+            </div>
+
+            <h1>
+                Defina uma nova senha
+            </h1>
+
+            <p class="auth-subtitulo">
+                Crie uma senha nova para recuperar
+                o acesso ao seu painel.
+            </p>
+
+            <div
+                id="aviso-token-invalido"
+                class="auth-aviso-token"
+                role="alert"
+            >
+                Este link de recuperacao esta
+                incompleto. Solicite um novo link
+                pela tela de recuperacao.
+            </div>
+
+            <form
+                id="form-redefinir-senha"
+                class="auth-form"
+            >
+                <div class="auth-campo">
+                    <label for="nova-senha">
+                        Nova senha
+                    </label>
+
+                    <div class="auth-senha-wrap">
+                        <input
+                            id="nova-senha"
+                            class="auth-input"
+                            type="password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="btn-toggle-nova-senha"
+                            class="auth-toggle"
+                            aria-label="Mostrar nova senha"
+                            aria-pressed="false"
+                        >
+                            Mostrar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-campo">
+                    <label for="confirmar-nova-senha">
+                        Confirmar nova senha
+                    </label>
+
+                    <div class="auth-senha-wrap">
+                        <input
+                            id="confirmar-nova-senha"
+                            class="auth-input"
+                            type="password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="btn-toggle-confirmar-senha"
+                            class="auth-toggle"
+                            aria-label="Mostrar confirmacao da senha"
+                            aria-pressed="false"
+                        >
+                            Mostrar
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    id="mensagem-redefinicao"
+                    class="auth-mensagem"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+                <button
+                    id="btn-redefinir-senha"
+                    class="auth-submit"
+                    type="submit"
+                >
+                    Salvar nova senha
+                </button>
+            </form>
+
+            <a
+                href="./esqueci-senha.html"
+                class="auth-voltar"
+            >
+                Solicitar outro link
+            </a>
+        </section>
+    </main>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/recuperacao-senha.js?v=1"></script>
+</body>
+</html>

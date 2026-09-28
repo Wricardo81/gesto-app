@@ -1,0 +1,251 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    color-scheme: dark;
+    font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+        radial-gradient(
+            circle at top,
+            rgba(100, 255, 218, 0.08),
+            transparent 34%
+        ),
+        #07111f;
+    color: #f8fafc;
+}
+
+.auth-shell {
+    width: min(100%, 470px);
+}
+
+.auth-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 28px;
+    padding: 30px;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 31, 50, 0.97),
+            rgba(8, 20, 34, 0.98)
+        );
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.34);
+}
+
+.auth-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #64ffda,
+            transparent
+        );
+    opacity: 0.75;
+}
+
+.auth-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    color: #64ffda;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+}
+
+.auth-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #64ffda;
+    box-shadow:
+        0 0 20px rgba(100, 255, 218, 0.7);
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.55rem, 5vw, 2.05rem);
+    line-height: 1.12;
+}
+
+.auth-subtitulo {
+    margin: 12px 0 24px;
+    color: #94a3b8;
+    line-height: 1.6;
+    font-size: 0.94rem;
+}
+
+.auth-form {
+    display: grid;
+    gap: 16px;
+}
+
+.auth-campo {
+    display: grid;
+    gap: 8px;
+}
+
+.auth-campo label {
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.auth-input {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: rgba(2, 12, 23, 0.58);
+    color: #f8fafc;
+    font: inherit;
+    outline: none;
+}
+
+.auth-input:focus {
+    border-color: rgba(100, 255, 218, 0.48);
+    box-shadow:
+        0 0 0 3px rgba(100, 255, 218, 0.07);
+}
+
+.auth-senha-wrap {
+    position: relative;
+}
+
+.auth-senha-wrap .auth-input {
+    padding-right: 88px;
+}
+
+.auth-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    min-width: 70px;
+    min-height: 32px;
+    border: 1px solid rgba(100, 255, 218, 0.18);
+    border-radius: 10px;
+    background: rgba(100, 255, 218, 0.05);
+    color: #64ffda;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.auth-submit {
+    min-height: 50px;
+    border: 0;
+    border-radius: 14px;
+    padding: 12px 18px;
+    background:
+        linear-gradient(
+            135deg,
+            #64ffda,
+            #38d9c4
+        );
+    color: #05201d;
+    font: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    transition:
+        transform 160ms ease,
+        opacity 160ms ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.auth-submit:disabled {
+    cursor: wait;
+    opacity: 0.62;
+}
+
+.auth-mensagem {
+    display: none;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.auth-mensagem.ativo {
+    display: block;
+}
+
+.auth-mensagem.sucesso {
+    border: 1px solid rgba(100, 255, 218, 0.19);
+    background: rgba(100, 255, 218, 0.07);
+    color: #a7f3d0;
+}
+
+.auth-mensagem.erro {
+    border: 1px solid rgba(248, 113, 113, 0.22);
+    background: rgba(248, 113, 113, 0.07);
+    color: #fecaca;
+}
+
+.auth-voltar {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-voltar:hover {
+    color: #64ffda;
+}
+
+.auth-aviso-token {
+    display: none;
+    margin-bottom: 18px;
+    border: 1px solid rgba(248, 113, 113, 0.22);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: rgba(248, 113, 113, 0.06);
+    color: #fecaca;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.auth-aviso-token.ativo {
+    display: block;
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 14px;
+    }
+
+    .auth-card {
+        border-radius: 22px;
+        padding: 24px 18px;
+    }
+}

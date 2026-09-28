@@ -9925,3 +9925,32 @@ tr[data-segmento-crm="risco"]
     outline: 2px solid rgba(100, 255, 218, 0.55);
     outline-offset: 2px;
 }
+
+
+/* AUTH 2.0 - RECUPERACAO LINK */
+
+.link-recuperar-senha {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    color: #64ffda;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    opacity: 0.88;
+    transition:
+        opacity 160ms ease,
+        transform 160ms ease;
+}
+
+.link-recuperar-senha:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+.link-recuperar-senha:focus-visible {
+    outline: 2px solid rgba(100, 255, 218, 0.55);
+    outline-offset: 4px;
+    border-radius: 6px;
+}

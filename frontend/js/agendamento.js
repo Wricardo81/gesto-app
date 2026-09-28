@@ -1514,18 +1514,20 @@ async function confirmarAgendamento() {
         );
 
 
+        resetarFluxoAgendamento();
+
+        mostrarEtapaPublica(
+            "etapa-servico"
+        );
+
         exibirMensagem(
-            `Agendamento confirmado para ${dados.data} às ${dados.horario}.`,
+            `Agendamento confirmado para ${dados.data} \u00e0s ${dados.horario}. Voc\u00ea pode acompanhar este e outros agendamentos em "Meus agendamentos".`,
             "sucesso"
         );
 
-        resetarFluxoAgendamento();
-
         setTimeout(() => {
             limparMensagem();
-        }, 4000);
-
-        await buscarHorariosLivres();
+        }, 7000);
 
     } catch (erro) {
         console.error(erro);

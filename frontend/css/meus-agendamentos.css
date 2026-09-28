@@ -773,3 +773,165 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* AREA DO CLIENTE 2.0 - 5.3 */
+
+.agendamento-identidade {
+    min-width: 0;
+}
+
+
+.agendamento-data-destaque {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+
+.agendamento-data-principal,
+.agendamento-horario-principal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 31px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 900;
+}
+
+
+.agendamento-data-principal {
+    border: 1px solid
+        rgba(100, 255, 218, 0.20);
+    background:
+        rgba(100, 255, 218, 0.055);
+    color: #c7fff0;
+}
+
+
+.agendamento-horario-principal {
+    border: 1px solid
+        rgba(57, 239, 116, 0.22);
+    background:
+        rgba(57, 239, 116, 0.07);
+    color: #8af5a8;
+}
+
+
+.politica-agendamento {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 13px;
+    padding: 11px 12px;
+    border: 1px solid
+        rgba(148, 163, 184, 0.10);
+    border-radius: 12px;
+    background:
+        rgba(255, 255, 255, 0.018);
+    color: #91a3ae;
+    font-size: 0.76rem;
+    line-height: 1.45;
+}
+
+
+.politica-icone {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background:
+        rgba(100, 255, 218, 0.07);
+    color: #64ffda;
+    font-size: 0.68rem;
+    font-weight: 900;
+}
+
+
+.btn-repetir-agendamento {
+    min-height: 39px;
+    padding: 9px 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid
+        rgba(57, 239, 116, 0.30);
+    border-radius: 12px;
+    background:
+        rgba(57, 239, 116, 0.075);
+    color: #a6f7ba;
+    text-decoration: none;
+    font-size: 0.77rem;
+    font-weight: 900;
+    transition:
+        transform 150ms ease,
+        border-color 150ms ease,
+        background 150ms ease;
+}
+
+
+.btn-repetir-agendamento:hover {
+    transform: translateY(-1px);
+    border-color:
+        rgba(57, 239, 116, 0.55);
+    background:
+        rgba(57, 239, 116, 0.12);
+}
+
+
+.motivo-cancelamento-cliente {
+    margin-top: 11px;
+    padding: 11px 12px;
+    border: 1px solid
+        rgba(248, 113, 113, 0.14);
+    border-radius: 12px;
+    background:
+        rgba(239, 68, 68, 0.035);
+}
+
+
+.motivo-cancelamento-cliente small {
+    display: block;
+    margin-bottom: 4px;
+    color: #a88080;
+    font-size: 0.65rem;
+}
+
+
+.motivo-cancelamento-cliente strong {
+    color: #d8b1b1;
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+
+.acoes-card {
+    margin-top: 13px;
+}
+
+
+@media (max-width: 480px) {
+    .agendamento-data-destaque {
+        width: 100%;
+    }
+
+    .agendamento-data-principal,
+    .agendamento-horario-principal {
+        justify-content: center;
+        flex: 1 1 auto;
+    }
+
+    .acoes-card {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .btn-repetir-agendamento,
+    .btn-cancelar-cliente {
+        width: 100%;
+    }
+}

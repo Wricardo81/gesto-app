@@ -188,6 +188,158 @@ function agendamentoEhFuturoConfirmado(agendamento) {
 }
 
 
+function criarUrlNovoAgendamentoCliente() {
+    return (
+        `./agendamento.html?tenant=${encodeURIComponent(tenantSlug)}`
+    );
+}
+
+
+function criarHtmlAcoesAgendamentoCliente(
+    agendamento,
+    status,
+    podeCancelar,
+    codigoPublico
+) {
+    const statusNormalizado = String(
+        status || "confirmado"
+    ).toLowerCase();
+
+    if (
+        statusNormalizado === "confirmado"
+        && podeCancelar
+        && codigoPublico
+    ) {
+        return `
+            <button
+                type="button"
+                class="btn-cancelar-cliente"
+                onclick="abrirModalCancelamento('${codigoPublico}')"
+            >
+                Cancelar agendamento
+            </button>
+        `;
+    }
+
+    if (statusNormalizado === "concluido") {
+        return `
+            <a
+                href="${criarUrlNovoAgendamentoCliente()}"
+                class="btn-repetir-agendamento"
+            >
+                Agendar novamente
+            </a>
+        `;
+    }
+
+    if (
+        statusNormalizado === "cancelado"
+        || statusNormalizado === "faltou"
+    ) {
+        return `
+            <a
+                href="${criarUrlNovoAgendamentoCliente()}"
+                class="btn-repetir-agendamento"
+            >
+                Novo agendamento
+            </a>
+        `;
+    }
+
+    return "";
+}
+
+
+function criarTextoPoliticaAgendamentoCliente(
+    agendamento,
+    status,
+    podeCancelar
+) {
+    const statusNormalizado = String(
+        status || "confirmado"
+    ).toLowerCase();
+
+    if (
+        statusNormalizado === "confirmado"
+        && podeCancelar
+    ) {
+        return `
+            <span class="politica-icone" aria-hidden="true">
+                &#10003;
+            </span>
+
+            <span>
+                Cancelamento online ainda dispon&iacute;vel
+                para este agendamento.
+            </span>
+        `;
+    }
+
+    if (statusNormalizado === "confirmado") {
+        return `
+            <span class="politica-icone" aria-hidden="true">
+                &#8226;
+            </span>
+
+            <span>
+                A janela de cancelamento online
+                n&atilde;o est&aacute; mais dispon&iacute;vel.
+            </span>
+        `;
+    }
+
+    if (statusNormalizado === "concluido") {
+        return `
+            <span class="politica-icone" aria-hidden="true">
+                &#10003;
+            </span>
+
+            <span>
+                Atendimento conclu&iacute;do.
+                Voc&ecirc; pode agendar novamente.
+            </span>
+        `;
+    }
+
+    if (statusNormalizado === "cancelado") {
+        return `
+            <span class="politica-icone" aria-hidden="true">
+                &#215;
+            </span>
+
+            <span>
+                Este agendamento foi cancelado.
+            </span>
+        `;
+    }
+
+    if (statusNormalizado === "faltou") {
+        return `
+            <span class="politica-icone" aria-hidden="true">
+                !
+            </span>
+
+            <span>
+                Este atendimento foi registrado como falta.
+            </span>
+        `;
+    }
+
+    return `
+        <span class="politica-icone" aria-hidden="true">
+            &#8226;
+        </span>
+
+        <span>
+            ${
+                agendamento.motivo
+                || "Consulte o estabelecimento para mais informa&ccedil;&otilde;es."
+            }
+        </span>
+    `;
+}
+
+
 function criarHtmlCardAgendamento(
     agendamento,
     destaque = false
@@ -210,10 +362,23 @@ function criarHtmlCardAgendamento(
         ? " agendamento-card-destaque"
         : "";
 
+    const acoes = criarHtmlAcoesAgendamentoCliente(
+        agendamento,
+        status,
+        podeCancelar,
+        codigoPublico
+    );
+
+    const politica = criarTextoPoliticaAgendamentoCliente(
+        agendamento,
+        status,
+        podeCancelar
+    );
+
     return `
         <article class="agendamento-card${classeDestaque}">
             <div class="agendamento-topo">
-                <div>
+                <div class="agendamento-identidade">
                     ${
                         destaque
                             ? '<span class="card-kicker">Seu pr&oacute;ximo hor&aacute;rio</span>'
@@ -224,10 +389,17 @@ function criarHtmlCardAgendamento(
                         ${agendamento.servico || "-"}
                     </h3>
 
-                    <p>
-                        ${formatarDataBR(agendamento.data)}
-                        &agrave;s ${agendamento.horario || "-"}
-                    </p>
+                    <div class="agendamento-data-destaque">
+                        <span class="agendamento-data-principal">
+                            ${formatarDataBR(agendamento.data)}
+                        </span>
+
+                        <span
+                            class="agendamento-horario-principal"
+                        >
+                            ${agendamento.horario || "-"}
+                        </span>
+                    </div>
                 </div>
 
                 <span class="badge-status ${classeStatus(status)}">
@@ -238,6 +410,7 @@ function criarHtmlCardAgendamento(
             <div class="dados-grid">
                 <div class="dado">
                     <small>Profissional</small>
+
                     <strong>
                         ${agendamento.profissional || "-"}
                     </strong>
@@ -245,6 +418,7 @@ function criarHtmlCardAgendamento(
 
                 <div class="dado">
                     <small>Valor</small>
+
                     <strong>
                         ${formatarMoeda(agendamento.valor)}
                     </strong>
@@ -252,54 +426,45 @@ function criarHtmlCardAgendamento(
 
                 <div class="dado">
                     <small>C&oacute;digo</small>
+
                     <strong>
                         ${codigoPublico || "Indispon&iacute;vel"}
                     </strong>
                 </div>
             </div>
 
-            <p class="aviso-cancelamento">
-                ${
-                    podeCancelar
-                        ? "Este agendamento ainda pode ser cancelado online."
-                        : (
-                            agendamento.motivo
-                            || "Este agendamento n&atilde;o pode ser cancelado online."
-                        )
-                }
-            </p>
+            <div class="politica-agendamento">
+                ${politica}
+            </div>
 
             ${
                 agendamento.motivo_cancelamento
                     ? `
-                        <p class="aviso-cancelamento">
+                        <div class="motivo-cancelamento-cliente">
+                            <small>
+                                Motivo do cancelamento
+                            </small>
+
                             <strong>
-                                Motivo do cancelamento:
+                                ${agendamento.motivo_cancelamento}
                             </strong>
-                            ${agendamento.motivo_cancelamento}
-                        </p>
+                        </div>
                     `
                     : ""
             }
 
-            <div class="acoes-card">
-                <button
-                    type="button"
-                    class="btn-cancelar-cliente"
-                    ${
-                        podeCancelar && codigoPublico
-                            ? ""
-                            : "disabled"
-                    }
-                    onclick="abrirModalCancelamento('${codigoPublico}')"
-                >
-                    Cancelar agendamento
-                </button>
-            </div>
+            ${
+                acoes
+                    ? `
+                        <div class="acoes-card">
+                            ${acoes}
+                        </div>
+                    `
+                    : ""
+            }
         </article>
     `;
 }
-
 
 function classificarAgendamentoCliente(
     agendamento,
@@ -457,7 +622,7 @@ function renderizarEstadoVazioCliente() {
             </p>
 
             <a
-                href="./agendamento.html?tenant=${encodeURIComponent(tenantSlug)}"
+                href="${criarUrlNovoAgendamentoCliente()}"
                 class="btn-novo-agendamento"
             >
                 Fazer um novo agendamento
@@ -670,7 +835,7 @@ function renderizarAgendamentos(dados) {
 
     if (linkNovo) {
         linkNovo.href =
-            `./agendamento.html?tenant=${encodeURIComponent(tenantSlug)}`;
+            criarUrlNovoAgendamentoCliente();
     }
 
     painel.classList.add(

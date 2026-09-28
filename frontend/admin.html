@@ -7,7 +7,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/admin.css?v=141">
+    <link rel="stylesheet" href="./css/admin.css?v=142">
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -44,7 +44,26 @@
 
             <form onsubmit="realizarLogin(event)">
                 <input type="email" id="login-email" placeholder="Seu e-mail" required>
-                <input type="password" id="login-senha" placeholder="Sua senha" required>
+                <div class="campo-senha-login">
+                    <input
+                        type="password"
+                        id="login-senha"
+                        placeholder="Sua senha"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                    <button
+                        type="button"
+                        id="btn-toggle-login-senha"
+                        class="btn-toggle-senha"
+                        aria-label="Mostrar senha"
+                        aria-pressed="false"
+                        onclick="alternarVisibilidadeSenhaLogin()"
+                    >
+                        Mostrar
+                    </button>
+                </div>
 
                 <button type="submit" class="btn-login" id="btn-submit-login">
                     Entrar no Sistema
@@ -1700,7 +1719,7 @@
         <script src="./js/config.js?v=94"></script>
         <script src="./js/api.js?v=95"></script>
         <script src="./js/auth.js?v=95"></script>
-        <script src="./js/admin.js?v=142"></script>
+        <script src="./js/admin.js?v=143"></script>
         <script src="./js/pwa.js?v=1"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

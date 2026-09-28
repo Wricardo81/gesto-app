@@ -1422,6 +1422,53 @@ function sincronizarTenantAdminComToken() {
 }
 
 
+function alternarVisibilidadeSenhaLogin() {
+    const input = document.getElementById(
+        "login-senha"
+    );
+
+    const botao = document.getElementById(
+        "btn-toggle-login-senha"
+    );
+
+    if (!input || !botao) {
+        return;
+    }
+
+    const senhaVisivel = (
+        input.type === "text"
+    );
+
+    input.type = (
+        senhaVisivel
+            ? "password"
+            : "text"
+    );
+
+    botao.textContent = (
+        senhaVisivel
+            ? "Mostrar"
+            : "Ocultar"
+    );
+
+    botao.setAttribute(
+        "aria-label",
+        senhaVisivel
+            ? "Mostrar senha"
+            : "Ocultar senha"
+    );
+
+    botao.setAttribute(
+        "aria-pressed",
+        String(
+            !senhaVisivel
+        )
+    );
+
+    input.focus();
+}
+
+
 async function realizarLogin(event) {
     event.preventDefault();
 
@@ -11846,3 +11893,5 @@ window.atualizarStatusFilaEsperaAdmin = atualizarStatusFilaEsperaAdmin;
 window.criarEstruturaFilaEsperaAdmin = criarEstruturaFilaEsperaAdmin;
 
 iniciarFilaEsperaAdminQuandoDisponivel();
+
+window.alternarVisibilidadeSenhaLogin = alternarVisibilidadeSenhaLogin;

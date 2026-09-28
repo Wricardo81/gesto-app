@@ -9883,3 +9883,45 @@ tr[data-segmento-crm="risco"]
         min-height: auto;
     }
 }
+
+
+/* AUTH 2.0 - 6.1 */
+
+.campo-senha-login {
+    position: relative;
+    width: 100%;
+}
+
+.campo-senha-login #login-senha {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 88px;
+}
+
+.btn-toggle-senha {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    transform: translateY(-50%);
+    min-width: 68px;
+    min-height: 32px;
+    padding: 6px 9px;
+    border: 1px solid rgba(100, 255, 218, 0.22);
+    border-radius: 10px;
+    background: rgba(100, 255, 218, 0.06);
+    color: #64ffda;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.btn-toggle-senha:hover {
+    border-color: rgba(100, 255, 218, 0.45);
+    background: rgba(100, 255, 218, 0.11);
+}
+
+.btn-toggle-senha:focus-visible {
+    outline: 2px solid rgba(100, 255, 218, 0.55);
+    outline-offset: 2px;
+}

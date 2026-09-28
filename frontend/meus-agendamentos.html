@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Meus Agendamentos | BitsAgenda</title>
-    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=20" />
+    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=21" />
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -86,6 +86,27 @@
         <div id="resumo-agendamentos" class="resumo"></div>
 
         <div id="painel-resultados" class="painel-resultados">
+
+          <div class="barra-acoes-cliente">
+            <div>
+              <span class="barra-acoes-kicker">
+                Seus atendimentos
+              </span>
+
+              <strong>
+                Organize e acompanhe seus agendamentos
+              </strong>
+            </div>
+
+            <a
+              id="link-novo-agendamento"
+              href="./agendamento.html"
+              class="btn-novo-agendamento btn-novo-agendamento-topo"
+            >
+              Novo agendamento
+            </a>
+          </div>
+
           <section
             id="secao-proximo-agendamento"
             class="bloco-agendamentos bloco-proximo"
@@ -104,12 +125,86 @@
             <div id="proximo-agendamento"></div>
           </section>
 
-          <section class="bloco-agendamentos bloco-historico">
+          <section
+            id="secao-proximos"
+            class="bloco-agendamentos"
+          >
             <div class="bloco-agendamentos-topo">
               <div>
-                <span class="bloco-kicker">Sua jornada</span>
+                <span class="bloco-kicker">Agenda futura</span>
+                <h3>Pr&oacute;ximos</h3>
+              </div>
+
+              <span
+                id="contador-proximos"
+                class="contador-status"
+              >0</span>
+            </div>
+
+            <div
+              id="lista-proximos"
+              class="lista-agendamentos"
+            ></div>
+          </section>
+
+          <section
+            id="secao-concluidos"
+            class="bloco-agendamentos"
+          >
+            <div class="bloco-agendamentos-topo">
+              <div>
+                <span class="bloco-kicker">Hist&oacute;rico</span>
+                <h3>Conclu&iacute;dos</h3>
+              </div>
+
+              <span
+                id="contador-concluidos"
+                class="contador-status"
+              >0</span>
+            </div>
+
+            <div
+              id="lista-concluidos"
+              class="lista-agendamentos"
+            ></div>
+          </section>
+
+          <section
+            id="secao-cancelados"
+            class="bloco-agendamentos"
+          >
+            <div class="bloco-agendamentos-topo">
+              <div>
+                <span class="bloco-kicker">Hist&oacute;rico</span>
+                <h3>Cancelados e faltas</h3>
+              </div>
+
+              <span
+                id="contador-cancelados"
+                class="contador-status"
+              >0</span>
+            </div>
+
+            <div
+              id="lista-cancelados"
+              class="lista-agendamentos"
+            ></div>
+          </section>
+
+          <section
+            id="secao-outros"
+            class="bloco-agendamentos"
+          >
+            <div class="bloco-agendamentos-topo">
+              <div>
+                <span class="bloco-kicker">Outros registros</span>
                 <h3>Outros agendamentos</h3>
               </div>
+
+              <span
+                id="contador-outros"
+                class="contador-status"
+              >0</span>
             </div>
 
             <div
@@ -169,7 +264,7 @@
 
     <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=95"></script>
-    <script src="./js/meus-agendamentos.js?v=96"></script>
+    <script src="./js/meus-agendamentos.js?v=97"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
   </body>

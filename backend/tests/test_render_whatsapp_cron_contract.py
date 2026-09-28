@@ -23,99 +23,228 @@ def carregar_render_yaml() -> str:
     )
 
 
-def test_cron_whatsapp_aponta_para_executor_correto():
+def extrair_bloco_cron(
+    *,
+    nome: str,
+) -> str:
     texto = carregar_render_yaml()
 
-    assert (
-        "type: cron"
-        in texto
+    marcador = (
+        f"name: {nome}"
+    )
+
+    indice = texto.find(
+        marcador
+    )
+
+    assert indice >= 0
+
+    inicio = texto.rfind(
+        "  - type: cron",
+        0,
+        indice,
+    )
+
+    assert inicio >= 0
+
+    proximo = texto.find(
+        "\n  - type: cron",
+        indice,
+    )
+
+    if proximo < 0:
+        proximo = len(
+            texto
+        )
+
+    return texto[
+        inicio:proximo
+    ]
+
+
+def test_cron_outbox_aponta_para_executor_correto():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-outbox",
     )
 
     assert (
-        "name: gesto-app-whatsapp-outbox"
-        in texto
+        "type: cron"
+        in bloco
     )
 
     assert (
         "rootDir: backend"
-        in texto
+        in bloco
     )
 
     assert (
         "python scripts/executar_outbox_whatsapp.py --limite 50"
-        in texto
+        in bloco
+    )
+
+    assert (
+        'schedule: "* * * * *"'
+        in bloco
     )
 
 
-def test_cron_whatsapp_permanece_em_transporte_fake():
-    texto = carregar_render_yaml()
+def test_cron_outbox_permanece_em_transporte_fake():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-outbox",
+    )
 
     assert (
         "WHATSAPP_TRANSPORT_MODE"
-        in texto
-    )
-
-    linhas = [
-        linha.strip()
-        for linha in texto.splitlines()
-    ]
-
-    indice = linhas.index(
-        "- key: WHATSAPP_TRANSPORT_MODE"
+        in bloco
     )
 
     assert (
-        linhas[
-            indice + 1
-        ]
-        == "value: fake"
+        "value: fake"
+        in bloco
     )
 
 
-def test_cron_whatsapp_nao_possui_opt_in_ou_segredos_meta():
-    texto = carregar_render_yaml()
+def test_cron_outbox_nao_possui_opt_in_ou_segredos_meta():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-outbox",
+    )
 
     assert (
         "--permitir-meta"
-        not in texto
+        not in bloco
     )
 
     assert (
         "WHATSAPP_ACCESS_TOKEN"
-        not in texto
+        not in bloco
     )
 
     assert (
         "WHATSAPP_APP_SECRET"
-        not in texto
+        not in bloco
     )
 
     assert (
         "WHATSAPP_VERIFY_TOKEN"
-        not in texto
+        not in bloco
     )
 
 
-def test_cron_whatsapp_mantem_database_url_externa():
+def test_cron_outbox_mantem_database_url_externa():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-outbox",
+    )
+
+    assert (
+        "- key: DATABASE_URL"
+        in bloco
+    )
+
+    assert (
+        "sync: false"
+        in bloco
+    )
+
+
+def test_cron_lembretes_aponta_para_enfileirador():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-lembretes",
+    )
+
+    assert (
+        "type: cron"
+        in bloco
+    )
+
+    assert (
+        "rootDir: backend"
+        in bloco
+    )
+
+    assert (
+        "python scripts/enfileirar_lembretes_whatsapp.py"
+        in bloco
+    )
+
+    assert (
+        'schedule: "0 * * * *"'
+        in bloco
+    )
+
+
+def test_cron_lembretes_nao_processa_outbox():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-lembretes",
+    )
+
+    assert (
+        "executar_outbox_whatsapp.py"
+        not in bloco
+    )
+
+    assert (
+        "--processar-outbox"
+        not in bloco
+    )
+
+    assert (
+        "--permitir-meta"
+        not in bloco
+    )
+
+
+def test_cron_lembretes_permanece_em_transporte_fake():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-lembretes",
+    )
+
+    assert (
+        "WHATSAPP_TRANSPORT_MODE"
+        in bloco
+    )
+
+    assert (
+        "value: fake"
+        in bloco
+    )
+
+
+def test_cron_lembretes_mantem_database_url_externa():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-whatsapp-lembretes",
+    )
+
+    assert (
+        "- key: DATABASE_URL"
+        in bloco
+    )
+
+    assert (
+        "sync: false"
+        in bloco
+    )
+
+
+def test_render_declara_exatamente_dois_crons_whatsapp():
     texto = carregar_render_yaml()
 
-    linhas = [
-        linha.strip()
-        for linha in texto.splitlines()
-    ]
-
-    indice = linhas.index(
-        "- key: DATABASE_URL"
+    assert (
+        texto.count(
+            "type: cron"
+        )
+        == 2
     )
 
     assert (
-        linhas[
-            indice + 1
-        ]
-        == "sync: false"
+        texto.count(
+            "name: gesto-app-whatsapp-outbox"
+        )
+        == 1
     )
 
     assert (
-        "schedule: \"* * * * *\""
-        in texto
+        texto.count(
+            "name: gesto-app-whatsapp-lembretes"
+        )
+        == 1
     )

@@ -13,3 +13,19 @@ services:
         value: production
       - key: WHATSAPP_TRANSPORT_MODE
         value: fake
+
+
+  - type: cron
+    name: gesto-app-whatsapp-lembretes
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/enfileirar_lembretes_whatsapp.py
+    schedule: "0 * * * *"
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ENV
+        value: production
+      - key: WHATSAPP_TRANSPORT_MODE
+        value: fake

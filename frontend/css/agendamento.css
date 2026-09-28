@@ -676,3 +676,47 @@ line-height: 1;
         grid-column: auto;
     }
 }
+.etapa-agendamento {
+    position: relative;
+    transition:
+        transform 160ms ease,
+        opacity 160ms ease,
+        border-color 160ms ease,
+        background 160ms ease;
+}
+
+.etapa-agendamento.bloqueada {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.etapa-agendamento.disponivel:not(.ativa) {
+    opacity: 0.92;
+}
+
+.etapa-agendamento.concluida {
+    border-color: rgba(100, 255, 218, 0.32);
+}
+
+.etapa-agendamento.concluida::after {
+    content: "?";
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(100, 255, 218, 0.14);
+}
+
+.etapa-agendamento.ativa {
+    transform: translateY(-1px);
+}
+
+@media (max-width: 700px) {
+    .etapa-agendamento {
+        text-align: left;
+    }
+}

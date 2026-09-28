@@ -195,6 +195,7 @@ function atualizarBotaoFinalizar() {
 
     botao.disabled = !reservaCompleta;
 
+    atualizarEstadoEtapasPublicas();
     atualizarResumoAgendamentoPublico();
 }
 
@@ -272,6 +273,80 @@ function etapaPublicaPodeAbrir(etapaId) {
     }
 
     return false;
+}
+
+
+function etapaPublicaConcluida(etapaId) {
+    if (etapaId === "etapa-servico") {
+        return Boolean(
+            reserva.servico
+        );
+    }
+
+    if (etapaId === "etapa-profissional") {
+        return Boolean(
+            reserva.profissional
+        );
+    }
+
+    if (etapaId === "etapa-data") {
+        return Boolean(
+            reserva.data
+        );
+    }
+
+    if (etapaId === "etapa-horario") {
+        return Boolean(
+            reserva.horario
+        );
+    }
+
+    if (etapaId === "etapa-dados") {
+        return false;
+    }
+
+    return false;
+}
+
+
+function atualizarEstadoEtapasPublicas() {
+    const botoes = document.querySelectorAll(
+        ".etapa-agendamento"
+    );
+
+    botoes.forEach((botao) => {
+        const etapaId = botao.dataset.etapa;
+
+        const disponivel = etapaPublicaPodeAbrir(
+            etapaId
+        );
+
+        const concluida = etapaPublicaConcluida(
+            etapaId
+        );
+
+        botao.classList.toggle(
+            "concluida",
+            concluida
+        );
+
+        botao.classList.toggle(
+            "disponivel",
+            disponivel
+        );
+
+        botao.classList.toggle(
+            "bloqueada",
+            !disponivel
+        );
+
+        botao.setAttribute(
+            "aria-disabled",
+            String(
+                !disponivel
+            )
+        );
+    });
 }
 
 

@@ -1,9 +1,17 @@
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from database import SessaoLocal
 import models
-from security import verificar_senha, criar_token_acesso, obter_contexto_usuario_logado
+from security import (
+    verificar_senha,
+    gerar_hash_senha,
+    criar_token_acesso,
+    obter_contexto_usuario_logado,
+)
 
 router = APIRouter()
 
@@ -17,6 +25,85 @@ def get_db():
 class RequisicaoLogin(BaseModel):
     email: str
     senha: str
+
+
+
+class RequisicaoRecuperacaoSenha(BaseModel):
+    email: str
+
+
+class RequisicaoRedefinicaoSenha(BaseModel):
+    token: str
+    nova_senha: str
+
+MENSAGEM_RECUPERACAO_GENERICA = (
+    "Se o e-mail estiver cadastrado, "
+    "a solicitacao de recuperacao foi registrada."
+)
+
+RECUPERACAO_SENHA_EXPIRA_MINUTOS = 30
+RECUPERACAO_SENHA_MINIMO_CARACTERES = 8
+
+
+def normalizar_email_auth(
+    email: str,
+) -> str:
+    return str(
+        email or ""
+    ).strip().lower()
+
+
+def calcular_hash_token_recuperacao(
+    token: str,
+) -> str:
+    return hashlib.sha256(
+        str(
+            token
+        ).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+
+
+def gerar_token_recuperacao_senha() -> str:
+    return secrets.token_urlsafe(
+        32
+    )
+
+
+def agora_utc_sem_timezone() -> datetime:
+    return datetime.now(
+        UTC
+    ).replace(
+        tzinfo=None
+    )
+
+
+def invalidar_tokens_recuperacao_anteriores(
+    db: Session,
+    barbearia_id: int,
+    momento: datetime,
+) -> None:
+    (
+        db.query(
+            models.TokenRecuperacaoSenha
+        )
+        .filter(
+            models.TokenRecuperacaoSenha.barbearia_id
+            == barbearia_id,
+
+            models.TokenRecuperacaoSenha.usado_em
+            .is_(None),
+        )
+        .update(
+            {
+                models.TokenRecuperacaoSenha.usado_em:
+                    momento,
+            },
+            synchronize_session=False,
+        )
+    )
+
 
 @router.post("/api/auth/login")
 def fazer_login(
@@ -105,6 +192,191 @@ def fazer_login(
         "tenant_slug": usuario_operacional.barbearia_slug,
     }
 
+@router.post("/api/auth/recuperar-senha")
+def solicitar_recuperacao_senha(
+    dados: RequisicaoRecuperacaoSenha,
+    db: Session = Depends(get_db),
+):
+    email_normalizado = normalizar_email_auth(
+        dados.email
+    )
+
+    if not email_normalizado:
+        return {
+            "mensagem":
+                MENSAGEM_RECUPERACAO_GENERICA,
+        }
+
+    usuario = (
+        db.query(
+            models.Barbearia
+        )
+        .filter(
+            models.Barbearia.email
+            == email_normalizado
+        )
+        .first()
+    )
+
+    if (
+        not usuario
+        or not usuario.senha_hash
+    ):
+        return {
+            "mensagem":
+                MENSAGEM_RECUPERACAO_GENERICA,
+        }
+
+    agora = agora_utc_sem_timezone()
+
+    invalidar_tokens_recuperacao_anteriores(
+        db=db,
+        barbearia_id=usuario.id,
+        momento=agora,
+    )
+
+    token = gerar_token_recuperacao_senha()
+
+    token_hash = (
+        calcular_hash_token_recuperacao(
+            token
+        )
+    )
+
+    registro = models.TokenRecuperacaoSenha(
+        barbearia_id=usuario.id,
+        barbearia_slug=usuario.slug,
+        email=email_normalizado,
+        token_hash=token_hash,
+        criado_em=agora,
+        expira_em=(
+            agora
+            + timedelta(
+                minutes=
+                    RECUPERACAO_SENHA_EXPIRA_MINUTOS
+            )
+        ),
+        usado_em=None,
+    )
+
+    db.add(
+        registro
+    )
+
+    db.commit()
+
+    # O token em texto puro existe somente nesta
+    # requisicao. A entrega por e-mail sera conectada
+    # na proxima fatia. Nunca registrar esse valor em log.
+    _token_para_entrega = token
+
+    return {
+        "mensagem":
+            MENSAGEM_RECUPERACAO_GENERICA,
+    }
+
+
+@router.post("/api/auth/redefinir-senha")
+def redefinir_senha_com_token(
+    dados: RequisicaoRedefinicaoSenha,
+    db: Session = Depends(get_db),
+):
+    token = str(
+        dados.token or ""
+    ).strip()
+
+    nova_senha = str(
+        dados.nova_senha or ""
+    )
+
+    if not token:
+        raise HTTPException(
+            status_code=400,
+            detail="Token invalido ou expirado.",
+        )
+
+    if (
+        len(
+            nova_senha
+        )
+        < RECUPERACAO_SENHA_MINIMO_CARACTERES
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "A nova senha deve possuir "
+                "pelo menos 8 caracteres."
+            ),
+        )
+
+    token_hash = (
+        calcular_hash_token_recuperacao(
+            token
+        )
+    )
+
+    registro = (
+        db.query(
+            models.TokenRecuperacaoSenha
+        )
+        .filter(
+            models.TokenRecuperacaoSenha.token_hash
+            == token_hash
+        )
+        .with_for_update()
+        .first()
+    )
+
+    agora = agora_utc_sem_timezone()
+
+    if (
+        not registro
+        or registro.usado_em is not None
+        or registro.expira_em <= agora
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Token invalido ou expirado.",
+        )
+
+    usuario = (
+        db.query(
+            models.Barbearia
+        )
+        .filter(
+            models.Barbearia.id
+            == registro.barbearia_id,
+
+            models.Barbearia.slug
+            == registro.barbearia_slug,
+        )
+        .first()
+    )
+
+    if not usuario:
+        raise HTTPException(
+            status_code=400,
+            detail="Token invalido ou expirado.",
+        )
+
+    usuario.senha_hash = gerar_hash_senha(
+        nova_senha
+    )
+
+    invalidar_tokens_recuperacao_anteriores(
+        db=db,
+        barbearia_id=usuario.id,
+        momento=agora,
+    )
+
+    db.commit()
+
+    return {
+        "mensagem":
+            "Senha redefinida com sucesso.",
+    }
+
+
 @router.get("/api/auth/me")
 def obter_meu_contexto(
     contexto: dict = Depends(obter_contexto_usuario_logado),
@@ -174,4 +446,3 @@ def listar_perfis_operacionais(
             },
         ]
     }
-

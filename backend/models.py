@@ -356,6 +356,67 @@ class UsuarioOperacional(Base):
     criado_em = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+# ==========================================
+# AUTH 2.0 - TOKENS DE RECUPERACAO DE SENHA
+# ==========================================
+class TokenRecuperacaoSenha(Base):
+    __tablename__ = "tokens_recuperacao_senha"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_id = Column(
+        Integer,
+        ForeignKey("barbearias.id"),
+        nullable=False,
+        index=True,
+    )
+
+    barbearia_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    email = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    token_hash = Column(
+        String(64),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(
+            tzinfo=None
+        ),
+        nullable=False,
+    )
+
+    expira_em = Column(
+        DateTime,
+        nullable=False,
+        index=True,
+    )
+
+    usado_em = Column(
+        DateTime,
+        nullable=True,
+        index=True,
+    )
+
+
 class BloqueioAgenda(Base):
     __tablename__ = "bloqueios_agenda"
 
@@ -1040,4 +1101,3 @@ class OutboxMensagemWhatsApp(Base):
         nullable=True,
         index=True,
     )
-

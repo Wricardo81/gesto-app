@@ -1239,3 +1239,34 @@ body {
         width: 100%;
     }
 }
+
+/* REAGENDAMENTO SEGURO 1.0 - 5.5 */
+
+.horario-reagendamento-opcao.horario-atual {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border-style: dashed;
+    border-color: rgba(148, 163, 184, 0.16);
+    background: rgba(148, 163, 184, 0.035);
+    color: #71838f;
+    cursor: not-allowed;
+}
+
+.horario-reagendamento-opcao.horario-atual small {
+    color: #647782;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.btn-confirmar-reagendamento:disabled {
+    transform: none;
+}
+
+.modal-reagendamento-card:focus-within {
+    border-color: rgba(100, 255, 218, 0.25);
+}

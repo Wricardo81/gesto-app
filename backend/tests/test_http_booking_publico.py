@@ -1319,3 +1319,69 @@ def test_horarios_reagendamento_recusam_status_finalizado(
     )
 
     assert resposta.status_code == 403
+
+
+
+def test_reagendamento_publico_recusa_mesma_data_e_horario(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            horario="09:00",
+        )
+    )
+
+    resposta = client.put(
+        url_reagendamento(
+            original["codigo_publico"]
+        ),
+        json=payload_reagendamento(
+            data_alvo,
+            "09:00",
+        ),
+    )
+
+    assert resposta.status_code == 422
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(
+                models.Agendamento
+            )
+            .filter(
+                models.Agendamento.id
+                == original["id"]
+            )
+            .first()
+        )
+
+        assert agendamento is not None
+
+        assert (
+            agendamento.data
+            == data_alvo
+        )
+
+        assert (
+            agendamento.horario
+            == "09:00"
+        )
+
+    finally:
+        db.close()

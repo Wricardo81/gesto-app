@@ -699,7 +699,7 @@ line-height: 1;
 }
 
 .etapa-agendamento.concluida::after {
-    content: "?";
+    content: "\2713";
     display: inline-grid;
     place-items: center;
     width: 18px;

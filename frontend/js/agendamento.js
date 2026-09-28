@@ -116,6 +116,45 @@ function definirTextoResumo(
 }
 
 
+function atualizarRevisaoFinalAgendamento() {
+    definirTextoResumo(
+        "revisao-servico",
+        reserva.servico?.nome,
+        "-"
+    );
+
+    definirTextoResumo(
+        "revisao-profissional",
+        reserva.profissional?.nome,
+        "-"
+    );
+
+    definirTextoResumo(
+        "revisao-data",
+        formatarDataResumoPublico(
+            reserva.data
+        ),
+        "-"
+    );
+
+    definirTextoResumo(
+        "revisao-horario",
+        reserva.horario,
+        "-"
+    );
+
+    definirTextoResumo(
+        "revisao-total",
+        reserva.servico
+            ? formatarMoeda(
+                reserva.servico.preco
+            )
+            : "R$ 0,00",
+        "R$ 0,00"
+    );
+}
+
+
 function atualizarResumoAgendamentoPublico() {
     definirTextoResumo(
         "resumo-servico",
@@ -180,6 +219,8 @@ function atualizarResumoAgendamentoPublico() {
         "completo",
         completo
     );
+
+    atualizarRevisaoFinalAgendamento();
 }
 
 

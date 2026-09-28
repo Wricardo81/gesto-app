@@ -268,12 +268,182 @@ def horario_ainda_pode_ser_agendado(
     return horario_obj > agora
 
 
+def reagendar_agendamento_existente(
+    db: Session,
+    tenant_slug: str,
+    agendamento: models.Agendamento,
+    nova_data: str,
+    novo_horario: str,
+):
+    try:
+        data_formatada = datetime.strptime(
+            nova_data,
+            "%Y-%m-%d",
+        ).date()
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Data invalida. Utilize o formato YYYY-MM-DD.",
+        )
+
+    if data_formatada < date.today():
+        raise HTTPException(
+            status_code=422,
+            detail="Nao e possivel reagendar para uma data passada.",
+        )
+
+    try:
+        datetime.strptime(
+            novo_horario,
+            "%H:%M",
+        )
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Horario invalido. Utilize o formato HH:MM.",
+        )
+
+    data_atual = (
+        agendamento.data.isoformat()
+        if hasattr(
+            agendamento.data,
+            "isoformat",
+        )
+        else str(
+            agendamento.data
+        )
+    )
+
+    if (
+        data_atual == nova_data
+        and str(agendamento.horario) == novo_horario
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Escolha uma nova data ou horario "
+                "para reagendar."
+            ),
+        )
+
+    servico = (
+        db.query(
+            models.ServicoBarbearia
+        )
+        .filter(
+            models.ServicoBarbearia.barbearia_slug
+            == tenant_slug,
+
+            models.ServicoBarbearia.nome
+            == agendamento.servico,
+        )
+        .first()
+    )
+
+    if not servico:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Servico do agendamento "
+                "nao encontrado."
+            ),
+        )
+
+    profissional = (
+        db.query(
+            models.Profissional
+        )
+        .filter(
+            models.Profissional.barbearia_slug
+            == tenant_slug,
+
+            models.Profissional.nome
+            == agendamento.profissional,
+        )
+        .first()
+    )
+
+    if not profissional:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Profissional do agendamento "
+                "nao encontrado."
+            ),
+        )
+
+    profissional_apto = (
+        servico_profissional_service
+        .profissional_pode_executar_servico(
+            db=db,
+            tenant_slug=tenant_slug,
+            servico_id=servico.id,
+            profissional_id=profissional.id,
+        )
+    )
+
+    if not profissional_apto:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "O profissional nao esta mais "
+                "disponivel para este servico."
+            ),
+        )
+
+    (
+        agendamento_repository
+        .bloquear_agenda_profissional_dia(
+            db=db,
+            tenant_slug=tenant_slug,
+            profissional_nome=
+                profissional.nome,
+            data_agendamento=
+                data_formatada,
+        )
+    )
+
+    disponibilidade = obter_horarios_disponiveis(
+        db=db,
+        tenant_slug=tenant_slug,
+        data_agendamento=nova_data,
+        duracao_minutos=servico.duracao,
+        profissional_nome=profissional.nome,
+        agendamento_id_ignorar=agendamento.id,
+    )
+
+    if (
+        novo_horario
+        not in disponibilidade[
+            "horarios_disponiveis"
+        ]
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Horario indisponivel para este "
+                "servico e profissional."
+            ),
+        )
+
+    agendamento.data = data_formatada
+    agendamento.horario = novo_horario
+
+    db.commit()
+    db.refresh(
+        agendamento
+    )
+
+    return agendamento
+
+
 def obter_horarios_disponiveis(
     db: Session,
     tenant_slug: str,
     data_agendamento: str,
     duracao_minutos: int,
     profissional_nome: str,
+    agendamento_id_ignorar: int | None = None,
 ):
     if duracao_minutos <= 0:
         raise HTTPException(
@@ -312,7 +482,7 @@ def obter_horarios_disponiveis(
     abertura = config.hora_abertura if config else 9
     fechamento = config.hora_fechamento if config else 18
 
-    agendamentos = (
+    consulta_agendamentos = (
         db.query(models.Agendamento)
         .filter(
             models.Agendamento.barbearia_slug == tenant_slug,
@@ -320,8 +490,18 @@ def obter_horarios_disponiveis(
             models.Agendamento.data == data_alvo,
             models.Agendamento.status != "cancelado",
         )
-        .all()
     )
+
+    if agendamento_id_ignorar is not None:
+        consulta_agendamentos = (
+            consulta_agendamentos
+            .filter(
+                models.Agendamento.id
+                != agendamento_id_ignorar
+            )
+        )
+
+    agendamentos = consulta_agendamentos.all()
 
     bloqueios = (
         db.query(models.BloqueioAgenda)

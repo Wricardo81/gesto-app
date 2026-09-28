@@ -695,3 +695,500 @@ def test_agendamento_recusa_horario_que_ficou_ocupado(
     )
 
     assert detalhe
+
+
+
+def criar_agendamento_para_reagendamento(
+    Session,
+    data_alvo,
+    *,
+    horario="09:00",
+    telefone="81999999999",
+    status="confirmado",
+):
+    db = Session()
+
+    try:
+        agendamento = models.Agendamento(
+            codigo_publico="codigo-reagendamento",
+            barbearia_slug="tenant-booking",
+            cliente_nome="Cliente Booking",
+            servico="Corte",
+            profissional="Ana",
+            data=data_alvo,
+            horario=horario,
+            valor=50,
+            telefone_cliente=telefone,
+            status=status,
+        )
+
+        db.add(
+            agendamento
+        )
+
+        db.commit()
+        db.refresh(
+            agendamento
+        )
+
+        return {
+            "id":
+                agendamento.id,
+
+            "codigo_publico":
+                agendamento.codigo_publico,
+        }
+
+    finally:
+        db.close()
+
+
+def payload_reagendamento(
+    data_alvo,
+    horario,
+    telefone="81999999999",
+):
+    return {
+        "telefone_cliente":
+            telefone,
+
+        "data":
+            data_alvo.isoformat(),
+
+        "horario":
+            horario,
+    }
+
+
+def url_reagendamento(
+    codigo_publico,
+):
+    return (
+        "/api/tenant-booking/"
+        "agendamentos/publico/"
+        f"{codigo_publico}/reagendar"
+    )
+
+
+def test_gets_publicos_expoem_permissao_reagendamento(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+        )
+    )
+
+    lista = client.get(
+        "/api/tenant-booking/"
+        "agendamentos/publico"
+        "?telefone=81999999999"
+    )
+
+    assert lista.status_code == 200
+
+    agendamentos = lista.json()[
+        "agendamentos"
+    ]
+
+    assert len(agendamentos) == 1
+
+    assert (
+        agendamentos[0][
+            "pode_reagendar"
+        ]
+        is True
+    )
+
+    detalhe = client.get(
+        "/api/tenant-booking/"
+        "agendamentos/publico/"
+        + original["codigo_publico"]
+    )
+
+    assert detalhe.status_code == 200
+
+    assert (
+        detalhe.json()[
+            "agendamento"
+        ][
+            "pode_reagendar"
+        ]
+        is True
+    )
+
+
+def test_reagendamento_publico_valido_preserva_identidade(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            horario="09:00",
+        )
+    )
+
+    nova_data = (
+        data_alvo
+        + timedelta(days=1)
+    )
+
+    resposta = client.put(
+        url_reagendamento(
+            original["codigo_publico"]
+        ),
+        json=payload_reagendamento(
+            nova_data,
+            "10:00",
+        ),
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()[
+        "agendamento"
+    ]
+
+    assert (
+        dados["codigo_publico"]
+        == original["codigo_publico"]
+    )
+
+    assert (
+        dados["data"]
+        == nova_data.isoformat()
+    )
+
+    assert dados["horario"] == "10:00"
+    assert dados["servico"] == "Corte"
+    assert dados["profissional"] == "Ana"
+    assert dados["valor"] == 50
+
+    assert (
+        dados["pode_reagendar"]
+        is True
+    )
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(
+                models.Agendamento
+            )
+            .filter(
+                models.Agendamento.id
+                == original["id"]
+            )
+            .first()
+        )
+
+        assert agendamento is not None
+
+        assert (
+            agendamento.id
+            == original["id"]
+        )
+
+        assert (
+            agendamento.codigo_publico
+            == original["codigo_publico"]
+        )
+
+        assert agendamento.data == nova_data
+        assert agendamento.horario == "10:00"
+
+    finally:
+        db.close()
+
+
+def test_reagendamento_publico_recusa_telefone_incorreto(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+        )
+    )
+
+    resposta = client.put(
+        url_reagendamento(
+            original["codigo_publico"]
+        ),
+        json=payload_reagendamento(
+            data_alvo
+            + timedelta(days=1),
+
+            "10:00",
+
+            telefone=
+                "81900000000",
+        ),
+    )
+
+    assert resposta.status_code == 403
+
+
+def test_reagendamento_publico_recusa_horario_ocupado(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            horario="09:00",
+        )
+    )
+
+    db = Session()
+
+    try:
+        db.add(
+            models.Agendamento(
+                codigo_publico=
+                    "outro-codigo",
+
+                barbearia_slug=
+                    "tenant-booking",
+
+                cliente_nome=
+                    "Outro Cliente",
+
+                servico=
+                    "Corte",
+
+                profissional=
+                    "Ana",
+
+                data=
+                    data_alvo,
+
+                horario=
+                    "10:00",
+
+                valor=
+                    50,
+
+                telefone_cliente=
+                    "81977777777",
+
+                status=
+                    "confirmado",
+            )
+        )
+
+        db.commit()
+
+    finally:
+        db.close()
+
+    resposta = client.put(
+        url_reagendamento(
+            original["codigo_publico"]
+        ),
+        json=payload_reagendamento(
+            data_alvo,
+            "10:00",
+        ),
+    )
+
+    assert resposta.status_code == 409
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(
+                models.Agendamento
+            )
+            .filter(
+                models.Agendamento.id
+                == original["id"]
+            )
+            .first()
+        )
+
+        assert (
+            agendamento.horario
+            == "09:00"
+        )
+
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        "cancelado",
+        "concluido",
+        "faltou",
+    ],
+)
+def test_reagendamento_publico_recusa_status_finalizado(
+    ambiente_booking_publico,
+    status,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            status=status,
+        )
+    )
+
+    resposta = client.put(
+        url_reagendamento(
+            original["codigo_publico"]
+        ),
+        json=payload_reagendamento(
+            data_alvo
+            + timedelta(days=1),
+
+            "10:00",
+        ),
+    )
+
+    assert resposta.status_code == 403
+
+
+def test_disponibilidade_pode_ignorar_proprio_agendamento(
+    ambiente_booking_publico,
+):
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            horario="09:00",
+        )
+    )
+
+    db = Session()
+
+    try:
+        resultado_normal = (
+            agendamento_service
+            .obter_horarios_disponiveis(
+                db=db,
+                tenant_slug=
+                    "tenant-booking",
+
+                data_agendamento=
+                    data_alvo.isoformat(),
+
+                duracao_minutos=
+                    30,
+
+                profissional_nome=
+                    "Ana",
+            )
+        )
+
+        resultado_ignorando = (
+            agendamento_service
+            .obter_horarios_disponiveis(
+                db=db,
+                tenant_slug=
+                    "tenant-booking",
+
+                data_agendamento=
+                    data_alvo.isoformat(),
+
+                duracao_minutos=
+                    30,
+
+                profissional_nome=
+                    "Ana",
+
+                agendamento_id_ignorar=
+                    original["id"],
+            )
+        )
+
+        assert (
+            "09:00"
+            not in resultado_normal[
+                "horarios_disponiveis"
+            ]
+        )
+
+        assert (
+            "09:00"
+            in resultado_ignorando[
+                "horarios_disponiveis"
+            ]
+        )
+
+    finally:
+        db.close()

@@ -26,6 +26,12 @@ class CancelarAgendamentoCliente(BaseModel):
     telefone_cliente: str
     motivo_cancelamento: str | None = None
 
+
+class ReagendarAgendamentoCliente(BaseModel):
+    telefone_cliente: str
+    data: str
+    horario: str
+
 class AtualizarStatusAgendamento(BaseModel):
     status: str
 
@@ -235,6 +241,73 @@ def calcular_permissao_cancelamento_cliente(
         "pode_cancelar": True,
         "motivo": "",
     }
+
+def calcular_permissao_reagendamento_cliente(
+    agendamento: models.Agendamento,
+    limite_reagendamento_horas: int,
+) -> dict:
+    status = (
+        agendamento.status
+        or "confirmado"
+    )
+
+    agora = datetime.now()
+
+    data_hora_agendada = (
+        obter_data_hora_agendamento(
+            agendamento
+        )
+    )
+
+    if status == "cancelado":
+        return {
+            "pode_reagendar": False,
+            "motivo_reagendamento":
+                "Este agendamento ja esta cancelado.",
+        }
+
+    if status in [
+        "concluido",
+        "faltou",
+    ]:
+        return {
+            "pode_reagendar": False,
+            "motivo_reagendamento":
+                "Este agendamento nao pode mais ser reagendado.",
+        }
+
+    if agora >= data_hora_agendada:
+        return {
+            "pode_reagendar": False,
+            "motivo_reagendamento":
+                "Este agendamento ja passou.",
+        }
+
+    prazo_limite = (
+        data_hora_agendada
+        - timedelta(
+            hours=max(
+                0,
+                limite_reagendamento_horas,
+            )
+        )
+    )
+
+    if agora > prazo_limite:
+        return {
+            "pode_reagendar": False,
+            "motivo_reagendamento": (
+                "O prazo para reagendamento online "
+                "expirou. Entre em contato com "
+                "o estabelecimento."
+            ),
+        }
+
+    return {
+        "pode_reagendar": True,
+        "motivo_reagendamento": "",
+    }
+
 
 def serializar_agendamento_admin(
     agendamento: models.Agendamento,
@@ -640,6 +713,10 @@ def listar_agendamentos_cliente_publico(
                     agendamento,
                     limite_cancelamento_horas,
                 ),
+                **calcular_permissao_reagendamento_cliente(
+                    agendamento,
+                    limite_cancelamento_horas,
+                ),
             }
             for agendamento in agendamentos_cliente
         ],
@@ -679,6 +756,148 @@ def obter_agendamento_cliente_publico(
             **calcular_permissao_cancelamento_cliente(
                 agendamento,
                 limite_cancelamento_horas,
+            ),
+            **calcular_permissao_reagendamento_cliente(
+                agendamento,
+                limite_cancelamento_horas,
+            ),
+        },
+    }
+
+
+@router.put(
+    "/api/{tenant_slug}/agendamentos/publico/"
+    "{codigo_publico}/reagendar"
+)
+def reagendar_agendamento_cliente_publico(
+    tenant_slug: str,
+    codigo_publico: str,
+    dados: ReagendarAgendamentoCliente,
+    db: Session = Depends(get_db),
+):
+    empresa = (
+        db.query(
+            models.Barbearia
+        )
+        .filter(
+            models.Barbearia.slug
+            == tenant_slug
+        )
+        .first()
+    )
+
+    if not empresa:
+        raise HTTPException(
+            status_code=404,
+            detail="Estabelecimento nao encontrado.",
+        )
+
+    validar_empresa_pode_operar(
+        db=db,
+        empresa=empresa,
+    )
+
+    telefone_normalizado = (
+        normalizar_telefone_cliente(
+            dados.telefone_cliente
+        )
+    )
+
+    if not telefone_normalizado:
+        raise HTTPException(
+            status_code=422,
+            detail="Telefone invalido.",
+        )
+
+    agendamento = (
+        db.query(
+            models.Agendamento
+        )
+        .filter(
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+
+            models.Agendamento.codigo_publico
+            == codigo_publico,
+        )
+        .with_for_update()
+        .first()
+    )
+
+    if not agendamento:
+        raise HTTPException(
+            status_code=404,
+            detail="Agendamento nao encontrado.",
+        )
+
+    telefone_agendamento = (
+        normalizar_telefone_cliente(
+            agendamento.telefone_cliente
+        )
+    )
+
+    if (
+        telefone_agendamento
+        != telefone_normalizado
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Telefone nao corresponde "
+                "ao agendamento."
+            ),
+        )
+
+    limite_horas = (
+        obter_configuracao_cancelamento(
+            db,
+            tenant_slug,
+        )
+    )
+
+    permissao = (
+        calcular_permissao_reagendamento_cliente(
+            agendamento,
+            limite_horas,
+        )
+    )
+
+    if not permissao["pode_reagendar"]:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                permissao[
+                    "motivo_reagendamento"
+                ]
+            ),
+        )
+
+    agendamento = (
+        agendamento_service
+        .reagendar_agendamento_existente(
+            db=db,
+            tenant_slug=tenant_slug,
+            agendamento=agendamento,
+            nova_data=dados.data,
+            novo_horario=dados.horario,
+        )
+    )
+
+    return {
+        "mensagem":
+            "Agendamento reagendado com sucesso.",
+
+        "agendamento": {
+            **serializar_agendamento_publico(
+                agendamento
+            ),
+            **calcular_permissao_cancelamento_cliente(
+                agendamento,
+                limite_horas,
+            ),
+            **calcular_permissao_reagendamento_cliente(
+                agendamento,
+                limite_horas,
             ),
         },
     }

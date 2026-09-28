@@ -1,4 +1,4 @@
-﻿from functools import lru_cache
+from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -67,6 +67,13 @@ class Settings(BaseSettings):
     # Frontend
     frontend_base_url: str = "http://127.0.0.1:5500/frontend"
 
+
+    # Email / recuperacao de senha
+    email_transport_mode: str = "fake"
+    resend_api_key: str | None = None
+    password_reset_email_from: str = ""
+    email_http_timeout_seconds: int = 15
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -88,6 +95,3 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
-
-
-

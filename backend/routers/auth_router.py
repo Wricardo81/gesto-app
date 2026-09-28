@@ -13,6 +13,10 @@ from security import (
     obter_contexto_usuario_logado,
 )
 
+from services.recuperacao_senha_email_service import (
+    enviar_email_recuperacao_senha,
+)
+
 router = APIRouter()
 
 def get_db():
@@ -265,10 +269,22 @@ def solicitar_recuperacao_senha(
 
     db.commit()
 
-    # O token em texto puro existe somente nesta
-    # requisicao. A entrega por e-mail sera conectada
-    # na proxima fatia. Nunca registrar esse valor em log.
-    _token_para_entrega = token
+    # A resposta publica permanece generica,
+    # inclusive quando o transporte de email falhar.
+    #
+    # Isso evita revelar se uma conta existe.
+    #
+    # Nunca registrar o token puro.
+    try:
+        enviar_email_recuperacao_senha(
+            email_destino=
+                email_normalizado,
+
+            token=
+                token,
+        )
+    except Exception:
+        pass
 
     return {
         "mensagem":

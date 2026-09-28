@@ -521,3 +521,160 @@ def test_nova_senha_curta_e_rejeitada(
     )
 
     assert resposta.status_code == 422
+
+
+
+def test_recuperacao_conta_existente_dispara_entrega_email(
+    ambiente_recuperacao_senha,
+    monkeypatch,
+):
+    client = ambiente_recuperacao_senha[
+        "client"
+    ]
+
+    chamadas = []
+
+    def enviar_fake(
+        *,
+        email_destino,
+        token,
+    ):
+        chamadas.append(
+            {
+                "email":
+                    email_destino,
+
+                "token":
+                    token,
+            }
+        )
+
+        return {
+            "accepted":
+                True,
+        }
+
+    monkeypatch.setattr(
+        auth_router,
+        "enviar_email_recuperacao_senha",
+        enviar_fake,
+    )
+
+    resposta = client.post(
+        "/api/auth/recuperar-senha",
+        json={
+            "email":
+                "GESTOR@example.com ",
+        },
+    )
+
+    assert resposta.status_code == 200
+
+    assert (
+        resposta.json()
+        == {
+            "mensagem":
+                auth_router
+                .MENSAGEM_RECUPERACAO_GENERICA,
+        }
+    )
+
+    assert len(chamadas) == 1
+
+    assert (
+        chamadas[0]["email"]
+        == "gestor@example.com"
+    )
+
+    assert (
+        chamadas[0]["token"]
+        == ambiente_recuperacao_senha[
+            "token"
+        ]
+    )
+
+
+def test_recuperacao_conta_inexistente_nao_dispara_email(
+    ambiente_recuperacao_senha,
+    monkeypatch,
+):
+    client = ambiente_recuperacao_senha[
+        "client"
+    ]
+
+    chamadas = []
+
+    def enviar_fake(
+        **kwargs,
+    ):
+        chamadas.append(
+            kwargs
+        )
+
+    monkeypatch.setattr(
+        auth_router,
+        "enviar_email_recuperacao_senha",
+        enviar_fake,
+    )
+
+    resposta = client.post(
+        "/api/auth/recuperar-senha",
+        json={
+            "email":
+                "ninguem@example.com",
+        },
+    )
+
+    assert resposta.status_code == 200
+
+    assert (
+        resposta.json()
+        == {
+            "mensagem":
+                auth_router
+                .MENSAGEM_RECUPERACAO_GENERICA,
+        }
+    )
+
+    assert chamadas == []
+
+
+def test_falha_de_email_nao_revela_existencia_da_conta(
+    ambiente_recuperacao_senha,
+    monkeypatch,
+):
+    client = ambiente_recuperacao_senha[
+        "client"
+    ]
+
+    def falhar_email(
+        **kwargs,
+    ):
+        raise RuntimeError(
+            "falha simulada"
+        )
+
+    monkeypatch.setattr(
+        auth_router,
+        "enviar_email_recuperacao_senha",
+        falhar_email,
+    )
+
+    resposta = client.post(
+        "/api/auth/recuperar-senha",
+        json={
+            "email":
+                "gestor@example.com",
+        },
+    )
+
+    assert resposta.status_code == 200
+
+    assert (
+        resposta.json()
+        == {
+            "mensagem":
+                auth_router
+                .MENSAGEM_RECUPERACAO_GENERICA,
+        }
+    )

@@ -1,6 +1,9 @@
 let tenantSlug = "";
 let telefoneAtual = "";
 let codigoSelecionadoParaCancelar = "";
+let codigoSelecionadoParaReagendar = "";
+let horarioSelecionadoParaReagendar = "";
+let agendamentosPorCodigo = new Map();
 
 
 function obterTenantDaUrl() {
@@ -205,12 +208,34 @@ function criarHtmlAcoesAgendamentoCliente(
         status || "confirmado"
     ).toLowerCase();
 
+    const podeReagendar = Boolean(
+        agendamento?.pode_reagendar
+    );
+
+    const acoes = [];
+
+    if (
+        statusNormalizado === "confirmado"
+        && podeReagendar
+        && codigoPublico
+    ) {
+        acoes.push(`
+            <button
+                type="button"
+                class="btn-reagendar-cliente"
+                onclick="abrirModalReagendamento('${codigoPublico}')"
+            >
+                Reagendar
+            </button>
+        `);
+    }
+
     if (
         statusNormalizado === "confirmado"
         && podeCancelar
         && codigoPublico
     ) {
-        return `
+        acoes.push(`
             <button
                 type="button"
                 class="btn-cancelar-cliente"
@@ -218,37 +243,36 @@ function criarHtmlAcoesAgendamentoCliente(
             >
                 Cancelar agendamento
             </button>
-        `;
+        `);
     }
 
     if (statusNormalizado === "concluido") {
-        return `
+        acoes.push(`
             <a
                 href="${criarUrlNovoAgendamentoCliente()}"
                 class="btn-repetir-agendamento"
             >
                 Agendar novamente
             </a>
-        `;
+        `);
     }
 
     if (
         statusNormalizado === "cancelado"
         || statusNormalizado === "faltou"
     ) {
-        return `
+        acoes.push(`
             <a
                 href="${criarUrlNovoAgendamentoCliente()}"
                 class="btn-repetir-agendamento"
             >
                 Novo agendamento
             </a>
-        `;
+        `);
     }
 
-    return "";
+    return acoes.join("");
 }
-
 
 function criarTextoPoliticaAgendamentoCliente(
     agendamento,
@@ -655,6 +679,22 @@ function renderizarAgendamentos(dados) {
         ? [...dados.agendamentos]
         : [];
 
+
+    agendamentosPorCodigo = new Map(
+        agendamentos
+            .filter(
+                (agendamento) => (
+                    agendamento?.codigo_publico
+                )
+            )
+            .map(
+                (agendamento) => [
+                    agendamento.codigo_publico,
+                    agendamento,
+                ]
+            )
+    );
+
     agendamentos.sort(
         (a, b) => (
             obterTimestampAgendamento(a)
@@ -892,6 +932,455 @@ async function buscarAgendamentos(event) {
 }
 
 
+function obterDataLocalCliente() {
+    const agora = new Date();
+
+    const ano = agora.getFullYear();
+
+    const mes = String(
+        agora.getMonth() + 1
+    ).padStart(
+        2,
+        "0"
+    );
+
+    const dia = String(
+        agora.getDate()
+    ).padStart(
+        2,
+        "0"
+    );
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+
+function exibirMensagemReagendamento(
+    texto,
+    tipo = ""
+) {
+    const elemento = document.getElementById(
+        "mensagem-reagendamento"
+    );
+
+    if (!elemento) {
+        return;
+    }
+
+    elemento.textContent = texto;
+
+    elemento.className = (
+        "mensagem-reagendamento"
+        + (tipo ? ` ${tipo}` : "")
+    );
+}
+
+
+function limparHorariosReagendamento() {
+    horarioSelecionadoParaReagendar = "";
+
+    const lista = document.getElementById(
+        "lista-horarios-reagendamento"
+    );
+
+    const botao = document.getElementById(
+        "btn-confirmar-reagendamento"
+    );
+
+    if (lista) {
+        lista.innerHTML = "";
+    }
+
+    if (botao) {
+        botao.disabled = true;
+    }
+}
+
+
+function abrirModalReagendamento(
+    codigoPublico
+) {
+    if (
+        !codigoPublico
+        || !telefoneAtual
+    ) {
+        exibirMensagem(
+            "Busque seus agendamentos novamente antes de reagendar.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const agendamento = (
+        agendamentosPorCodigo.get(
+            codigoPublico
+        )
+    );
+
+    if (!agendamento) {
+        exibirMensagem(
+            "Nao foi possivel localizar este agendamento.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (!agendamento.pode_reagendar) {
+        exibirMensagem(
+            agendamento.motivo_reagendamento
+            || "Este agendamento nao pode ser reagendado online.",
+            "erro"
+        );
+
+        return;
+    }
+
+    codigoSelecionadoParaReagendar =
+        codigoPublico;
+
+    horarioSelecionadoParaReagendar = "";
+
+    const resumo = document.getElementById(
+        "resumo-reagendamento"
+    );
+
+    resumo.innerHTML = `
+        <div>
+            <small>Servico</small>
+            <strong>
+                ${agendamento.servico || "-"}
+            </strong>
+        </div>
+
+        <div>
+            <small>Profissional</small>
+            <strong>
+                ${agendamento.profissional || "-"}
+            </strong>
+        </div>
+
+        <div>
+            <small>Horario atual</small>
+            <strong>
+                ${formatarDataBR(agendamento.data)}
+                - ${agendamento.horario || "-"}
+            </strong>
+        </div>
+    `;
+
+    const inputData = document.getElementById(
+        "data-reagendamento"
+    );
+
+    inputData.min = obterDataLocalCliente();
+    inputData.value = "";
+
+    limparHorariosReagendamento();
+
+    document.getElementById(
+        "status-horarios-reagendamento"
+    ).textContent = (
+        "Escolha uma nova data."
+    );
+
+    exibirMensagemReagendamento("");
+
+    document.getElementById(
+        "modal-reagendamento"
+    ).style.display = "flex";
+}
+
+
+function fecharModalReagendamento() {
+    codigoSelecionadoParaReagendar = "";
+    horarioSelecionadoParaReagendar = "";
+
+    limparHorariosReagendamento();
+
+    const modal = document.getElementById(
+        "modal-reagendamento"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    exibirMensagemReagendamento("");
+}
+
+
+function selecionarHorarioReagendamento(
+    botao,
+    horario
+) {
+    document
+        .querySelectorAll(
+            ".horario-reagendamento-opcao"
+        )
+        .forEach(
+            (item) => {
+                item.classList.remove(
+                    "selecionado"
+                );
+            }
+        );
+
+    botao.classList.add(
+        "selecionado"
+    );
+
+    horarioSelecionadoParaReagendar =
+        horario;
+
+    document.getElementById(
+        "btn-confirmar-reagendamento"
+    ).disabled = false;
+
+    exibirMensagemReagendamento("");
+}
+
+
+function renderizarHorariosReagendamento(
+    horarios
+) {
+    const lista = document.getElementById(
+        "lista-horarios-reagendamento"
+    );
+
+    const status = document.getElementById(
+        "status-horarios-reagendamento"
+    );
+
+    limparHorariosReagendamento();
+
+    if (
+        !Array.isArray(horarios)
+        || !horarios.length
+    ) {
+        lista.innerHTML = `
+            <div class="reagendamento-sem-horarios">
+                Nenhum horario disponivel nesta data.
+                Escolha outro dia.
+            </div>
+        `;
+
+        status.textContent =
+            "Sem horarios nesta data.";
+
+        return;
+    }
+
+    status.textContent = (
+        `${horarios.length} horario(s) disponivel(is).`
+    );
+
+    for (const horario of horarios) {
+        const botao = document.createElement(
+            "button"
+        );
+
+        botao.type = "button";
+
+        botao.className =
+            "horario-reagendamento-opcao";
+
+        botao.textContent = horario;
+
+        botao.addEventListener(
+            "click",
+            () => {
+                selecionarHorarioReagendamento(
+                    botao,
+                    horario
+                );
+            }
+        );
+
+        lista.appendChild(
+            botao
+        );
+    }
+}
+
+
+async function buscarHorariosReagendamento() {
+    if (
+        !codigoSelecionadoParaReagendar
+        || !telefoneAtual
+    ) {
+        return;
+    }
+
+    const inputData = document.getElementById(
+        "data-reagendamento"
+    );
+
+    const data = inputData.value;
+
+    limparHorariosReagendamento();
+    exibirMensagemReagendamento("");
+
+    if (!data) {
+        document.getElementById(
+            "status-horarios-reagendamento"
+        ).textContent = (
+            "Escolha uma nova data."
+        );
+
+        return;
+    }
+
+    const status = document.getElementById(
+        "status-horarios-reagendamento"
+    );
+
+    status.textContent =
+        "Buscando horarios...";
+
+    try {
+        const dados = await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/agendamentos/publico/`
+            + `${encodeURIComponent(codigoSelecionadoParaReagendar)}`
+            + `/horarios-reagendamento`
+            + `?telefone=${encodeURIComponent(telefoneAtual)}`
+            + `&data=${encodeURIComponent(data)}`
+        );
+
+        renderizarHorariosReagendamento(
+            dados.horarios_disponiveis
+            || []
+        );
+
+    } catch (erro) {
+        console.error(
+            erro
+        );
+
+        status.textContent =
+            "Nao foi possivel carregar os horarios.";
+
+        exibirMensagemReagendamento(
+            erro.message
+            || "Nao foi possivel consultar os horarios.",
+            "erro"
+        );
+    }
+}
+
+
+async function confirmarReagendamentoCliente() {
+    if (
+        !codigoSelecionadoParaReagendar
+        || !telefoneAtual
+    ) {
+        exibirMensagemReagendamento(
+            "Agendamento nao selecionado.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const data = document.getElementById(
+        "data-reagendamento"
+    ).value;
+
+    if (!data) {
+        exibirMensagemReagendamento(
+            "Escolha a nova data.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (!horarioSelecionadoParaReagendar) {
+        exibirMensagemReagendamento(
+            "Escolha o novo horario.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const botao = document.getElementById(
+        "btn-confirmar-reagendamento"
+    );
+
+    botao.disabled = true;
+
+    const textoOriginal = botao.textContent;
+
+    botao.textContent =
+        "Confirmando...";
+
+    try {
+        await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/agendamentos/publico/`
+            + `${encodeURIComponent(codigoSelecionadoParaReagendar)}`
+            + `/reagendar`,
+            {
+                method: "PUT",
+                body: {
+                    telefone_cliente:
+                        telefoneAtual,
+
+                    data:
+                        data,
+
+                    horario:
+                        horarioSelecionadoParaReagendar,
+                },
+            }
+        );
+
+        fecharModalReagendamento();
+
+        const dados = await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/agendamentos/publico`
+            + `?telefone=${encodeURIComponent(telefoneAtual)}`
+        );
+
+        renderizarAgendamentos(
+            dados
+        );
+
+        exibirMensagem(
+            "Agendamento reagendado com sucesso.",
+            "sucesso"
+        );
+
+    } catch (erro) {
+        console.error(
+            erro
+        );
+
+        exibirMensagemReagendamento(
+            erro.message
+            || "Nao foi possivel reagendar.",
+            "erro"
+        );
+
+    } finally {
+        botao.textContent =
+            textoOriginal;
+
+        if (
+            codigoSelecionadoParaReagendar
+        ) {
+            botao.disabled = (
+                !horarioSelecionadoParaReagendar
+            );
+        }
+    }
+}
+
+
 function abrirModalCancelamento(codigoPublico) {
     if (!codigoPublico) {
         exibirMensagem(
@@ -1000,6 +1489,20 @@ function inicializarPagina() {
             buscarAgendamentos
         );
 
+
+    const inputDataReagendamento = (
+        document.getElementById(
+            "data-reagendamento"
+        )
+    );
+
+    if (inputDataReagendamento) {
+        inputDataReagendamento.addEventListener(
+            "change",
+            buscarHorariosReagendamento
+        );
+    }
+
     carregarConfiguracaoVisual();
 }
 
@@ -1007,5 +1510,8 @@ function inicializarPagina() {
 window.abrirModalCancelamento = abrirModalCancelamento;
 window.fecharModalCancelamento = fecharModalCancelamento;
 window.confirmarCancelamentoCliente = confirmarCancelamentoCliente;
+window.abrirModalReagendamento = abrirModalReagendamento;
+window.fecharModalReagendamento = fecharModalReagendamento;
+window.confirmarReagendamentoCliente = confirmarReagendamentoCliente;
 
 window.onload = inicializarPagina;

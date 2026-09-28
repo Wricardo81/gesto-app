@@ -765,6 +765,170 @@ def obter_agendamento_cliente_publico(
     }
 
 
+@router.get(
+    "/api/{tenant_slug}/agendamentos/publico/"
+    "{codigo_publico}/horarios-reagendamento"
+)
+def listar_horarios_reagendamento_cliente_publico(
+    tenant_slug: str,
+    codigo_publico: str,
+    telefone: str = Query(...),
+    data: str = Query(...),
+    db: Session = Depends(get_db),
+):
+    empresa = (
+        db.query(
+            models.Barbearia
+        )
+        .filter(
+            models.Barbearia.slug
+            == tenant_slug
+        )
+        .first()
+    )
+
+    if not empresa:
+        raise HTTPException(
+            status_code=404,
+            detail="Estabelecimento nao encontrado.",
+        )
+
+    validar_empresa_pode_operar(
+        db=db,
+        empresa=empresa,
+    )
+
+    telefone_normalizado = (
+        normalizar_telefone_cliente(
+            telefone
+        )
+    )
+
+    if not telefone_normalizado:
+        raise HTTPException(
+            status_code=422,
+            detail="Telefone invalido.",
+        )
+
+    agendamento = (
+        db.query(
+            models.Agendamento
+        )
+        .filter(
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+
+            models.Agendamento.codigo_publico
+            == codigo_publico,
+        )
+        .first()
+    )
+
+    if not agendamento:
+        raise HTTPException(
+            status_code=404,
+            detail="Agendamento nao encontrado.",
+        )
+
+    telefone_agendamento = (
+        normalizar_telefone_cliente(
+            agendamento.telefone_cliente
+        )
+    )
+
+    if (
+        telefone_agendamento
+        != telefone_normalizado
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Telefone nao corresponde "
+                "ao agendamento."
+            ),
+        )
+
+    limite_horas = (
+        obter_configuracao_cancelamento(
+            db,
+            tenant_slug,
+        )
+    )
+
+    permissao = (
+        calcular_permissao_reagendamento_cliente(
+            agendamento,
+            limite_horas,
+        )
+    )
+
+    if not permissao["pode_reagendar"]:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                permissao[
+                    "motivo_reagendamento"
+                ]
+            ),
+        )
+
+    servico = (
+        db.query(
+            models.ServicoBarbearia
+        )
+        .filter(
+            models.ServicoBarbearia.barbearia_slug
+            == tenant_slug,
+
+            models.ServicoBarbearia.nome
+            == agendamento.servico,
+        )
+        .first()
+    )
+
+    if not servico:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Servico do agendamento "
+                "nao encontrado."
+            ),
+        )
+
+    resultado = (
+        agendamento_service
+        .obter_horarios_disponiveis(
+            db=db,
+            tenant_slug=tenant_slug,
+            data_agendamento=data,
+            duracao_minutos=servico.duracao,
+            profissional_nome=
+                agendamento.profissional,
+            agendamento_id_ignorar=
+                agendamento.id,
+        )
+    )
+
+    return {
+        "codigo_publico":
+            agendamento.codigo_publico,
+
+        "servico":
+            agendamento.servico,
+
+        "profissional":
+            agendamento.profissional,
+
+        "data":
+            data,
+
+        "horarios_disponiveis":
+            resultado[
+                "horarios_disponiveis"
+            ],
+    }
+
+
 @router.put(
     "/api/{tenant_slug}/agendamentos/publico/"
     "{codigo_publico}/reagendar"

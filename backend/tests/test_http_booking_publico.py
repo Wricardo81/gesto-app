@@ -1192,3 +1192,130 @@ def test_disponibilidade_pode_ignorar_proprio_agendamento(
 
     finally:
         db.close()
+
+
+
+def url_horarios_reagendamento(
+    codigo_publico,
+    data_alvo,
+    telefone="81999999999",
+):
+    return (
+        "/api/tenant-booking/"
+        "agendamentos/publico/"
+        f"{codigo_publico}/"
+        "horarios-reagendamento"
+        f"?telefone={telefone}"
+        f"&data={data_alvo.isoformat()}"
+    )
+
+
+def test_horarios_reagendamento_ignoram_proprio_agendamento(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            horario="09:00",
+        )
+    )
+
+    resposta = client.get(
+        url_horarios_reagendamento(
+            original["codigo_publico"],
+            data_alvo,
+        )
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    assert dados["servico"] == "Corte"
+    assert dados["profissional"] == "Ana"
+
+    assert (
+        "09:00"
+        in dados[
+            "horarios_disponiveis"
+        ]
+    )
+
+
+def test_horarios_reagendamento_recusam_telefone_incorreto(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+        )
+    )
+
+    resposta = client.get(
+        url_horarios_reagendamento(
+            original["codigo_publico"],
+            data_alvo,
+            telefone="81900000000",
+        )
+    )
+
+    assert resposta.status_code == 403
+
+
+def test_horarios_reagendamento_recusam_status_finalizado(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            status="concluido",
+        )
+    )
+
+    resposta = client.get(
+        url_horarios_reagendamento(
+            original["codigo_publico"],
+            data_alvo,
+        )
+    )
+
+    assert resposta.status_code == 403

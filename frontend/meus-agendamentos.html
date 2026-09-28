@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Meus Agendamentos | BitsAgenda</title>
-    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=22" />
+    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=23" />
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -262,9 +262,99 @@
       </div>
     </div>
 
-    <script src="./js/config.js?v=95"></script>
+        <div
+        id="modal-reagendamento"
+        class="modal-reagendamento-overlay"
+        style="display: none;"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-modal-reagendamento"
+    >
+        <div class="modal-reagendamento-card">
+
+            <div class="modal-reagendamento-topo">
+                <div>
+                    <span class="modal-reagendamento-kicker">
+                        Alterar hor&aacute;rio
+                    </span>
+
+                    <h2 id="titulo-modal-reagendamento">
+                        Reagendar atendimento
+                    </h2>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-fechar-reagendamento"
+                    onclick="fecharModalReagendamento()"
+                    aria-label="Fechar"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div
+                id="resumo-reagendamento"
+                class="resumo-reagendamento"
+            ></div>
+
+            <label
+                for="data-reagendamento"
+                class="label-reagendamento"
+            >
+                Nova data
+            </label>
+
+            <input
+                type="date"
+                id="data-reagendamento"
+                class="input-reagendamento"
+            >
+
+            <div class="horarios-reagendamento-topo">
+                <strong>Hor&aacute;rios dispon&iacute;veis</strong>
+
+                <span id="status-horarios-reagendamento">
+                    Escolha uma nova data.
+                </span>
+            </div>
+
+            <div
+                id="lista-horarios-reagendamento"
+                class="lista-horarios-reagendamento"
+            ></div>
+
+            <div
+                id="mensagem-reagendamento"
+                class="mensagem-reagendamento"
+                aria-live="polite"
+            ></div>
+
+            <div class="acoes-reagendamento">
+                <button
+                    type="button"
+                    class="btn-secundario-reagendamento"
+                    onclick="fecharModalReagendamento()"
+                >
+                    Voltar
+                </button>
+
+                <button
+                    type="button"
+                    id="btn-confirmar-reagendamento"
+                    class="btn-confirmar-reagendamento"
+                    onclick="confirmarReagendamentoCliente()"
+                    disabled
+                >
+                    Confirmar novo hor&aacute;rio
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=95"></script>
-    <script src="./js/meus-agendamentos.js?v=98"></script>
+    <script src="./js/meus-agendamentos.js?v=99"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
   </body>

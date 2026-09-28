@@ -9954,3 +9954,94 @@ tr[data-segmento-crm="risco"]
     outline-offset: 4px;
     border-radius: 6px;
 }
+
+
+/* AUTH 2.0 - LOGIN VISUAL R2 */
+
+#tela-login .login-box form {
+    display: grid;
+    gap: 14px;
+}
+
+#tela-login .login-box form > input {
+    width: 100%;
+    margin: 0;
+}
+
+#tela-login .campo-senha-login {
+    position: relative;
+    width: 100%;
+    display: block;
+}
+
+#tela-login .campo-senha-login input {
+    width: 100%;
+    margin: 0;
+    padding-right: 92px;
+}
+
+#tela-login .campo-senha-login .btn-toggle-senha {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    z-index: 2;
+
+    min-width: 72px;
+    height: 34px;
+    margin: 0;
+    padding: 0 10px;
+
+    border: 1px solid rgba(100, 255, 218, 0.22);
+    border-radius: 10px;
+
+    background: rgba(100, 255, 218, 0.07);
+    color: var(--destaque);
+
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+#tela-login .campo-senha-login .btn-toggle-senha:hover {
+    background: rgba(100, 255, 218, 0.12);
+}
+
+#tela-login .btn-login {
+    width: 100%;
+    margin: 0;
+}
+
+#tela-login .link-recuperar-senha {
+    width: fit-content;
+    justify-self: center;
+
+    margin: -2px 0 2px;
+
+    color: var(--destaque);
+    font-size: 13px;
+    font-weight: 700;
+
+    text-decoration: none;
+    opacity: 0.88;
+}
+
+#tela-login .link-recuperar-senha:hover {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    #tela-login .campo-senha-login input {
+        padding-right: 86px;
+    }
+
+    #tela-login .campo-senha-login .btn-toggle-senha {
+        right: 7px;
+        min-width: 68px;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+}

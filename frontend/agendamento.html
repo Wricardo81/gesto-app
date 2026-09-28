@@ -7,7 +7,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/agendamento.css?v=93">
+    <link rel="stylesheet" href="./css/agendamento.css?v=94">
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -148,6 +148,68 @@
                 5. Seus dados
             </button>
         </nav>
+
+        <aside
+            id="resumo-agendamento-publico"
+            class="resumo-agendamento-publico"
+            aria-label="Resumo do agendamento"
+        >
+            <div class="resumo-agendamento-topo">
+                <div>
+                    <span class="resumo-agendamento-kicker">
+                        Seu agendamento
+                    </span>
+
+                    <strong>
+                        Confira suas escolhas
+                    </strong>
+                </div>
+
+                <span
+                    id="resumo-status"
+                    class="resumo-status"
+                >
+                    Em andamento
+                </span>
+            </div>
+
+            <div class="resumo-agendamento-grid">
+                <div class="resumo-item">
+                    <span>Servi&ccedil;o</span>
+                    <strong id="resumo-servico">
+                        Ainda n&atilde;o selecionado
+                    </strong>
+                </div>
+
+                <div class="resumo-item">
+                    <span>Profissional</span>
+                    <strong id="resumo-profissional">
+                        Ainda n&atilde;o selecionado
+                    </strong>
+                </div>
+
+                <div class="resumo-item">
+                    <span>Data</span>
+                    <strong id="resumo-data">
+                        Ainda n&atilde;o selecionada
+                    </strong>
+                </div>
+
+                <div class="resumo-item">
+                    <span>Hor&aacute;rio</span>
+                    <strong id="resumo-horario">
+                        Ainda n&atilde;o selecionado
+                    </strong>
+                </div>
+
+                <div class="resumo-item resumo-item-total">
+                    <span>Total</span>
+                    <strong id="resumo-total">
+                        R$ 0,00
+                    </strong>
+                </div>
+            </div>
+        </aside>
 
         <div class="secao secao-agendamento ativa" id="etapa-servico">
             <h3>1. Escolha o serviço</h3>
@@ -312,7 +374,7 @@
 
     <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=95"></script>
-    <script src="./js/agendamento.js?v=144"></script>
+    <script src="./js/agendamento.js?v=145"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
 </body>

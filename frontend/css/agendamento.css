@@ -572,3 +572,107 @@ line-height: 1;
     line-height: 1.6;
     opacity: 0.78;
 }
+.resumo-agendamento-publico {
+    position: sticky;
+    top: 14px;
+    z-index: 8;
+    margin: 18px 0 22px;
+    padding: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 22px;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 18px 45px rgba(2, 6, 23, 0.22);
+}
+
+.resumo-agendamento-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.resumo-agendamento-topo > div {
+    display: grid;
+    gap: 4px;
+}
+
+.resumo-agendamento-kicker {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.68;
+}
+
+.resumo-status {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.resumo-status.completo {
+    background: rgba(100, 255, 218, 0.12);
+}
+
+.resumo-agendamento-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.resumo-item {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.resumo-item span {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.72rem;
+    opacity: 0.62;
+}
+
+.resumo-item strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+
+.resumo-item-total strong {
+    font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+    .resumo-agendamento-publico {
+        position: static;
+    }
+
+    .resumo-agendamento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resumo-item-total {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 520px) {
+    .resumo-agendamento-topo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .resumo-agendamento-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .resumo-item-total {
+        grid-column: auto;
+    }
+}

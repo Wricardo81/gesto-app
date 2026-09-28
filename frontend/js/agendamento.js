@@ -75,6 +75,114 @@ function limparMensagem() {
 }
 
 
+function formatarDataResumoPublico(dataIso) {
+    const valor = String(
+        dataIso || ""
+    ).trim();
+
+    const partes = valor.split("-");
+
+    if (partes.length !== 3) {
+        return "";
+    }
+
+    const [
+        ano,
+        mes,
+        dia
+    ] = partes;
+
+    return `${dia}/${mes}/${ano}`;
+}
+
+
+function definirTextoResumo(
+    id,
+    valor,
+    fallback
+) {
+    const elemento = document.getElementById(
+        id
+    );
+
+    if (!elemento) {
+        return;
+    }
+
+    elemento.innerText = (
+        valor
+        || fallback
+    );
+}
+
+
+function atualizarResumoAgendamentoPublico() {
+    definirTextoResumo(
+        "resumo-servico",
+        reserva.servico?.nome,
+        "Ainda n\u00e3o selecionado"
+    );
+
+    definirTextoResumo(
+        "resumo-profissional",
+        reserva.profissional?.nome,
+        "Ainda n\u00e3o selecionado"
+    );
+
+    definirTextoResumo(
+        "resumo-data",
+        formatarDataResumoPublico(
+            reserva.data
+        ),
+        "Ainda n\u00e3o selecionada"
+    );
+
+    definirTextoResumo(
+        "resumo-horario",
+        reserva.horario,
+        "Ainda n\u00e3o selecionado"
+    );
+
+    const total = (
+        reserva.servico
+        ? formatarMoeda(
+            reserva.servico.preco
+        )
+        : "R$ 0,00"
+    );
+
+    definirTextoResumo(
+        "resumo-total",
+        total,
+        "R$ 0,00"
+    );
+
+    const status = document.getElementById(
+        "resumo-status"
+    );
+
+    if (!status) {
+        return;
+    }
+
+    const completo = Boolean(
+        reserva.servico
+        && reserva.profissional
+        && reserva.data
+        && reserva.horario
+    );
+
+    status.innerText = completo
+        ? "Pronto para confirmar"
+        : "Em andamento";
+
+    status.classList.toggle(
+        "completo",
+        completo
+    );
+}
+
+
 function atualizarBotaoFinalizar() {
     const botao = document.getElementById("btn-agendar");
 
@@ -86,6 +194,8 @@ function atualizarBotaoFinalizar() {
     );
 
     botao.disabled = !reservaCompleta;
+
+    atualizarResumoAgendamentoPublico();
 }
 
 

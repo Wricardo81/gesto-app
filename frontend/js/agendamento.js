@@ -597,11 +597,24 @@ function aplicarIdentidadePublica(config) {
     const banner = document.getElementById("banner-loja");
     const logomarcaUrl = String(config.logomarca_url || "").trim();
 
-    if (banner && logomarcaUrl) {
-        banner.style.backgroundImage = `
-            linear-gradient(135deg, rgba(15,23,42,0.25), rgba(15,23,42,0.85)),
-            url("${logomarcaUrl}")
-        `;
+    if (banner) {
+        banner.classList.toggle(
+            "sem-banner",
+            !logomarcaUrl
+        );
+
+        if (logomarcaUrl) {
+            banner.style.backgroundImage = `
+                linear-gradient(
+                    135deg,
+                    rgba(2, 12, 18, 0.32),
+                    rgba(2, 12, 18, 0.82)
+                ),
+                url("${logomarcaUrl}")
+            `;
+        } else {
+            banner.style.backgroundImage = "";
+        }
     }
 
     const mensagemPublica = document.getElementById("mensagem-publica");
@@ -737,59 +750,85 @@ function montarUrlWhatsApp(telefone) {
 
 
 function renderizarLinksMarca(config, telefone) {
-    const container = document.getElementById("links-marca");
+    const container = document.getElementById(
+        "links-marca"
+    );
+
+    if (!container) {
+        return;
+    }
 
     container.innerHTML = "";
 
     const links = [];
 
-    const whatsappUrl = montarUrlWhatsApp(telefone);
+    const whatsappUrl = montarUrlWhatsApp(
+        telefone
+    );
 
     if (whatsappUrl) {
         links.push({
-            texto: "WhatsApp",
-            icone: "💬",
+            tipo: "whatsapp",
+            titulo: "Agendar pelo WhatsApp",
+            legenda: "Atendimento e agendamento",
+            icone: "\u260E",
             url: whatsappUrl,
-        });
-    }
-
-    if (config.google_maps_url) {
-        links.push({
-            texto: "Como chegar",
-            icone: "📍",
-            url: normalizarUrl(config.google_maps_url),
-        });
-    }
-
-    if (config.instagram_url) {
-        links.push({
-            texto: "Instagram",
-            icone: "📸",
-            url: normalizarInstagram(config.instagram_url),
-        });
-    }
-
-    if (config.facebook_url) {
-        links.push({
-            texto: "Facebook",
-            icone: "f",
-            url: normalizarFacebook(config.facebook_url),
-        });
-    }
-
-    if (config.tiktok_url) {
-        links.push({
-            texto: "TikTok",
-            icone: "♪",
-            url: normalizarTikTok(config.tiktok_url),
         });
     }
 
     if (config.site_url) {
         links.push({
-            texto: "Site",
-            icone: "🌐",
-            url: normalizarUrl(config.site_url),
+            tipo: "site",
+            titulo: "Visitar site",
+            legenda: "Conhe\u00e7a mais",
+            icone: "\u25CE",
+            url: normalizarUrl(
+                config.site_url
+            ),
+        });
+    }
+
+    if (config.instagram_url) {
+        links.push({
+            tipo: "instagram",
+            titulo: "Instagram",
+            icone: "IG",
+            url: normalizarInstagram(
+                config.instagram_url
+            ),
+        });
+    }
+
+    if (config.facebook_url) {
+        links.push({
+            tipo: "facebook",
+            titulo: "Facebook",
+            icone: "f",
+            url: normalizarFacebook(
+                config.facebook_url
+            ),
+        });
+    }
+
+    if (config.tiktok_url) {
+        links.push({
+            tipo: "tiktok",
+            titulo: "TikTok",
+            icone: "TT",
+            url: normalizarTikTok(
+                config.tiktok_url
+            ),
+        });
+    }
+
+    if (config.google_maps_url) {
+        links.push({
+            tipo: "maps",
+            titulo: "Como chegar",
+            icone: "\u2316",
+            url: normalizarUrl(
+                config.google_maps_url
+            ),
         });
     }
 
@@ -800,9 +839,28 @@ function renderizarLinksMarca(config, telefone) {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
 
+        a.className = (
+            "link-marca-card "
+            + `link-marca-${link.tipo}`
+        );
+
+        const legenda = link.legenda
+            ? `<small>${link.legenda}</small>`
+            : "";
+
         a.innerHTML = `
-            <span class="link-icone">${link.icone}</span>
-            <span>${link.texto}</span>
+            <span class="link-marca-icone">
+                ${link.icone}
+            </span>
+
+            <span class="link-marca-texto">
+                ${legenda}
+                <strong>${link.titulo}</strong>
+            </span>
+
+            <span class="link-marca-seta">
+                &rsaquo;
+            </span>
         `;
 
         container.appendChild(a);
@@ -1778,7 +1836,7 @@ function atualizarDestaqueFilaEsperaPublica() {
     if (texto) {
         texto.textContent = semHorarios
             ? "Entre na fila de espera e deixe seus dados. Se surgir uma vaga, a equipe podera entrar em contato com voce."
-            : "Se os horarios atuais nao servirem para voce, entre na fila de espera.";
+            : "Entre na fila de espera e avisaremos quando surgir um horario disponivel.";
     }
 }
 
@@ -1822,12 +1880,12 @@ function criarFormularioFilaEsperaPublica() {
 
     const secao = document.createElement("section");
     secao.id = "fila-espera-publica";
-    secao.className = "fila-espera-publica";
+    secao.className = "fila-espera-publica fila-espera-publica-premium";
 
     secao.innerHTML = `
         <div class="fila-espera-publica-convite">
             <div>
-                <h2 id="titulo-fila-espera-publica">Precisa de outro horario?</h2>
+                <h2 id="titulo-fila-espera-publica">Nao encontrou um horario?</h2>
                 <p id="texto-fila-espera-publica">
                     Se os horarios atuais nao servirem para voce, entre na fila de espera.
                 </p>
@@ -1906,7 +1964,15 @@ function criarFormularioFilaEsperaPublica() {
         </div>
     `;
 
-    referencia.appendChild(secao);
+    const rodape = document.querySelector(
+        ".rodape-creditos"
+    );
+
+    if (rodape) {
+        rodape.before(secao);
+    } else {
+        referencia.appendChild(secao);
+    }
 
     const form = document.getElementById("form-fila-espera-publica");
 

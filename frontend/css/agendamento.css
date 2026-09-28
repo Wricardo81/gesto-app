@@ -802,3 +802,488 @@ line-height: 1;
         grid-column: auto;
     }
 }
+
+/* REDESIGN PUBLICO 4.6 */
+
+body {
+    padding: 24px 16px 0;
+    background:
+        radial-gradient(
+            circle at 50% -10%,
+            rgba(16, 185, 129, 0.16),
+            transparent 34%
+        ),
+        radial-gradient(
+            circle at 100% 45%,
+            rgba(100, 255, 218, 0.05),
+            transparent 24%
+        ),
+        #061018;
+}
+
+.container {
+    max-width: 760px;
+}
+
+/* ---------------------------------------------------------
+   Identidade da empresa
+--------------------------------------------------------- */
+
+.hero-marca {
+    margin-bottom: 18px;
+    border-radius: 28px;
+    border: 1px solid rgba(100, 255, 218, 0.18);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(7, 31, 32, 0.92),
+            rgba(7, 17, 29, 0.96)
+        );
+    box-shadow:
+        0 22px 60px rgba(0, 0, 0, 0.30);
+}
+
+.banner-loja {
+    min-height: 86px;
+    opacity: 0.82;
+}
+
+.banner-loja.sem-banner {
+    display: none;
+}
+
+.conteudo-marca {
+    padding: 0 24px 24px;
+}
+
+.banner-loja.sem-banner + .conteudo-marca {
+    padding-top: 24px;
+}
+
+.logo-loja {
+    width: 82px;
+    height: 82px;
+    margin: -41px auto 14px;
+    border-radius: 22px;
+    border: 2px solid rgba(100, 255, 218, 0.34);
+    background: #07121a;
+    box-shadow:
+        0 0 0 6px rgba(7, 18, 26, 0.72),
+        0 10px 30px rgba(0, 0, 0, 0.34);
+}
+
+.banner-loja.sem-banner + .conteudo-marca .logo-loja {
+    margin-top: 0;
+}
+
+.header-loja h1 {
+    margin-bottom: 8px;
+    color: #f8fafc;
+    font-size: clamp(1.75rem, 5vw, 2.3rem);
+    letter-spacing: -0.045em;
+}
+
+.header-loja p {
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #b4c1cf;
+}
+
+#telefone-loja {
+    margin-bottom: 4px;
+    color: #d9fbe9;
+    font-weight: 700;
+}
+
+#endereco-loja:empty {
+    display: none;
+}
+
+.link-meus-agendamentos {
+    margin: 2px auto 13px;
+    width: fit-content;
+}
+
+/* ---------------------------------------------------------
+   Mensagem publica
+--------------------------------------------------------- */
+
+.mensagem-publica {
+    max-width: 620px;
+    margin: 15px auto 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+    font-size: 0.86rem;
+}
+
+/* ---------------------------------------------------------
+   Acoes / redes sociais
+--------------------------------------------------------- */
+
+.links-marca {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.links-marca .link-marca-card {
+    min-height: 58px;
+    padding: 11px 13px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.035);
+    color: #f8fafc;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition:
+        transform 160ms ease,
+        border-color 160ms ease,
+        background 160ms ease;
+}
+
+.links-marca .link-marca-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(100, 255, 218, 0.55);
+}
+
+.link-marca-whatsapp,
+.link-marca-site {
+    grid-column: span 3;
+    min-height: 72px !important;
+}
+
+.links-marca .link-marca-whatsapp {
+    border-color: rgba(34, 197, 94, 0.52);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(22, 163, 74, 0.34),
+            rgba(7, 52, 42, 0.28)
+        );
+    box-shadow:
+        inset 0 0 28px rgba(34, 197, 94, 0.06);
+}
+
+.links-marca .link-marca-site {
+    border-color: rgba(100, 255, 218, 0.34);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.10),
+            rgba(255, 255, 255, 0.025)
+        );
+}
+
+.link-marca-instagram,
+.link-marca-facebook,
+.link-marca-tiktok,
+.link-marca-maps {
+    grid-column: span 2;
+}
+
+.link-marca-icone {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid rgba(100, 255, 218, 0.18);
+    background: rgba(2, 10, 18, 0.58);
+    font-weight: 800;
+}
+
+.link-marca-whatsapp .link-marca-icone,
+.link-marca-site .link-marca-icone {
+    width: 42px;
+    height: 42px;
+    color: #64ffda;
+    font-size: 1.05rem;
+}
+
+.link-marca-texto {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    text-align: left;
+}
+
+.link-marca-texto small {
+    color: #9fb0bf;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.link-marca-texto strong {
+    overflow-wrap: anywhere;
+    font-size: 0.88rem;
+}
+
+.link-marca-whatsapp .link-marca-texto strong,
+.link-marca-site .link-marca-texto strong {
+    font-size: 1rem;
+}
+
+.link-marca-seta {
+    margin-left: auto;
+    color: #64ffda;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+/* ---------------------------------------------------------
+   Etapas e resumo
+--------------------------------------------------------- */
+
+.etapas-agendamento {
+    margin-bottom: 16px;
+    border-radius: 20px;
+    padding: 9px;
+    background: rgba(8, 22, 31, 0.84);
+    border: 1px solid rgba(100, 255, 218, 0.12);
+}
+
+.resumo-agendamento-publico {
+    position: static;
+    margin: 0 0 16px;
+    border-radius: 22px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(8, 28, 36, 0.94),
+            rgba(8, 19, 29, 0.96)
+        );
+}
+
+.resumo-agendamento-grid {
+    gap: 8px;
+}
+
+.resumo-item {
+    padding: 11px;
+}
+
+/* ---------------------------------------------------------
+   Cards das etapas
+--------------------------------------------------------- */
+
+.secao {
+    border-radius: 22px;
+    border: 1px solid rgba(100, 255, 218, 0.14);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(11, 31, 38, 0.94),
+            rgba(10, 23, 34, 0.94)
+        );
+    box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.18);
+}
+
+.btn-opcao {
+    border-radius: 14px;
+}
+
+.btn-opcao.selecionado {
+    border-color: #39ef74;
+    box-shadow:
+        0 0 0 1px rgba(57, 239, 116, 0.22),
+        inset 0 0 22px rgba(57, 239, 116, 0.06);
+}
+
+/* ---------------------------------------------------------
+   Fila de espera
+--------------------------------------------------------- */
+
+.fila-espera-publica.fila-espera-publica-premium {
+    width: min(
+        calc(100% - 32px),
+        760px
+    );
+    margin: 8px auto 22px;
+    padding: 20px;
+    border: 1px solid rgba(57, 239, 116, 0.38);
+    border-radius: 24px;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(7, 55, 42, 0.40),
+            rgba(7, 18, 28, 0.96)
+        );
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.20),
+        inset 0 0 40px rgba(57, 239, 116, 0.025);
+}
+
+.fila-espera-publica-premium
+.fila-espera-publica-convite {
+    gap: 24px;
+}
+
+.fila-espera-publica-premium
+.fila-espera-publica-convite::before {
+    content: "\23F1";
+    flex: 0 0 auto;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    border: 1px solid rgba(57, 239, 116, 0.30);
+    background: rgba(57, 239, 116, 0.08);
+    color: #64ffda;
+    font-size: 1.5rem;
+}
+
+.fila-espera-publica-premium h2 {
+    margin: 0 0 5px;
+    font-size: 1.12rem;
+}
+
+.fila-espera-publica-premium p {
+    margin: 0;
+    max-width: 470px;
+    color: #afbdc8;
+    line-height: 1.55;
+}
+
+#fila-espera-publica
+#btn-abrir-fila-espera-publica {
+    flex: 0 0 auto;
+    min-width: 150px;
+    border-radius: 15px;
+    border: 1px solid rgba(57, 239, 116, 0.58);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(57, 239, 116, 0.18),
+            rgba(16, 185, 129, 0.06)
+        );
+    color: #f4fff8;
+    font-weight: 800;
+}
+
+/* ---------------------------------------------------------
+   Rodape
+--------------------------------------------------------- */
+
+.rodape-creditos.rodape-publico-premium {
+    width: min(
+        calc(100% - 32px),
+        760px
+    );
+    margin: 4px auto 0;
+    padding: 22px 16px 28px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    color: #91a1af;
+    font-size: 0.82rem;
+}
+
+.rodape-publico-premium strong {
+    color: #64ffda;
+}
+
+.rodape-publico-premium a {
+    color: #c8d5df;
+    text-decoration: none;
+}
+
+.rodape-publico-premium a:hover {
+    color: #64ffda;
+}
+
+/* ---------------------------------------------------------
+   Responsivo
+--------------------------------------------------------- */
+
+@media (max-width: 680px) {
+    body {
+        padding: 14px 10px 0;
+    }
+
+    .hero-marca {
+        border-radius: 22px;
+    }
+
+    .conteudo-marca {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .links-marca {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .link-marca-whatsapp,
+    .link-marca-site {
+        grid-column: span 1;
+    }
+
+    .link-marca-instagram,
+    .link-marca-facebook,
+    .link-marca-tiktok,
+    .link-marca-maps {
+        grid-column: span 1;
+    }
+
+    .fila-espera-publica.fila-espera-publica-premium {
+        width: calc(100% - 20px);
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fila-espera-publica-premium
+    .fila-espera-publica-convite {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fila-espera-publica-premium
+    .fila-espera-publica-convite::before {
+        width: 50px;
+        height: 50px;
+    }
+
+    #fila-espera-publica
+    #btn-abrir-fila-espera-publica {
+        width: 100%;
+    }
+}
+
+@media (max-width: 430px) {
+    .links-marca {
+        grid-template-columns: 1fr;
+    }
+
+    .link-marca-whatsapp,
+    .link-marca-site,
+    .link-marca-instagram,
+    .link-marca-facebook,
+    .link-marca-tiktok,
+    .link-marca-maps {
+        grid-column: 1;
+    }
+
+    .links-marca .link-marca-card {
+        min-height: 54px;
+    }
+
+    .resumo-agendamento-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .resumo-item-total {
+        grid-column: 1 / -1;
+    }
+}

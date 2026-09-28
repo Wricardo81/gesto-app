@@ -1407,67 +1407,20 @@ async function confirmarAgendamento() {
         || !reserva.data
         || !reserva.horario
     ) {
-        exibirMensagem(
-            "Selecione serviço, profissional, data e horário.",
-            "erro"
+        resetarFluxoAgendamento();
+
+        mostrarEtapaPublica(
+            "etapa-servico"
         );
 
-        return;
-    }
-
-    if (
-        !clienteNome
-        || telefoneCliente.length < 8
-    ) {
         exibirMensagem(
-            "Informe seu nome e um telefone válido.",
-            "erro"
-        );
-
-        return;
-    }
-
-    const botao = document.getElementById("btn-agendar");
-
-    botao.disabled = true;
-    botao.innerText = "Confirmando...";
-
-    try {
-        const dados = await apiRequest(
-            `/api/${encodeURIComponent(tenantSlug)}/agendar`,
-            {
-                method: "POST",
-                body: {
-                    cliente_nome: clienteNome,
-                    servico: reserva.servico.nome,
-                    data: reserva.data,
-                    horario: reserva.horario,
-                    valor: reserva.servico.preco,
-                    profissional: reserva.profissional.nome,
-                    telefone_cliente: telefoneCliente,
-                    aceita_lembrete_whatsapp: checkboxMarcado(
-                        "aceita-lembrete-whatsapp"
-                    ),
-                    aceita_promocoes_whatsapp: checkboxMarcado(
-                        "aceita-promocoes-whatsapp"
-                    )
-                }
-            }
-        );
-
-
-        exibirMensagem(
-            `Agendamento confirmado para ${dados.data} às ${dados.horario}.`,
+            `Agendamento confirmado para ${dados.data} \u00e0s ${dados.horario}. Voc\u00ea pode consult\u00e1-lo em "Meus agendamentos".`,
             "sucesso"
         );
 
-        resetarFluxoAgendamento();
-
         setTimeout(() => {
             limparMensagem();
-        }, 4000);
-
-        await buscarHorariosLivres();
+        }, 7000);
 
     } catch (erro) {
         console.error(erro);
@@ -1510,7 +1463,7 @@ async function confirmarAgendamento() {
         );
 
     } finally {
-        botao.innerText = "Confirmar Agendamento";
+        botao.innerText = "Confirmar agendamento";
 
         atualizarBotaoFinalizar();
     }

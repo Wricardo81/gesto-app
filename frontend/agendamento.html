@@ -7,7 +7,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/agendamento.css?v=96">
+    <link rel="stylesheet" href="./css/agendamento.css?v=97">
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -336,6 +336,43 @@
                 </button>
             </div>
 
+            <div
+                id="revisao-final-agendamento"
+                class="revisao-final-agendamento"
+            >
+                <div class="revisao-final-topo">
+                    <span>Antes de confirmar</span>
+                    <strong>Revise seu agendamento</strong>
+                </div>
+
+                <div class="revisao-final-grid">
+                    <div>
+                        <span>Servi&ccedil;o</span>
+                        <strong id="revisao-servico">-</strong>
+                    </div>
+
+                    <div>
+                        <span>Profissional</span>
+                        <strong id="revisao-profissional">-</strong>
+                    </div>
+
+                    <div>
+                        <span>Data</span>
+                        <strong id="revisao-data">-</strong>
+                    </div>
+
+                    <div>
+                        <span>Hor&aacute;rio</span>
+                        <strong id="revisao-horario">-</strong>
+                    </div>
+
+                    <div class="revisao-final-total">
+                        <span>Total</span>
+                        <strong id="revisao-total">R$ 0,00</strong>
+                    </div>
+                </div>
+            </div>
+
             <input type="text" id="cliente-nome" class="input-form" placeholder="Seu nome completo">
             <input type="tel" id="cliente-telefone" class="input-form" placeholder="Seu WhatsApp">
 
@@ -350,7 +387,7 @@
             </label>
 
             <button id="btn-agendar" class="btn-finalizar" type="button" disabled>
-                Confirmar Agendamento
+                Confirmar agendamento
             </button>
 
             <p id="mensagem-status" class="mensagem-status" aria-live="polite"></p>
@@ -374,7 +411,7 @@
 
     <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=95"></script>
-    <script src="./js/agendamento.js?v=146"></script>
+    <script src="./js/agendamento.js?v=147"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
 </body>

@@ -799,11 +799,38 @@ function selecionarProfissional(
     botaoSelecionado.classList.add("selecionado");
 
     reserva.profissional = profissional;
+    reserva.data = "";
     reserva.horario = "";
 
-    buscarHorariosLivres();
+    const inputData = document.getElementById(
+        "input-data"
+    );
+
+    if (inputData) {
+        inputData.value = "";
+    }
+
+    const listaHorarios = document.getElementById(
+        "lista-horarios"
+    );
+
+    if (listaHorarios) {
+        listaHorarios.innerHTML = "";
+    }
+
+    const mensagemHorarios = document.getElementById(
+        "msg-horarios"
+    );
+
+    if (mensagemHorarios) {
+        mensagemHorarios.innerText =
+            "Escolha uma data para consultar os hor\u00e1rios.";
+
+        mensagemHorarios.style.display = "block";
+    }
+
     atualizarBotaoFinalizar();
-    mostrarEtapaPublica("etapa-horario");
+    mostrarEtapaPublica("etapa-data");
 }
 
 
@@ -948,13 +975,23 @@ async function buscarHorariosLivres() {
         return;
     }
 
+    mostrarEtapaPublica(
+        "etapa-horario"
+    );
+
     const identificadorBuscaAtual =
         ++identificadorUltimaBusca;
 
-    document
-        .getElementById("msg-horarios")
-        .style
-        .display = "block";
+    const mensagemHorarios = document.getElementById(
+        "msg-horarios"
+    );
+
+    if (mensagemHorarios) {
+        mensagemHorarios.innerText =
+            "Buscando hor\u00e1rios dispon\u00edveis...";
+
+        mensagemHorarios.style.display = "block";
+    }
 
         try {
             ocultarAvisoAssinaturaInativa();

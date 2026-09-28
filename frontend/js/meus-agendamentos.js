@@ -139,42 +139,94 @@ async function carregarConfiguracaoVisual() {
 }
 
 
-function renderizarAgendamentos(dados) {
-    const resumo = document.getElementById("resumo-agendamentos");
-    const lista = document.getElementById("lista-agendamentos");
+function obterTimestampAgendamento(agendamento) {
+    const data = String(
+        agendamento?.data || ""
+    ).trim();
 
-    resumo.style.display = "block";
-    resumo.textContent = `
-        ${dados.total} agendamento(s) encontrado(s).
-        Política de cancelamento: até ${dados.limite_cancelamento_horas} hora(s) antes.
-    `;
+    const horario = String(
+        agendamento?.horario || "00:00"
+    ).trim();
 
-    lista.innerHTML = "";
-
-    if (!dados.agendamentos || !dados.agendamentos.length) {
-        lista.innerHTML = `
-            <div class="agendamento-card">
-                Nenhum agendamento encontrado para este telefone.
-            </div>
-        `;
-        return;
+    if (!data) {
+        return 0;
     }
 
-    for (const agendamento of dados.agendamentos) {
-        const status = agendamento.status || "confirmado";
-        const podeCancelar = Boolean(agendamento.pode_cancelar);
-        const codigoPublico = agendamento.codigo_publico || "";
+    const horarioNormalizado = (
+        horario.length === 5
+            ? `${horario}:00`
+            : horario
+    );
 
-        const card = document.createElement("article");
-        card.className = "agendamento-card";
+    const timestamp = Date.parse(
+        `${data}T${horarioNormalizado}`
+    );
 
-        card.innerHTML = `
+    return Number.isNaN(timestamp)
+        ? 0
+        : timestamp;
+}
+
+
+function agendamentoEhFuturoConfirmado(agendamento) {
+    const status = String(
+        agendamento?.status || "confirmado"
+    ).toLowerCase();
+
+    if (status !== "confirmado") {
+        return false;
+    }
+
+    const timestamp = obterTimestampAgendamento(
+        agendamento
+    );
+
+    return Boolean(
+        timestamp
+        && timestamp >= Date.now()
+    );
+}
+
+
+function criarHtmlCardAgendamento(
+    agendamento,
+    destaque = false
+) {
+    const status = (
+        agendamento.status
+        || "confirmado"
+    );
+
+    const podeCancelar = Boolean(
+        agendamento.pode_cancelar
+    );
+
+    const codigoPublico = (
+        agendamento.codigo_publico
+        || ""
+    );
+
+    const classeDestaque = destaque
+        ? " agendamento-card-destaque"
+        : "";
+
+    return `
+        <article class="agendamento-card${classeDestaque}">
             <div class="agendamento-topo">
                 <div>
-                    <h3>${agendamento.servico || "-"}</h3>
+                    ${
+                        destaque
+                            ? '<span class="card-kicker">Seu pr&oacute;ximo hor&aacute;rio</span>'
+                            : ""
+                    }
+
+                    <h3>
+                        ${agendamento.servico || "-"}
+                    </h3>
+
                     <p>
                         ${formatarDataBR(agendamento.data)}
-                        às ${agendamento.horario || "-"}
+                        &agrave;s ${agendamento.horario || "-"}
                     </p>
                 </div>
 
@@ -186,17 +238,23 @@ function renderizarAgendamentos(dados) {
             <div class="dados-grid">
                 <div class="dado">
                     <small>Profissional</small>
-                    <strong>${agendamento.profissional || "-"}</strong>
+                    <strong>
+                        ${agendamento.profissional || "-"}
+                    </strong>
                 </div>
 
                 <div class="dado">
                     <small>Valor</small>
-                    <strong>${formatarMoeda(agendamento.valor)}</strong>
+                    <strong>
+                        ${formatarMoeda(agendamento.valor)}
+                    </strong>
                 </div>
 
                 <div class="dado">
-                    <small>Código</small>
-                    <strong>${codigoPublico || "Indisponível"}</strong>
+                    <small>C&oacute;digo</small>
+                    <strong>
+                        ${codigoPublico || "Indispon&iacute;vel"}
+                    </strong>
                 </div>
             </div>
 
@@ -204,13 +262,23 @@ function renderizarAgendamentos(dados) {
                 ${
                     podeCancelar
                         ? "Este agendamento ainda pode ser cancelado online."
-                        : agendamento.motivo || "Este agendamento não pode ser cancelado online."
+                        : (
+                            agendamento.motivo
+                            || "Este agendamento n&atilde;o pode ser cancelado online."
+                        )
                 }
             </p>
 
             ${
                 agendamento.motivo_cancelamento
-                    ? `<p class="aviso-cancelamento"><strong>Motivo do cancelamento:</strong> ${agendamento.motivo_cancelamento}</p>`
+                    ? `
+                        <p class="aviso-cancelamento">
+                            <strong>
+                                Motivo do cancelamento:
+                            </strong>
+                            ${agendamento.motivo_cancelamento}
+                        </p>
+                    `
                     : ""
             }
 
@@ -218,18 +286,180 @@ function renderizarAgendamentos(dados) {
                 <button
                     type="button"
                     class="btn-perigo"
-                    ${podeCancelar && codigoPublico ? "" : "disabled"}
+                    ${
+                        podeCancelar && codigoPublico
+                            ? ""
+                            : "disabled"
+                    }
                     onclick="abrirModalCancelamento('${codigoPublico}')"
                 >
                     Cancelar agendamento
                 </button>
             </div>
-        `;
-
-        lista.appendChild(card);
-    }
+        </article>
+    `;
 }
 
+
+function renderizarEstadoVazioCliente() {
+    const lista = document.getElementById(
+        "lista-agendamentos"
+    );
+
+    const secaoProximo = document.getElementById(
+        "secao-proximo-agendamento"
+    );
+
+    const painel = document.getElementById(
+        "painel-resultados"
+    );
+
+    secaoProximo.style.display = "none";
+    painel.classList.add("visivel");
+
+    lista.innerHTML = `
+        <div class="estado-vazio-cliente">
+            <div
+                class="estado-vazio-icone"
+                aria-hidden="true"
+            >
+                +
+            </div>
+
+            <strong>
+                Nenhum agendamento encontrado
+            </strong>
+
+            <p>
+                N&atilde;o encontramos atendimentos
+                vinculados a este telefone.
+            </p>
+
+            <a
+                href="./agendamento.html?tenant=${encodeURIComponent(tenantSlug)}"
+                class="btn-novo-agendamento"
+            >
+                Fazer um novo agendamento
+            </a>
+        </div>
+    `;
+}
+
+
+function renderizarAgendamentos(dados) {
+    const resumo = document.getElementById(
+        "resumo-agendamentos"
+    );
+
+    const painel = document.getElementById(
+        "painel-resultados"
+    );
+
+    const secaoProximo = document.getElementById(
+        "secao-proximo-agendamento"
+    );
+
+    const proximoContainer = document.getElementById(
+        "proximo-agendamento"
+    );
+
+    const lista = document.getElementById(
+        "lista-agendamentos"
+    );
+
+    const agendamentos = Array.isArray(
+        dados?.agendamentos
+    )
+        ? [...dados.agendamentos]
+        : [];
+
+    resumo.style.display = "block";
+
+    resumo.innerHTML = `
+        <div class="resumo-cliente-item">
+            <small>Total encontrado</small>
+            <strong>
+                ${Number(dados?.total || agendamentos.length)}
+            </strong>
+        </div>
+
+        <div class="resumo-cliente-item">
+            <small>Cancelamento online</small>
+            <strong>
+                at&eacute;
+                ${Number(dados?.limite_cancelamento_horas || 0)}h
+                antes
+            </strong>
+        </div>
+    `;
+
+    lista.innerHTML = "";
+    proximoContainer.innerHTML = "";
+
+    if (!agendamentos.length) {
+        renderizarEstadoVazioCliente();
+        return;
+    }
+
+    agendamentos.sort(
+        (a, b) => (
+            obterTimestampAgendamento(a)
+            - obterTimestampAgendamento(b)
+        )
+    );
+
+    const proximo = agendamentos.find(
+        agendamentoEhFuturoConfirmado
+    );
+
+    if (proximo) {
+        secaoProximo.style.display = "";
+
+        proximoContainer.innerHTML =
+            criarHtmlCardAgendamento(
+                proximo,
+                true
+            );
+    }
+    else {
+        secaoProximo.style.display = "none";
+    }
+
+    const restantes = agendamentos
+        .filter(
+            (agendamento) => (
+                agendamento !== proximo
+            )
+        )
+        .sort(
+            (a, b) => (
+                obterTimestampAgendamento(b)
+                - obterTimestampAgendamento(a)
+            )
+        );
+
+    if (!restantes.length) {
+        lista.innerHTML = `
+            <div class="estado-lista-secundaria">
+                Este &eacute; seu &uacute;nico
+                agendamento registrado.
+            </div>
+        `;
+    }
+    else {
+        for (const agendamento of restantes) {
+            lista.insertAdjacentHTML(
+                "beforeend",
+                criarHtmlCardAgendamento(
+                    agendamento,
+                    false
+                )
+            );
+        }
+    }
+
+    painel.classList.add("visivel");
+}
 
 async function buscarAgendamentos(event) {
     event.preventDefault();

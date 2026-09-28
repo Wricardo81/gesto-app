@@ -384,3 +384,270 @@ button:disabled {
         flex-direction: column;
     }
 }
+
+/* AREA DO CLIENTE 2.0 - 5.1 */
+
+body {
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(100, 255, 218, 0.08),
+            transparent 30%
+        ),
+        #08111f;
+}
+
+.topo-kicker,
+.consulta-kicker,
+.bloco-kicker,
+.card-kicker {
+    display: block;
+    color: #64ffda;
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.topo-kicker {
+    margin-bottom: 4px;
+}
+
+.marca h1 {
+    font-size: clamp(1.25rem, 3vw, 1.65rem);
+}
+
+.link-voltar {
+    border-color: rgba(100, 255, 218, 0.28);
+    color: #64ffda;
+    background: rgba(100, 255, 218, 0.045);
+}
+
+.card {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 31, 47, 0.95),
+            rgba(7, 18, 31, 0.96)
+        );
+    border-color: rgba(148, 163, 184, 0.14);
+}
+
+.cabecalho-consulta {
+    margin-bottom: 22px;
+}
+
+.cabecalho-consulta h2 {
+    margin: 5px 0 7px;
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+}
+
+.cabecalho-consulta p {
+    margin: 0;
+    color: var(--texto-secundario);
+    line-height: 1.55;
+}
+
+.form-busca button {
+    background:
+        linear-gradient(
+            135deg,
+            #64ffda,
+            #39ef74
+        );
+    color: #06150f;
+}
+
+.resumo {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 22px 0 18px;
+}
+
+.resumo[style*="block"] {
+    display: grid !important;
+}
+
+.resumo-cliente-item {
+    padding: 13px 15px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.resumo-cliente-item small {
+    display: block;
+    margin-bottom: 5px;
+    color: #8194a3;
+    font-size: 0.68rem;
+}
+
+.resumo-cliente-item strong {
+    color: #eef7f6;
+    font-size: 0.9rem;
+}
+
+.painel-resultados {
+    display: none;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.painel-resultados.visivel {
+    display: grid;
+}
+
+.bloco-agendamentos {
+    padding: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    border-radius: 21px;
+    background: rgba(2, 10, 22, 0.33);
+}
+
+.bloco-proximo {
+    border-color: rgba(57, 239, 116, 0.25);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(57, 239, 116, 0.055),
+            rgba(2, 10, 22, 0.33)
+        );
+}
+
+.bloco-agendamentos-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 13px;
+}
+
+.bloco-agendamentos-topo h3 {
+    margin: 4px 0 0;
+    color: #f4f8fb;
+    font-size: 1rem;
+}
+
+.indicador-proximo {
+    padding: 6px 9px;
+    border: 1px solid rgba(57, 239, 116, 0.30);
+    border-radius: 999px;
+    background: rgba(57, 239, 116, 0.08);
+    color: #7df49f;
+    font-size: 0.62rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.agendamento-card {
+    background: rgba(255, 255, 255, 0.022);
+    border-color: rgba(148, 163, 184, 0.13);
+}
+
+.agendamento-card-destaque {
+    border-color: rgba(57, 239, 116, 0.34);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(57, 239, 116, 0.075),
+            rgba(7, 27, 31, 0.48)
+        );
+}
+
+.card-kicker {
+    margin-bottom: 6px;
+}
+
+.estado-vazio-cliente {
+    padding: 28px 18px;
+    border: 1px dashed rgba(148, 163, 184, 0.20);
+    border-radius: 18px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.018);
+}
+
+.estado-vazio-icone {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(100, 255, 218, 0.26);
+    border-radius: 14px;
+    color: #64ffda;
+    background: rgba(100, 255, 218, 0.055);
+    font-size: 1.4rem;
+}
+
+.estado-vazio-cliente strong {
+    display: block;
+    color: #f1f6f7;
+}
+
+.estado-vazio-cliente p {
+    margin: 7px auto 16px;
+    max-width: 380px;
+    color: #8ea0ac;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.btn-novo-agendamento {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 1px solid rgba(57, 239, 116, 0.34);
+    border-radius: 13px;
+    background: rgba(57, 239, 116, 0.09);
+    color: #a6f7ba;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 900;
+}
+
+.estado-lista-secundaria {
+    padding: 17px;
+    border: 1px dashed rgba(148, 163, 184, 0.16);
+    border-radius: 15px;
+    color: #8798a4;
+    background: rgba(255, 255, 255, 0.015);
+    text-align: center;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 620px) {
+    .card {
+        padding: 18px;
+        border-radius: 20px;
+    }
+
+    .resumo {
+        grid-template-columns: 1fr;
+    }
+
+    .bloco-agendamentos {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 420px) {
+    .marca-logo {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+    }
+
+    .link-voltar {
+        width: 100%;
+        text-align: center;
+    }
+
+    .bloco-agendamentos-topo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

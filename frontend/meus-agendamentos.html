@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Meus Agendamentos | BitsAgenda</title>
-    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=19" />
+    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=20" />
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -31,9 +31,15 @@
         <div class="marca">
           <div class="marca-logo" id="marca-logo">G</div>
 
-          <div>
+          <div class="marca-conteudo">
+            <span class="topo-kicker">&Aacute;rea do cliente</span>
+
             <h1 id="nome-estabelecimento">Meus Agendamentos</h1>
-            <p>Consulte seus horários e cancele quando permitido.</p>
+
+            <p>
+              Consulte seus pr&oacute;ximos hor&aacute;rios e acompanhe
+              seu hist&oacute;rico de atendimento.
+            </p>
           </div>
         </div>
 
@@ -47,14 +53,19 @@
       </header>
 
       <section class="card">
-        <h2>Consultar meus agendamentos</h2>
 
-        <p>
-          Digite o telefone usado no agendamento para visualizar seus próximos
-          horários, histórico e opções de cancelamento.
-        </p>
+        <div class="cabecalho-consulta">
+          <span class="consulta-kicker">Seus atendimentos</span>
 
-        <form class="form-busca" id="form-busca-agendamentos">
+          <h2>Consulte seus agendamentos</h2>
+
+          <p>
+            Informe o mesmo telefone usado no agendamento.
+            Seus dados aparecer&atilde;o logo abaixo.
+          </p>
+        </div>
+
+<form class="form-busca" id="form-busca-agendamentos">
           <input
             type="tel"
             id="telefone-cliente"
@@ -65,11 +76,48 @@
           <button type="submit" id="btn-buscar">Buscar</button>
         </form>
 
-        <div id="mensagem" class="mensagem"></div>
+        <div
+          id="mensagem"
+          class="mensagem"
+          role="status"
+          aria-live="polite"
+        ></div>
 
         <div id="resumo-agendamentos" class="resumo"></div>
 
-        <div id="lista-agendamentos" class="lista-agendamentos"></div>
+        <div id="painel-resultados" class="painel-resultados">
+          <section
+            id="secao-proximo-agendamento"
+            class="bloco-agendamentos bloco-proximo"
+          >
+            <div class="bloco-agendamentos-topo">
+              <div>
+                <span class="bloco-kicker">Em destaque</span>
+                <h3>Pr&oacute;ximo agendamento</h3>
+              </div>
+
+              <span class="indicador-proximo">
+                Pr&oacute;ximo
+              </span>
+            </div>
+
+            <div id="proximo-agendamento"></div>
+          </section>
+
+          <section class="bloco-agendamentos bloco-historico">
+            <div class="bloco-agendamentos-topo">
+              <div>
+                <span class="bloco-kicker">Sua jornada</span>
+                <h3>Outros agendamentos</h3>
+              </div>
+            </div>
+
+            <div
+              id="lista-agendamentos"
+              class="lista-agendamentos"
+            ></div>
+          </section>
+        </div>
       </section>
 
       <footer class="rodape-creditos">
@@ -121,7 +169,7 @@
 
     <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=95"></script>
-    <script src="./js/meus-agendamentos.js?v=95"></script>
+    <script src="./js/meus-agendamentos.js?v=96"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
   </body>

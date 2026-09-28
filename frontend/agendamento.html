@@ -7,7 +7,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/agendamento.css?v=92">
+    <link rel="stylesheet" href="./css/agendamento.css?v=93">
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -113,7 +113,7 @@
                 class="etapa-agendamento ativa"
                 data-etapa="etapa-servico"
             >
-                1. Serviço
+                1. Servi&ccedil;o
             </button>
 
             <button
@@ -127,9 +127,17 @@
             <button
                 type="button"
                 class="etapa-agendamento"
+                data-etapa="etapa-data"
+            >
+                3. Data
+            </button>
+
+            <button
+                type="button"
+                class="etapa-agendamento"
                 data-etapa="etapa-horario"
             >
-                3. Horário
+                4. Hor&aacute;rio
             </button>
 
             <button
@@ -137,7 +145,7 @@
                 class="etapa-agendamento"
                 data-etapa="etapa-dados"
             >
-                4. Confirmar
+                5. Seus dados
             </button>
         </nav>
 
@@ -181,13 +189,19 @@
             </div>
         </div>
 
-        <div class="secao secao-agendamento" id="etapa-horario">
-            <h3>3. Data e horário</h3>
-            <input type="date" id="input-data" class="input-form">
-            <div id="msg-horarios" class="carregando">
-                Buscando horários disponíveis...
-            </div>
-            <div id="lista-horarios" class="grid-horarios"></div>
+        <div class="secao secao-agendamento" id="etapa-data">
+            <h3>3. Escolha a data</h3>
+
+            <p class="descricao-etapa-publica">
+                Selecione o dia desejado para consultar os hor&aacute;rios dispon&iacute;veis.
+            </p>
+
+            <input
+                type="date"
+                id="input-data"
+                class="input-form"
+            >
+
             <div class="acoes-etapa">
                 <button
                     type="button"
@@ -200,15 +214,55 @@
                 <button
                     type="button"
                     class="btn-avancar-etapa"
+                    id="btn-avancar-data"
+                    onclick="mostrarEtapaPublica('etapa-horario')"
+                >
+                    Ver hor&aacute;rios
+                </button>
+            </div>
+        </div>
+
+        <div class="secao secao-agendamento" id="etapa-horario">
+            <h3>4. Escolha o hor&aacute;rio</h3>
+
+            <p class="descricao-etapa-publica">
+                Mostramos apenas hor&aacute;rios dispon&iacute;veis para o servi&ccedil;o e profissional escolhidos.
+            </p>
+
+            <div id="msg-horarios" class="carregando">
+                Escolha uma data para consultar os hor&aacute;rios.
+            </div>
+
+            <div
+                id="lista-horarios"
+                class="grid-horarios"
+            ></div>
+
+            <div class="acoes-etapa">
+                <button
+                    type="button"
+                    class="btn-voltar-etapa"
+                    onclick="mostrarEtapaPublica('etapa-data')"
+                >
+                    Voltar
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-avancar-etapa"
                     onclick="mostrarEtapaPublica('etapa-dados')"
                 >
-                    Próximo: confirmar
+                    Pr&oacute;ximo: seus dados
                 </button>
             </div>
         </div>
 
         <div class="secao secao-agendamento" id="etapa-dados">
-            <h3>4. Seus dados</h3>
+            <h3>5. Seus dados</h3>
+
+            <p class="descricao-etapa-publica">
+                Informe seus dados para concluir o agendamento.
+            </p>
 
             <div class="acoes-etapa">
                 <button
@@ -258,7 +312,7 @@
 
     <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=95"></script>
-    <script src="./js/agendamento.js?v=142"></script>
+    <script src="./js/agendamento.js?v=143"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
 </body>

@@ -126,7 +126,57 @@ function alternarMenuPublico() {
 }
 
 
+function etapaPublicaPodeAbrir(etapaId) {
+    if (etapaId === "etapa-servico") {
+        return true;
+    }
+
+    if (etapaId === "etapa-profissional") {
+        return Boolean(
+            reserva.servico
+        );
+    }
+
+    if (etapaId === "etapa-data") {
+        return Boolean(
+            reserva.servico
+            && reserva.profissional
+        );
+    }
+
+    if (etapaId === "etapa-horario") {
+        return Boolean(
+            reserva.servico
+            && reserva.profissional
+            && reserva.data
+        );
+    }
+
+    if (etapaId === "etapa-dados") {
+        return Boolean(
+            reserva.servico
+            && reserva.profissional
+            && reserva.data
+            && reserva.horario
+        );
+    }
+
+    return false;
+}
+
+
 function mostrarEtapaPublica(etapaId) {
+    if (!etapaPublicaPodeAbrir(etapaId)) {
+        exibirMensagem(
+            "Complete a etapa atual antes de continuar.",
+            "informacao"
+        );
+
+        return;
+    }
+
+    limparMensagem();
+
     const secoes = document.querySelectorAll(".secao-agendamento");
     const botoes = document.querySelectorAll(".etapa-agendamento");
 

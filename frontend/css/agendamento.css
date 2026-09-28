@@ -565,3 +565,10 @@ line-height: 1;
         padding: 22px;
     }
 }
+
+
+.descricao-etapa-publica {
+    margin: 6px 0 18px;
+    line-height: 1.6;
+    opacity: 0.78;
+}

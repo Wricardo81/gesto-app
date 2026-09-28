@@ -1287,3 +1287,242 @@ body {
         grid-column: 1 / -1;
     }
 }
+
+/* RESUMO PUBLICO 4.7 */
+
+.resumo-agendamento-publico {
+    padding: 18px;
+    overflow: hidden;
+}
+
+.resumo-agendamento-topo {
+    margin-bottom: 14px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+}
+
+.resumo-agendamento-topo > div {
+    gap: 3px;
+}
+
+.resumo-agendamento-kicker {
+    color: #64ffda;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.10em;
+}
+
+.resumo-agendamento-topo strong {
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+}
+
+.resumo-status {
+    padding: 6px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: rgba(148, 163, 184, 0.07);
+    color: #aebdca;
+    font-size: 0.68rem;
+}
+
+.resumo-status.completo {
+    border-color: rgba(57, 239, 116, 0.30);
+    background: rgba(57, 239, 116, 0.09);
+    color: #8af4ad;
+}
+
+.resumo-agendamento-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr))
+        minmax(110px, 0.8fr);
+    gap: 8px;
+}
+
+.resumo-item {
+    min-height: 76px;
+    padding: 11px 12px;
+    border: 1px solid rgba(148, 163, 184, 0.11);
+    border-radius: 15px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.035),
+            rgba(255, 255, 255, 0.015)
+        );
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition:
+        border-color 160ms ease,
+        transform 160ms ease,
+        background 160ms ease;
+}
+
+.resumo-item:hover {
+    transform: translateY(-1px);
+    border-color: rgba(100, 255, 218, 0.22);
+}
+
+.resumo-item span {
+    margin-bottom: 6px;
+    color: #91a3b1;
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+}
+
+.resumo-item strong {
+    color: #f2f7fa;
+    font-size: 0.82rem;
+    line-height: 1.32;
+    font-weight: 700;
+}
+
+.resumo-item:nth-child(1)::before,
+.resumo-item:nth-child(2)::before,
+.resumo-item:nth-child(3)::before,
+.resumo-item:nth-child(4)::before,
+.resumo-item:nth-child(5)::before {
+    margin-bottom: 7px;
+    color: #64ffda;
+    font-size: 0.9rem;
+    line-height: 1;
+}
+
+.resumo-item:nth-child(1)::before {
+    content: "\2699";
+}
+
+.resumo-item:nth-child(2)::before {
+    content: "\263A";
+}
+
+.resumo-item:nth-child(3)::before {
+    content: "\25A3";
+}
+
+.resumo-item:nth-child(4)::before {
+    content: "\25F7";
+}
+
+.resumo-item:nth-child(5)::before {
+    content: "R$";
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.resumo-item-total {
+    border-color: rgba(57, 239, 116, 0.28);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(57, 239, 116, 0.10),
+            rgba(10, 32, 34, 0.48)
+        );
+}
+
+.resumo-item-total span {
+    color: #9cebad;
+}
+
+.resumo-item-total strong {
+    color: #64ffda;
+    font-size: 1.08rem;
+    white-space: nowrap;
+}
+
+
+/* Estado preenchido ganha um pouco mais de contraste */
+
+.resumo-item strong:not(:empty) {
+    opacity: 1;
+}
+
+
+/* ---------------------------------------------------------
+   Tablet
+--------------------------------------------------------- */
+
+@media (max-width: 760px) {
+    .resumo-agendamento-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .resumo-item-total {
+        grid-column: 1 / -1;
+        min-height: 66px;
+    }
+
+    .resumo-item-total {
+        display: grid;
+        grid-template-columns:
+            auto 1fr auto;
+        align-items: center;
+        column-gap: 10px;
+    }
+
+    .resumo-item-total::before {
+        margin-bottom: 0 !important;
+    }
+
+    .resumo-item-total span {
+        margin-bottom: 0;
+    }
+
+    .resumo-item-total strong {
+        justify-self: end;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   Mobile
+--------------------------------------------------------- */
+
+@media (max-width: 460px) {
+    .resumo-agendamento-publico {
+        padding: 15px;
+        border-radius: 19px;
+    }
+
+    .resumo-agendamento-topo {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .resumo-status {
+        width: fit-content;
+    }
+
+    .resumo-agendamento-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .resumo-item {
+        min-height: 72px;
+        padding: 10px;
+        border-radius: 13px;
+    }
+
+    .resumo-item span {
+        font-size: 0.62rem;
+    }
+
+    .resumo-item strong {
+        font-size: 0.77rem;
+    }
+
+    .resumo-item-total {
+        grid-column: 1 / -1;
+        min-height: 60px;
+    }
+
+    .resumo-item-total strong {
+        font-size: 1rem;
+    }
+}

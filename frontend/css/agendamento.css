@@ -2087,3 +2087,43 @@ body {
         font-size: 0.93rem;
     }
 }
+
+/* STATUS GLOBAL 4.5-R4 */
+
+.mensagem-status-global {
+    display: none;
+    width: 100%;
+    margin: 0 0 16px;
+    padding: 13px 15px;
+    border-radius: 15px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    font-weight: 700;
+}
+
+.mensagem-status-global:not(:empty) {
+    display: block;
+}
+
+.mensagem-status-global.sucesso {
+    border: 1px solid rgba(57, 239, 116, 0.38);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(57, 239, 116, 0.13),
+            rgba(8, 45, 35, 0.36)
+        );
+    color: #a6f7ba;
+}
+
+.mensagem-status-global.erro {
+    border: 1px solid rgba(248, 113, 113, 0.38);
+    background: rgba(127, 29, 29, 0.18);
+    color: #fecaca;
+}
+
+.mensagem-status-global.informacao {
+    border: 1px solid rgba(100, 255, 218, 0.25);
+    background: rgba(100, 255, 218, 0.06);
+    color: #ccefe6;
+}

@@ -34,6 +34,7 @@ def test_padrao_somente_enfileira(
         db,
         *,
         agora=None,
+        simular=False,
     ):
         chamadas["lembretes"] += 1
 
@@ -113,7 +114,7 @@ def test_processar_outbox_exige_flag_explicita(
         executor
         .lembrete_whatsapp_service,
         "enfileirar_lembretes_24h",
-        lambda db, agora=None: {
+        lambda db, agora=None, simular=False: {
             "enfileirados": 1,
         },
     )
@@ -193,7 +194,7 @@ def test_status_partial_e_propagado(
         executor
         .lembrete_whatsapp_service,
         "enfileirar_lembretes_24h",
-        lambda db, agora=None: {
+        lambda db, agora=None, simular=False: {
             "enfileirados": 1,
         },
     )
@@ -255,6 +256,7 @@ def test_meta_bloqueado_antes_de_enfileirar(
         db,
         *,
         agora=None,
+        simular=False,
     ):
         chamadas["lembretes"] += 1
         return {}
@@ -305,6 +307,7 @@ def test_meta_sem_processar_outbox_pode_enfileirar(
         db,
         *,
         agora=None,
+        simular=False,
     ):
         chamadas["lembretes"] += 1
 

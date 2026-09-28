@@ -5,6 +5,9 @@ from time import perf_counter
 from uuid import uuid4
 
 
+from fastapi import HTTPException
+
+
 BACKEND_DIR = Path(
     __file__
 ).resolve().parents[1]
@@ -48,6 +51,7 @@ def enfileirar_lembretes(
     *,
     session_factory=SessaoLocal,
     agora=None,
+    simular: bool = False,
 ) -> dict:
     db = session_factory()
 
@@ -57,6 +61,7 @@ def enfileirar_lembretes(
             .enfileirar_lembretes_24h(
                 db,
                 agora=agora,
+                simular=simular,
             )
         )
 
@@ -73,11 +78,24 @@ def executar_ciclo_notificacoes(
     limite: int = 50,
     processar_outbox: bool = False,
     permitir_meta: bool = False,
+    simular: bool = False,
     session_factory=SessaoLocal,
     transporte=None,
     agora=None,
 ) -> dict:
     modo = obter_modo_transporte()
+
+    if (
+        simular
+        and processar_outbox
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Modo de simulacao nao pode "
+                "processar a outbox."
+            ),
+        )
 
     if processar_outbox:
         (
@@ -90,6 +108,7 @@ def executar_ciclo_notificacoes(
     resultado_lembretes = enfileirar_lembretes(
         session_factory=session_factory,
         agora=agora,
+        simular=simular,
     )
 
     resultado_outbox = None
@@ -125,6 +144,11 @@ def executar_ciclo_notificacoes(
 
         "modo_transporte":
             modo,
+
+        "simulacao":
+            bool(
+                simular
+            ),
 
         "processou_outbox":
             bool(
@@ -184,6 +208,16 @@ def main(
         ),
     )
 
+    parser.add_argument(
+        "--simular",
+        action="store_true",
+        help=(
+            "Avalia candidatos e regras sem "
+            "criar mensagens na outbox. "
+            "Incompativel com --processar-outbox."
+        ),
+    )
+
     args = parser.parse_args(
         argv
     )
@@ -203,6 +237,9 @@ def main(
             permitir_meta=(
                 args.permitir_meta
             ),
+            simular=(
+                args.simular
+            ),
         )
 
     except Exception as erro:
@@ -214,6 +251,10 @@ def main(
         )
 
         fatal["executor"] = EXECUTOR
+
+        fatal["simulacao"] = bool(
+            args.simular
+        )
 
         fatal = (
             outbox_executor

@@ -261,6 +261,7 @@ def enfileirar_lembretes_24h(
     db: Session,
     *,
     agora: datetime | None = None,
+    simular: bool = False,
 ) -> dict:
     momento_atual = (
         agora
@@ -275,9 +276,30 @@ def enfileirar_lembretes_24h(
     )
 
     processados = 0
+    elegiveis = 0
     enfileirados = 0
     ignorados = 0
+
+    motivos_ignoracao = {}
+
     erros = []
+
+    def registrar_ignorado(
+        motivo: str,
+    ):
+        nonlocal ignorados
+
+        ignorados += 1
+
+        motivos_ignoracao[
+            motivo
+        ] = (
+            motivos_ignoracao.get(
+                motivo,
+                0,
+            )
+            + 1
+        )
 
     for agendamento in candidatos:
         processados += 1
@@ -300,7 +322,10 @@ def enfileirar_lembretes_24h(
                 agora=
                     momento_atual,
             ):
-                ignorados += 1
+                registrar_ignorado(
+                    "fora_da_janela"
+                )
+
                 continue
 
             tenant_slug = str(
@@ -314,14 +339,20 @@ def enfileirar_lembretes_24h(
             ).strip()
 
             if not tenant_slug or not telefone:
-                ignorados += 1
+                registrar_ignorado(
+                    "dados_incompletos"
+                )
+
                 continue
 
             if not tenant_permite_lembretes(
                 db,
                 tenant_slug=tenant_slug,
             ):
-                ignorados += 1
+                registrar_ignorado(
+                    "lembretes_desativados_tenant"
+                )
+
                 continue
 
             integracao = (
@@ -332,7 +363,10 @@ def enfileirar_lembretes_24h(
             )
 
             if integracao is None:
-                ignorados += 1
+                registrar_ignorado(
+                    "integracao_whatsapp_ausente"
+                )
+
                 continue
 
             chave = montar_chave_lembrete_24h(
@@ -352,7 +386,15 @@ def enfileirar_lembretes_24h(
             )
 
             if existente is not None:
-                ignorados += 1
+                registrar_ignorado(
+                    "ja_enfileirado"
+                )
+
+                continue
+
+            elegiveis += 1
+
+            if simular:
                 continue
 
             (
@@ -422,14 +464,30 @@ def enfileirar_lembretes_24h(
             )
 
     return {
+        "simulacao":
+            bool(
+                simular
+            ),
+
+        "candidatos":
+            len(
+                candidatos
+            ),
+
         "processados":
             processados,
+
+        "elegiveis":
+            elegiveis,
 
         "enfileirados":
             enfileirados,
 
         "ignorados":
             ignorados,
+
+        "ignorados_por_motivo":
+            motivos_ignoracao,
 
         "falhas":
             len(

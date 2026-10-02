@@ -1002,11 +1002,9 @@ def validar_permissao_status_agendamento_admin(
     permissoes_por_status = {
         "concluido": (
             "concluir_agendamento",
-            "editar_agendamento",
         ),
         "faltou": (
             "marcar_falta",
-            "editar_agendamento",
         ),
         "cancelado": (
             "cancelar_agendamento",

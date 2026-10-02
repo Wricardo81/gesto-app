@@ -169,6 +169,108 @@ def test_recepcao_marca_falta_sem_receber_valor(
     ]["valor"] is None
 
 
+def test_editar_agendamento_nao_pode_concluir(
+    db_session,
+):
+    with pytest.raises(
+        HTTPException
+    ) as erro:
+        (
+            agendamento_router
+            .atualizar_status_agendamento_admin(
+                tenant_slug="tenant-a",
+                agendamento_id=db_session["ana"],
+                dados=(
+                    agendamento_router
+                    .AtualizarStatusAgendamento(
+                        status="concluido"
+                    )
+                ),
+                db=db_session["db"],
+                _tenant_autorizado="tenant-a",
+                contexto_usuario=contexto(
+                    permissoes=[
+                        "editar_agendamento",
+                    ],
+                ),
+            )
+        )
+
+    assert erro.value.status_code == 403
+
+
+def test_editar_agendamento_nao_pode_marcar_falta(
+    db_session,
+):
+    with pytest.raises(
+        HTTPException
+    ) as erro:
+        (
+            agendamento_router
+            .atualizar_status_agendamento_admin(
+                tenant_slug="tenant-a",
+                agendamento_id=db_session["ana"],
+                dados=(
+                    agendamento_router
+                    .AtualizarStatusAgendamento(
+                        status="faltou"
+                    )
+                ),
+                db=db_session["db"],
+                _tenant_autorizado="tenant-a",
+                contexto_usuario=contexto(
+                    permissoes=[
+                        "editar_agendamento",
+                    ],
+                ),
+            )
+        )
+
+    assert erro.value.status_code == 403
+
+
+def test_concluir_agendamento_permite_conclusao(
+    db_session,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        agendamento_router.comissao_service,
+        "gerar_comissao_atendimento_se_necessario",
+        lambda *_args, **_kwargs: None,
+    )
+
+    resposta = (
+        agendamento_router
+        .atualizar_status_agendamento_admin(
+            tenant_slug="tenant-a",
+            agendamento_id=db_session["ana"],
+            dados=(
+                agendamento_router
+                .AtualizarStatusAgendamento(
+                    status="concluido"
+                )
+            ),
+            db=db_session["db"],
+            _tenant_autorizado="tenant-a",
+            contexto_usuario=contexto(
+                permissoes=[
+                    "concluir_agendamento",
+                ],
+            ),
+        )
+    )
+
+    assert (
+        resposta["agendamento"]["status"]
+        == "concluido"
+    )
+
+    assert (
+        resposta["agendamento"]["valor"]
+        is None
+    )
+
+
 def test_status_sem_permissao_recebe_403(
     db_session,
 ):

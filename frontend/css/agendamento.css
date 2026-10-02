@@ -2127,3 +2127,27 @@ body {
     background: rgba(100, 255, 218, 0.06);
     color: #ccefe6;
 }
+
+/* Fila de espera - feedback de confirmacao */
+.fila-espera-publica-feedback.sucesso {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 1px solid rgba(100, 255, 218, 0.28);
+    border-radius: 12px;
+    background: rgba(100, 255, 218, 0.08);
+    color: #64ffda;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+#conteudo-fila-espera-publica[data-enviado="true"] {
+    border-top-color: rgba(100, 255, 218, 0.24);
+}
+
+@media (max-width: 640px) {
+    .fila-espera-publica-feedback.sucesso {
+        width: 100%;
+    }
+}

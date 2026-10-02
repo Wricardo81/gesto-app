@@ -1773,6 +1773,16 @@ function abrirFilaEsperaPublica() {
     if (botao) {
         botao.hidden = true;
     }
+    const feedback = document.getElementById("fila-publica-feedback");
+
+    if (feedback) {
+        feedback.textContent = "";
+        feedback.classList.remove("sucesso");
+    }
+
+    if (formulario) {
+        delete formulario.dataset.enviado;
+    }
 
     preencherFilaEsperaComReservaPublica();
 
@@ -2026,10 +2036,21 @@ async function enviarFilaEsperaPublica(event) {
         event.target.reset();
 
         if (feedback) {
-            feedback.textContent = "Pronto. Voce entrou na fila de espera.";
+            feedback.textContent =
+                "Solicitacao recebida. Voce entrou na fila de espera. " +
+                "Se surgir uma vaga compativel, o estabelecimento podera entrar em contato.";
+            feedback.classList.add("sucesso");
         }
 
         preencherFilaEsperaComReservaPublica();
+
+        const formulario = document.getElementById(
+            "conteudo-fila-espera-publica"
+        );
+
+        if (formulario) {
+            formulario.dataset.enviado = "true";
+        }
     } catch (erro) {
         console.error("Erro ao entrar na fila de espera:", erro);
 

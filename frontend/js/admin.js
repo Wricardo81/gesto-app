@@ -2153,9 +2153,12 @@ function inicializarNavegacaoAdmin() {
         "gesto_admin_secao_ativa"
     );
 
-    mostrarSecaoAdmin(
-        secaoSalva || "secao-dashboard"
-    );
+    const secaoInicial =
+        secaoSalva === "secao-estoque"
+            ? "secao-dashboard"
+            : (secaoSalva || "secao-dashboard");
+
+    mostrarSecaoAdmin(secaoInicial);
 }
 
 
@@ -9506,6 +9509,272 @@ async function carregarAgendaVisualDia(opcoes = {}) {
 
 window.carregarAgendaVisualDia = carregarAgendaVisualDia;
 
+
+/* =========================================================
+   ESTOQUE_ADMIN_UI_V1
+   Lazy-load de produtos e alertas.
+========================================================= */
+
+let estoqueProdutosAdminCache = [];
+let estoqueAlertasAdminCache = [];
+
+
+function formatarQuantidadeEstoqueAdmin(valor) {
+    const numero = Number(valor);
+
+    if (!Number.isFinite(numero)) {
+        return "0";
+    }
+
+    return numero.toLocaleString("pt-BR", {
+        maximumFractionDigits: 2,
+    });
+}
+
+
+function criarElementoEstoqueAdmin(tag, texto = "", className = "") {
+    const elemento = document.createElement(tag);
+
+    if (texto !== "") {
+        elemento.textContent = texto;
+    }
+
+    if (className) {
+        elemento.className = className;
+    }
+
+    return elemento;
+}
+
+
+function renderizarProdutosEstoqueAdmin(produtos = []) {
+    const lista = document.getElementById("estoque-lista-admin");
+
+    if (!lista) {
+        return;
+    }
+
+    lista.innerHTML = "";
+
+    if (!Array.isArray(produtos) || !produtos.length) {
+        const vazio = criarElementoEstoqueAdmin(
+            "div",
+            "Nenhum produto cadastrado no estoque."
+        );
+
+        vazio.style.padding = "24px";
+        vazio.style.textAlign = "center";
+        vazio.style.opacity = "0.72";
+
+        lista.appendChild(vazio);
+        return;
+    }
+
+    lista.style.display = "grid";
+    lista.style.gap = "12px";
+    lista.style.alignItems = "stretch";
+    lista.style.justifyContent = "stretch";
+    lista.style.textAlign = "left";
+    lista.style.opacity = "1";
+    lista.style.border = "none";
+    lista.style.padding = "0";
+
+    produtos.forEach((produto) => {
+        const card = criarElementoEstoqueAdmin("article");
+
+        card.style.padding = "16px";
+        card.style.border = "1px solid rgba(136, 146, 176, 0.20)";
+        card.style.borderRadius = "16px";
+
+        const topo = criarElementoEstoqueAdmin("div");
+
+        topo.style.display = "flex";
+        topo.style.justifyContent = "space-between";
+        topo.style.gap = "12px";
+        topo.style.alignItems = "flex-start";
+        topo.style.flexWrap = "wrap";
+
+        const info = criarElementoEstoqueAdmin("div");
+
+        const nome = criarElementoEstoqueAdmin(
+            "strong",
+            produto?.nome || "Produto sem nome"
+        );
+
+        nome.style.display = "block";
+
+        const sku = criarElementoEstoqueAdmin(
+            "small",
+            produto?.sku
+                ? `SKU: ${produto.sku}`
+                : "Sem SKU"
+        );
+
+        sku.style.display = "block";
+        sku.style.marginTop = "4px";
+        sku.style.opacity = "0.65";
+
+        info.append(nome, sku);
+
+        const status = criarElementoEstoqueAdmin(
+            "span",
+            produto?.estoque_baixo
+                ? "Estoque baixo"
+                : "Estoque normal"
+        );
+
+        status.style.fontSize = "12px";
+        status.style.fontWeight = "700";
+        status.style.padding = "6px 10px";
+        status.style.borderRadius = "999px";
+        status.style.border = produto?.estoque_baixo
+            ? "1px solid rgba(239, 68, 68, 0.35)"
+            : "1px solid rgba(100, 255, 218, 0.25)";
+
+        topo.append(info, status);
+
+        const metricas = criarElementoEstoqueAdmin("div");
+
+        metricas.style.display = "grid";
+        metricas.style.gridTemplateColumns =
+            "repeat(auto-fit, minmax(130px, 1fr))";
+        metricas.style.gap = "10px";
+        metricas.style.marginTop = "14px";
+
+        const atual = criarElementoEstoqueAdmin("div");
+        const atualRotulo = criarElementoEstoqueAdmin(
+            "small",
+            "Quantidade atual"
+        );
+        const atualValor = criarElementoEstoqueAdmin(
+            "strong",
+            `${formatarQuantidadeEstoqueAdmin(
+                produto?.quantidade_atual
+            )} ${produto?.unidade || "un"}`
+        );
+
+        atualRotulo.style.display = "block";
+        atualRotulo.style.opacity = "0.65";
+        atualValor.style.display = "block";
+        atualValor.style.marginTop = "3px";
+
+        atual.append(atualRotulo, atualValor);
+
+        const minimo = criarElementoEstoqueAdmin("div");
+        const minimoRotulo = criarElementoEstoqueAdmin(
+            "small",
+            "Estoque minimo"
+        );
+        const minimoValor = criarElementoEstoqueAdmin(
+            "strong",
+            `${formatarQuantidadeEstoqueAdmin(
+                produto?.estoque_minimo
+            )} ${produto?.unidade || "un"}`
+        );
+
+        minimoRotulo.style.display = "block";
+        minimoRotulo.style.opacity = "0.65";
+        minimoValor.style.display = "block";
+        minimoValor.style.marginTop = "3px";
+
+        minimo.append(minimoRotulo, minimoValor);
+
+        metricas.append(atual, minimo);
+
+        card.append(topo, metricas);
+        lista.appendChild(card);
+    });
+}
+
+
+function atualizarResumoEstoqueAdmin(
+    produtosResposta,
+    alertasResposta
+) {
+    const totalProdutos = document.getElementById(
+        "estoque-total-produtos-admin"
+    );
+
+    const totalAlertas = document.getElementById(
+        "estoque-total-alertas-admin"
+    );
+
+    if (totalProdutos) {
+        totalProdutos.textContent = String(
+            Number(produtosResposta?.quantidade) || 0
+        );
+    }
+
+    if (totalAlertas) {
+        totalAlertas.textContent = String(
+            Number(alertasResposta?.quantidade) || 0
+        );
+    }
+}
+
+
+async function carregarEstoqueAdmin() {
+    if (!tenantSlugLogado) {
+        return;
+    }
+
+    const lista = document.getElementById("estoque-lista-admin");
+
+    if (lista) {
+        lista.textContent = "Carregando estoque...";
+        lista.style.display = "flex";
+        lista.style.alignItems = "center";
+        lista.style.justifyContent = "center";
+        lista.style.minHeight = "110px";
+        lista.style.padding = "24px";
+        lista.style.border =
+            "1px dashed rgba(136, 146, 176, 0.28)";
+        lista.style.borderRadius = "18px";
+        lista.style.textAlign = "center";
+        lista.style.opacity = "0.72";
+    }
+
+    const [
+        produtosResposta,
+        alertasResposta,
+    ] = await Promise.all([
+        apiRequest(
+            `/api/${tenantSlugLogado}/estoque/produtos`,
+            {
+                auth: true,
+            }
+        ),
+        apiRequest(
+            `/api/${tenantSlugLogado}/estoque/alertas`,
+            {
+                auth: true,
+            }
+        ),
+    ]);
+
+    estoqueProdutosAdminCache = Array.isArray(
+        produtosResposta?.produtos
+    )
+        ? produtosResposta.produtos
+        : [];
+
+    estoqueAlertasAdminCache = Array.isArray(
+        alertasResposta?.produtos
+    )
+        ? alertasResposta.produtos
+        : [];
+
+    atualizarResumoEstoqueAdmin(
+        produtosResposta,
+        alertasResposta
+    );
+
+    renderizarProdutosEstoqueAdmin(
+        estoqueProdutosAdminCache
+    );
+}
+
+
 async function carregarDadosDaSecaoAdmin(secaoId, opcoes = {}) {
     const forcar = Boolean(opcoes.forcar);
 
@@ -9585,6 +9854,10 @@ async function carregarDadosDaSecaoAdmin(secaoId, opcoes = {}) {
 
         if (secaoId === "secao-clientes-crm") {
             await carregarClientesCRM();
+        }
+
+        if (secaoId === "secao-estoque") {
+            await carregarEstoqueAdmin();
         }
 
         secoesAdminCarregadas.add(secaoId);

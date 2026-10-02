@@ -14371,3 +14371,949 @@ document.addEventListener(
         );
     }
 );
+
+/* ==========================================================
+   COMPROVANTE_REPASSE_V1
+
+   Gera:
+   - comprovante imprimivel / PDF via navegador
+   - CSV detalhado do repasse
+
+   Usa o endpoint de detalhe ja existente.
+   ========================================================== */
+
+let repasseDetalheAtualAdminId = null;
+
+
+function escaparHtmlComprovanteRepasseAdmin(valor) {
+    return String(
+        valor ?? ""
+    )
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function formatarDataComprovanteRepasseAdmin(valor) {
+    if (!valor) {
+        return "-";
+    }
+
+    const texto = String(valor);
+
+    const parteData =
+        texto.slice(0, 10);
+
+    const partes =
+        parteData.split("-");
+
+    if (partes.length !== 3) {
+        return formatarDataRepasseAdmin(valor);
+    }
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+
+function formatarDataHoraComprovanteRepasseAdmin(valor) {
+    if (!valor) {
+        return "-";
+    }
+
+    try {
+        return new Intl.DateTimeFormat(
+            "pt-BR",
+            {
+                dateStyle: "short",
+                timeStyle: "short",
+            }
+        ).format(
+            new Date(valor)
+        );
+    }
+    catch {
+        return String(valor);
+    }
+}
+
+
+async function buscarDetalheRepasseComprovanteAdmin(
+    repasseId
+) {
+    const id = Number(repasseId);
+
+    if (!Number.isFinite(id) || id <= 0) {
+        throw new Error(
+            "Repasse invalido."
+        );
+    }
+
+    return apiRequest(
+        `/api/${tenantSlugLogado}/repasses/${id}`,
+        {
+            auth: true,
+        }
+    );
+}
+
+
+function obterPeriodoComprovanteRepasseAdmin(
+    dados
+) {
+    const inicio =
+        formatarDataComprovanteRepasseAdmin(
+            dados?.periodo_inicio
+        );
+
+    const fim =
+        formatarDataComprovanteRepasseAdmin(
+            dados?.periodo_fim
+        );
+
+    if (
+        inicio === "-"
+        && fim === "-"
+    ) {
+        return "-";
+    }
+
+    if (inicio === fim) {
+        return inicio;
+    }
+
+    return `${inicio} a ${fim}`;
+}
+
+
+function gerarHtmlComprovanteRepasseAdmin(
+    dados
+) {
+    const profissional =
+        escaparHtmlComprovanteRepasseAdmin(
+            dados?.profissional_nome
+            || "-"
+        );
+
+    const tenant =
+        escaparHtmlComprovanteRepasseAdmin(
+            dados?.tenant_slug
+            || tenantSlugLogado
+            || "-"
+        );
+
+    const periodo =
+        escaparHtmlComprovanteRepasseAdmin(
+            obterPeriodoComprovanteRepasseAdmin(
+                dados
+            )
+        );
+
+    const observacao =
+        escaparHtmlComprovanteRepasseAdmin(
+            dados?.observacao
+            || "Sem observacao."
+        );
+
+    const registradoPor =
+        escaparHtmlComprovanteRepasseAdmin(
+            dados?.registrado_por
+            || "-"
+        );
+
+    const pagoEm =
+        escaparHtmlComprovanteRepasseAdmin(
+            formatarDataHoraComprovanteRepasseAdmin(
+                dados?.pago_em
+            )
+        );
+
+    const valor =
+        formatarMoeda(
+            Number(
+                dados?.valor || 0
+            )
+        );
+
+    const comissoes =
+        Array.isArray(dados?.comissoes)
+            ? dados.comissoes
+            : [];
+
+    const linhas =
+        comissoes.length
+            ? comissoes
+                .map((comissao) => {
+
+                    const servico =
+                        escaparHtmlComprovanteRepasseAdmin(
+                            comissao?.servico
+                            || "-"
+                        );
+
+                    const regra =
+                        escaparHtmlComprovanteRepasseAdmin(
+                            formatarRegraComissaoRepasseAdmin(
+                                comissao?.comissao_tipo,
+                                comissao?.comissao_regra_valor
+                            )
+                        );
+
+                    const status =
+                        escaparHtmlComprovanteRepasseAdmin(
+                            comissao?.status
+                            || "-"
+                        );
+
+                    return `
+                        <tr>
+                            <td>
+                                #${Number(
+                                    comissao?.agendamento_id
+                                    || 0
+                                )}
+                            </td>
+
+                            <td>${servico}</td>
+
+                            <td class="numero">
+                                ${formatarMoeda(
+                                    Number(
+                                        comissao?.valor_atendimento
+                                        || 0
+                                    )
+                                )}
+                            </td>
+
+                            <td>${regra}</td>
+
+                            <td class="numero">
+                                ${formatarMoeda(
+                                    Number(
+                                        comissao?.valor_comissao
+                                        || 0
+                                    )
+                                )}
+                            </td>
+
+                            <td>${status}</td>
+                        </tr>
+                    `;
+                })
+                .join("")
+            : `
+                <tr>
+                    <td
+                        colspan="6"
+                        class="vazio"
+                    >
+                        Nenhuma comissao vinculada.
+                    </td>
+                </tr>
+            `;
+
+    return `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Comprovante de Repasse #${Number(
+            dados?.id || 0
+        )}
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px;
+            background: #ffffff;
+            color: #172033;
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+            font-size: 13px;
+        }
+
+        .documento {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .cabecalho {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: flex-start;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #0a192f;
+        }
+
+        .marca {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0a192f;
+        }
+
+        .marca span {
+            display: block;
+            margin-top: 5px;
+            color: #526078;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .numero {
+            text-align: right;
+        }
+
+        .titulo {
+            margin: 30px 0 18px;
+        }
+
+        .titulo span {
+            display: block;
+            margin-bottom: 5px;
+            color: #66758e;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: .08em;
+        }
+
+        .titulo h1 {
+            margin: 0;
+            font-size: 25px;
+            color: #0a192f;
+        }
+
+        .resumo {
+            display: grid;
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .resumo > div {
+            padding: 14px;
+            border: 1px solid #dce2ea;
+            border-radius: 8px;
+        }
+
+        .resumo small {
+            display: block;
+            margin-bottom: 5px;
+            color: #66758e;
+        }
+
+        .resumo strong {
+            font-size: 14px;
+        }
+
+        .valor-total strong {
+            color: #087f6a;
+            font-size: 19px;
+        }
+
+        .secao {
+            margin-top: 25px;
+        }
+
+        .secao h2 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            color: #0a192f;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e3e8ef;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f5f7fa;
+            color: #45536a;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .observacao {
+            padding: 14px;
+            background: #f7f9fb;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .rodape {
+            margin-top: 36px;
+            padding-top: 18px;
+            border-top: 1px solid #dce2ea;
+            color: #66758e;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .vazio {
+            text-align: center;
+            color: #66758e;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .documento {
+                max-width: none;
+            }
+
+            @page {
+                margin: 16mm;
+            }
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 16px;
+            }
+
+            .resumo {
+                grid-template-columns: 1fr;
+            }
+
+            .cabecalho {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="documento">
+
+        <header class="cabecalho">
+            <div class="marca">
+                BitsAgenda OS
+
+                <span>
+                    Produto Engenharia de Bits
+                </span>
+            </div>
+
+            <div>
+                <strong>
+                    Repasse #${Number(
+                        dados?.id || 0
+                    )}
+                </strong>
+
+                <br>
+
+                <small>
+                    ${tenant}
+                </small>
+            </div>
+        </header>
+
+        <section class="titulo">
+            <span>Comprovante financeiro</span>
+
+            <h1>
+                Comprovante de repasse
+            </h1>
+        </section>
+
+        <section class="resumo">
+
+            <div>
+                <small>Profissional</small>
+                <strong>${profissional}</strong>
+            </div>
+
+            <div>
+                <small>Período</small>
+                <strong>${periodo}</strong>
+            </div>
+
+            <div class="valor-total">
+                <small>Total pago</small>
+                <strong>${valor}</strong>
+            </div>
+
+            <div>
+                <small>Comissões</small>
+                <strong>${comissoes.length}</strong>
+            </div>
+
+            <div>
+                <small>Pago em</small>
+                <strong>${pagoEm}</strong>
+            </div>
+
+            <div>
+                <small>Registrado por</small>
+                <strong>${registradoPor}</strong>
+            </div>
+
+        </section>
+
+        <section class="secao">
+            <h2>
+                Itens do repasse
+            </h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Agendamento</th>
+                        <th>Serviço</th>
+                        <th class="numero">
+                            Atendimento
+                        </th>
+                        <th>Regra</th>
+                        <th class="numero">
+                            Comissão
+                        </th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${linhas}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="secao">
+            <h2>Observação</h2>
+
+            <div class="observacao">
+                ${observacao}
+            </div>
+        </section>
+
+        <footer class="rodape">
+            Documento gerado pelo BitsAgenda OS.<br>
+            Engenharia de Bits —
+            engenhariadebits.com.br
+        </footer>
+
+    </main>
+</body>
+</html>
+    `;
+}
+
+
+async function imprimirComprovanteRepasseAdmin(
+    repasseId = repasseDetalheAtualAdminId
+) {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        exibirMensagemAdmin(
+            "Apenas o gestor pode emitir comprovantes financeiros.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const id = Number(repasseId);
+
+    if (!Number.isFinite(id) || id <= 0) {
+        exibirMensagemAdmin(
+            "Abra um repasse valido antes de imprimir.",
+            "erro"
+        );
+
+        return;
+    }
+
+    /*
+      Abre imediatamente para evitar bloqueio de popup
+      depois do await.
+    */
+    const janela = window.open(
+        "",
+        "_blank"
+    );
+
+    if (!janela) {
+        exibirMensagemAdmin(
+            "O navegador bloqueou a janela de impressao. Libere pop-ups e tente novamente.",
+            "erro"
+        );
+
+        return;
+    }
+
+    janela.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Carregando comprovante...</title>
+        </head>
+        <body
+            style="
+                font-family:Arial,sans-serif;
+                padding:30px;
+            "
+        >
+            Carregando comprovante...
+        </body>
+        </html>
+    `);
+
+    janela.document.close();
+
+    try {
+        const dados =
+            await buscarDetalheRepasseComprovanteAdmin(
+                id
+            );
+
+        const html =
+            gerarHtmlComprovanteRepasseAdmin(
+                dados
+            );
+
+        janela.document.open();
+        janela.document.write(html);
+        janela.document.close();
+
+        janela.focus();
+
+        window.setTimeout(
+            () => {
+                janela.print();
+            },
+            350
+        );
+
+    }
+    catch (erro) {
+        janela.close();
+        tratarErro(erro);
+    }
+}
+
+
+function escaparCelulaCsvRepasseAdmin(valor) {
+    let texto = String(
+        valor ?? ""
+    );
+
+    /*
+      Protecao contra formula injection ao abrir
+      o CSV em Excel/LibreOffice.
+    */
+    if (/^[=+\-@]/.test(texto)) {
+        texto = "'" + texto;
+    }
+
+    texto = texto.replaceAll(
+        '"',
+        '""'
+    );
+
+    return `"${texto}"`;
+}
+
+
+async function exportarCsvRepasseAdmin(
+    repasseId = repasseDetalheAtualAdminId
+) {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        exibirMensagemAdmin(
+            "Apenas o gestor pode exportar dados financeiros.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const id = Number(repasseId);
+
+    if (!Number.isFinite(id) || id <= 0) {
+        exibirMensagemAdmin(
+            "Abra um repasse valido antes de exportar.",
+            "erro"
+        );
+
+        return;
+    }
+
+    try {
+        const dados =
+            await buscarDetalheRepasseComprovanteAdmin(
+                id
+            );
+
+        const comissoes =
+            Array.isArray(dados?.comissoes)
+                ? dados.comissoes
+                : [];
+
+        const linhas = [];
+
+        linhas.push([
+            "Repasse",
+            "Profissional",
+            "Periodo inicial",
+            "Periodo final",
+            "Pago em",
+            "Agendamento",
+            "Servico",
+            "Valor atendimento",
+            "Tipo comissao",
+            "Regra comissao",
+            "Valor comissao",
+            "Status",
+            "Observacao",
+            "Registrado por",
+        ]);
+
+        if (!comissoes.length) {
+            linhas.push([
+                dados?.id || "",
+                dados?.profissional_nome || "",
+                dados?.periodo_inicio || "",
+                dados?.periodo_fim || "",
+                dados?.pago_em || "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                dados?.observacao || "",
+                dados?.registrado_por || "",
+            ]);
+        }
+        else {
+            comissoes.forEach(
+                (comissao) => {
+
+                    linhas.push([
+                        dados?.id || "",
+                        dados?.profissional_nome || "",
+                        dados?.periodo_inicio || "",
+                        dados?.periodo_fim || "",
+                        dados?.pago_em || "",
+                        comissao?.agendamento_id || "",
+                        comissao?.servico || "",
+                        Number(
+                            comissao?.valor_atendimento
+                            || 0
+                        ).toFixed(2),
+                        comissao?.comissao_tipo || "",
+                        Number(
+                            comissao?.comissao_regra_valor
+                            || 0
+                        ).toFixed(2),
+                        Number(
+                            comissao?.valor_comissao
+                            || 0
+                        ).toFixed(2),
+                        comissao?.status || "",
+                        dados?.observacao || "",
+                        dados?.registrado_por || "",
+                    ]);
+                }
+            );
+        }
+
+        const csv =
+            linhas
+                .map((linha) =>
+                    linha
+                        .map(
+                            escaparCelulaCsvRepasseAdmin
+                        )
+                        .join(";")
+                )
+                .join("\r\n");
+
+        const blob =
+            new Blob(
+                [
+                    "\uFEFF",
+                    csv,
+                ],
+                {
+                    type:
+                        "text/csv;charset=utf-8;",
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const link =
+            document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            `repasse-${id}-${String(
+                dados?.profissional_nome
+                || "profissional"
+            )
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(
+                    /[\u0300-\u036f]/g,
+                    ""
+                )
+                .replace(
+                    /[^a-z0-9]+/g,
+                    "-"
+                )
+                .replace(
+                    /^-+|-+$/g,
+                    ""
+                )
+            || "profissional"}.csv`;
+
+        document.body.appendChild(link);
+
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        exibirMensagemPainel(
+            `CSV do repasse #${id} exportado.`
+        );
+
+    }
+    catch (erro) {
+        tratarErro(erro);
+    }
+}
+
+
+function garantirAcoesComprovanteRepasseAdmin() {
+    const modal =
+        garantirModalDetalheRepasseAdmin();
+
+    if (!modal) {
+        return;
+    }
+
+    const card =
+        modal.querySelector(
+            ".modal-repasse-card-admin"
+        );
+
+    if (!card) {
+        return;
+    }
+
+    if (
+        document.getElementById(
+            "acoes-comprovante-repasse-admin"
+        )
+    ) {
+        return;
+    }
+
+    const conteudo =
+        document.getElementById(
+            "detalhe-repasse-conteudo-admin"
+        );
+
+    if (!conteudo) {
+        return;
+    }
+
+    const acoes =
+        document.createElement("div");
+
+    acoes.id =
+        "acoes-comprovante-repasse-admin";
+
+    acoes.className =
+        "acoes-comprovante-repasse-admin";
+
+    acoes.innerHTML = `
+        <button
+            type="button"
+            class="btn-comprovante-repasse-admin"
+            onclick="imprimirComprovanteRepasseAdmin()"
+        >
+            🖨 Imprimir / Salvar PDF
+        </button>
+
+        <button
+            type="button"
+            class="btn-comprovante-repasse-admin btn-comprovante-secundario-admin"
+            onclick="exportarCsvRepasseAdmin()"
+        >
+            ⇩ Exportar CSV
+        </button>
+    `;
+
+    card.insertBefore(
+        acoes,
+        conteudo
+    );
+}
+
+
+/*
+   Guardamos o ID sempre que o detalhe de um repasse
+   for aberto.
+*/
+const abrirDetalheRepasseComprovanteOriginal =
+    abrirDetalheRepasseAdmin;
+
+abrirDetalheRepasseAdmin =
+    async function (
+        repasseId
+    ) {
+        repasseDetalheAtualAdminId =
+            Number(repasseId) || null;
+
+        garantirAcoesComprovanteRepasseAdmin();
+
+        return abrirDetalheRepasseComprovanteOriginal(
+            repasseId
+        );
+    };
+
+
+window.abrirDetalheRepasseAdmin =
+    abrirDetalheRepasseAdmin;
+
+window.imprimirComprovanteRepasseAdmin =
+    imprimirComprovanteRepasseAdmin;
+
+window.exportarCsvRepasseAdmin =
+    exportarCsvRepasseAdmin;
+
+window.garantirAcoesComprovanteRepasseAdmin =
+    garantirAcoesComprovanteRepasseAdmin;

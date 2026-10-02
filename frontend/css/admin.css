@@ -10147,3 +10147,65 @@ tr[data-segmento-crm="risco"]
         flex: 1 1 auto;
     }
 }
+
+/* ==========================================================
+   COMPROVANTE DE REPASSE - V1
+   ========================================================== */
+
+.acoes-comprovante-repasse-admin {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 12px;
+    border: 1px solid rgba(136, 146, 176, 0.16);
+    border-radius: 12px;
+    background: rgba(10, 25, 47, 0.36);
+}
+
+.btn-comprovante-repasse-admin {
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid rgba(100, 255, 218, 0.42);
+    border-radius: 9px;
+    background: rgba(100, 255, 218, 0.10);
+    color: #64ffda;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        transform .18s ease,
+        background .18s ease,
+        border-color .18s ease;
+}
+
+.btn-comprovante-repasse-admin:hover {
+    transform: translateY(-1px);
+    background: rgba(100, 255, 218, 0.15);
+    border-color: rgba(100, 255, 218, 0.70);
+}
+
+.btn-comprovante-secundario-admin {
+    color: #dce7f7;
+    border-color: rgba(136, 146, 176, 0.32);
+    background: rgba(136, 146, 176, 0.08);
+}
+
+.btn-comprovante-secundario-admin:hover {
+    border-color: rgba(136, 146, 176, 0.58);
+    background: rgba(136, 146, 176, 0.13);
+}
+
+@media (max-width: 620px) {
+    .acoes-comprovante-repasse-admin {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .btn-comprovante-repasse-admin {
+        width: 100%;
+    }
+}

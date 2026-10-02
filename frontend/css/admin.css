@@ -10045,3 +10045,34 @@ tr[data-segmento-crm="risco"]
         font-size: 11px;
     }
 }
+
+/* ==========================================================
+   PRIVACIDADE FINANCEIRA - V2
+   ========================================================== */
+
+.btn-privacidade-topo-admin {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.btn-privacidade-topo-admin span:first-child {
+    font-size: 15px;
+    line-height: 1;
+}
+
+.btn-privacidade-topo-admin[data-oculto="true"] {
+    border-color: rgba(100, 255, 218, 0.48);
+    background: rgba(100, 255, 218, 0.08);
+}
+
+.valor-financeiro-oculto-admin {
+    opacity: 0.92;
+    letter-spacing: 0.8px;
+}
+
+/* Mantem o fechamento por periodo sempre visivel */
+#fechamento-repasse-periodo-admin {
+    display: block !important;
+}

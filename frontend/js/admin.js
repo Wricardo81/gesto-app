@@ -12865,3 +12865,968 @@ document.addEventListener(
         );
     }
 );
+
+/* ==========================================================
+   FECHAMENTO_REPASSE_PERIODO_V1
+
+   Facilita o fechamento de todas as comissoes pendentes
+   de um profissional dentro de um periodo.
+
+   Usa o endpoint de repasse ja existente.
+   ========================================================== */
+
+function obterDataComissaoRepassePeriodoAdmin(
+    comissao
+) {
+    const valor = String(
+        comissao?.gerado_em || ""
+    ).trim();
+
+    if (!valor) {
+        return "";
+    }
+
+    /*
+      gerado_em e criado quando a comissao nasce,
+      normalmente no fechamento do atendimento.
+    */
+    return valor.slice(0, 10);
+}
+
+
+function obterProfissionaisComissaoPeriodoAdmin() {
+    return Array.from(
+        new Set(
+            comissoesPendentesRepasseAdminCache
+                .map((item) =>
+                    String(
+                        item?.profissional_nome || ""
+                    ).trim()
+                )
+                .filter(Boolean)
+        )
+    ).sort((a, b) =>
+        a.localeCompare(
+            b,
+            "pt-BR",
+            { sensitivity: "base" }
+        )
+    );
+}
+
+
+function obterComissoesPeriodoAdmin() {
+    const profissional =
+        document.getElementById(
+            "repasse-periodo-profissional-admin"
+        )?.value || "";
+
+    const inicio =
+        document.getElementById(
+            "repasse-periodo-inicio-admin"
+        )?.value || "";
+
+    const fim =
+        document.getElementById(
+            "repasse-periodo-fim-admin"
+        )?.value || "";
+
+    if (
+        !profissional
+        || !inicio
+        || !fim
+        || inicio > fim
+    ) {
+        return [];
+    }
+
+    return comissoesPendentesRepasseAdminCache
+        .filter((comissao) => {
+
+            const profissionalItem =
+                String(
+                    comissao?.profissional_nome
+                    || ""
+                ).trim();
+
+            const data =
+                obterDataComissaoRepassePeriodoAdmin(
+                    comissao
+                );
+
+            return (
+                profissionalItem === profissional
+                && data
+                && data >= inicio
+                && data <= fim
+            );
+        });
+}
+
+
+function atualizarResumoRepassePeriodoAdmin() {
+    const visorQuantidade =
+        document.getElementById(
+            "repasse-periodo-quantidade-admin"
+        );
+
+    const visorTotal =
+        document.getElementById(
+            "repasse-periodo-total-admin"
+        );
+
+    const botao =
+        document.getElementById(
+            "btn-fechar-repasse-periodo-admin"
+        );
+
+    if (
+        !visorQuantidade
+        || !visorTotal
+        || !botao
+    ) {
+        return;
+    }
+
+    const inicio =
+        document.getElementById(
+            "repasse-periodo-inicio-admin"
+        )?.value || "";
+
+    const fim =
+        document.getElementById(
+            "repasse-periodo-fim-admin"
+        )?.value || "";
+
+    if (
+        inicio
+        && fim
+        && inicio > fim
+    ) {
+        visorQuantidade.textContent = "0";
+        visorTotal.textContent = formatarMoeda(0);
+        botao.disabled = true;
+
+        botao.title =
+            "A data inicial nao pode ser maior que a data final.";
+
+        return;
+    }
+
+    const comissoes =
+        obterComissoesPeriodoAdmin();
+
+    const total = comissoes.reduce(
+        (soma, item) =>
+            soma
+            + Number(
+                item?.valor_comissao || 0
+            ),
+        0
+    );
+
+    visorQuantidade.textContent =
+        String(comissoes.length);
+
+    visorTotal.textContent =
+        formatarMoeda(total);
+
+    botao.disabled =
+        comissoes.length === 0;
+
+    if (comissoes.length === 0) {
+        botao.title =
+            "Nenhuma comissao pendente encontrada neste periodo.";
+    } else {
+        botao.removeAttribute("title");
+    }
+}
+
+
+function definirPeriodoPadraoRepasseAdmin() {
+    const inicio =
+        document.getElementById(
+            "repasse-periodo-inicio-admin"
+        );
+
+    const fim =
+        document.getElementById(
+            "repasse-periodo-fim-admin"
+        );
+
+    if (!inicio || !fim) {
+        return;
+    }
+
+    const hoje = new Date();
+
+    const ano = hoje.getFullYear();
+
+    const mes = String(
+        hoje.getMonth() + 1
+    ).padStart(2, "0");
+
+    const dia = String(
+        hoje.getDate()
+    ).padStart(2, "0");
+
+    if (!inicio.value) {
+        inicio.value =
+            `${ano}-${mes}-01`;
+    }
+
+    if (!fim.value) {
+        fim.value =
+            `${ano}-${mes}-${dia}`;
+    }
+}
+
+
+function preencherProfissionaisRepassePeriodoAdmin() {
+    const select =
+        document.getElementById(
+            "repasse-periodo-profissional-admin"
+        );
+
+    if (!select) {
+        return;
+    }
+
+    const atual = select.value;
+
+    const profissionais =
+        obterProfissionaisComissaoPeriodoAdmin();
+
+    select.innerHTML = `
+        <option value="">
+            Selecione um profissional
+        </option>
+    `;
+
+    profissionais.forEach(
+        (profissional) => {
+
+            const option =
+                document.createElement(
+                    "option"
+                );
+
+            option.value = profissional;
+            option.textContent =
+                profissional;
+
+            select.appendChild(option);
+        }
+    );
+
+    if (
+        atual
+        && profissionais.includes(atual)
+    ) {
+        select.value = atual;
+    }
+}
+
+
+function garantirFechamentoRepassePeriodoAdmin() {
+    if (
+        !usuarioAdminPodeVerFinanceiroGeral()
+    ) {
+        return;
+    }
+
+    const cardFinanceiro =
+        document.getElementById(
+            "comissoes-repasses-dashboard"
+        );
+
+    if (!cardFinanceiro) {
+        return;
+    }
+
+    let bloco =
+        document.getElementById(
+            "fechamento-repasse-periodo-admin"
+        );
+
+    if (!bloco) {
+
+        bloco = document.createElement(
+            "div"
+        );
+
+        bloco.id =
+            "fechamento-repasse-periodo-admin";
+
+        bloco.className =
+            "financeiro-resumo-detalhes";
+
+        bloco.style.marginBottom = "18px";
+
+        bloco.innerHTML = `
+            <div
+                style="
+                    display:flex;
+                    justify-content:space-between;
+                    gap:12px;
+                    align-items:flex-start;
+                    flex-wrap:wrap;
+                    margin-bottom:12px;
+                "
+            >
+                <div>
+                    <h4
+                        style="
+                            margin:0 0 5px;
+                        "
+                    >
+                        Fechamento por período
+                    </h4>
+
+                    <p
+                        style="
+                            margin:0;
+                            opacity:.78;
+                        "
+                    >
+                        Selecione o profissional e o período
+                        para pagar todas as comissões pendentes
+                        encontradas.
+                    </p>
+                </div>
+
+                <span
+                    style="
+                        font-size:12px;
+                        opacity:.7;
+                    "
+                >
+                    Atalho de fechamento
+                </span>
+            </div>
+
+            <div
+                style="
+                    display:grid;
+                    grid-template-columns:
+                        minmax(180px, 1.4fr)
+                        minmax(140px, 1fr)
+                        minmax(140px, 1fr);
+                    gap:10px;
+                    margin-bottom:12px;
+                "
+            >
+                <label>
+                    <span>Profissional</span>
+
+                    <select
+                        id="repasse-periodo-profissional-admin"
+                        onchange="atualizarResumoRepassePeriodoAdmin()"
+                    >
+                        <option value="">
+                            Selecione um profissional
+                        </option>
+                    </select>
+                </label>
+
+                <label>
+                    <span>Data inicial</span>
+
+                    <input
+                        type="date"
+                        id="repasse-periodo-inicio-admin"
+                        onchange="atualizarResumoRepassePeriodoAdmin()"
+                    >
+                </label>
+
+                <label>
+                    <span>Data final</span>
+
+                    <input
+                        type="date"
+                        id="repasse-periodo-fim-admin"
+                        onchange="atualizarResumoRepassePeriodoAdmin()"
+                    >
+                </label>
+            </div>
+
+            <div
+                style="
+                    display:flex;
+                    gap:14px;
+                    align-items:center;
+                    justify-content:space-between;
+                    flex-wrap:wrap;
+                "
+            >
+                <div
+                    style="
+                        display:flex;
+                        gap:20px;
+                        flex-wrap:wrap;
+                    "
+                >
+                    <div>
+                        <span
+                            style="
+                                display:block;
+                                font-size:12px;
+                                opacity:.72;
+                            "
+                        >
+                            Comissões no período
+                        </span>
+
+                        <strong
+                            id="repasse-periodo-quantidade-admin"
+                        >
+                            0
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span
+                            style="
+                                display:block;
+                                font-size:12px;
+                                opacity:.72;
+                            "
+                        >
+                            Total do repasse
+                        </span>
+
+                        <strong
+                            id="repasse-periodo-total-admin"
+                        >
+                            R$ 0,00
+                        </strong>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    id="btn-fechar-repasse-periodo-admin"
+                    class="btn-recarregar"
+                    onclick="registrarRepassePeriodoAdmin()"
+                    disabled
+                >
+                    Fechar período
+                </button>
+            </div>
+        `;
+
+        const historico =
+            cardFinanceiro.querySelector(
+                ".financeiro-resumo-detalhes"
+            );
+
+        if (historico) {
+            cardFinanceiro.insertBefore(
+                bloco,
+                historico
+            );
+        } else {
+            cardFinanceiro.appendChild(
+                bloco
+            );
+        }
+    }
+
+    preencherProfissionaisRepassePeriodoAdmin();
+    definirPeriodoPadraoRepasseAdmin();
+    atualizarResumoRepassePeriodoAdmin();
+}
+
+
+async function registrarRepassePeriodoAdmin() {
+    if (
+        !usuarioAdminPodeVerFinanceiroGeral()
+    ) {
+        exibirMensagemAdmin(
+            "Apenas o gestor pode registrar repasses.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const profissional =
+        document.getElementById(
+            "repasse-periodo-profissional-admin"
+        )?.value || "";
+
+    const inicio =
+        document.getElementById(
+            "repasse-periodo-inicio-admin"
+        )?.value || "";
+
+    const fim =
+        document.getElementById(
+            "repasse-periodo-fim-admin"
+        )?.value || "";
+
+    if (!profissional) {
+        exibirMensagemAdmin(
+            "Selecione um profissional.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (!inicio || !fim) {
+        exibirMensagemAdmin(
+            "Informe a data inicial e a data final.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (inicio > fim) {
+        exibirMensagemAdmin(
+            "A data inicial nao pode ser maior que a data final.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const comissoes =
+        obterComissoesPeriodoAdmin();
+
+    if (!comissoes.length) {
+        exibirMensagemAdmin(
+            "Nenhuma comissao pendente encontrada neste periodo.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const ids = comissoes.map(
+        (item) => Number(item.id)
+    );
+
+    const total = comissoes.reduce(
+        (soma, item) =>
+            soma
+            + Number(
+                item?.valor_comissao || 0
+            ),
+        0
+    );
+
+    const confirmar = confirm(
+        `Fechar repasse de ${profissional}?\n\n`
+        + `Periodo: ${inicio} a ${fim}\n`
+        + `Comissoes: ${ids.length}\n`
+        + `Total: ${formatarMoeda(total)}\n\n`
+        + "As comissoes serao marcadas como pagas."
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    const botao =
+        document.getElementById(
+            "btn-fechar-repasse-periodo-admin"
+        );
+
+    const textoOriginal =
+        botao?.textContent
+        || "Fechar período";
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent =
+            "Registrando...";
+    }
+
+    try {
+
+        const observacaoManual =
+            document.getElementById(
+                "repasse-observacao-admin"
+            )?.value?.trim()
+            || "";
+
+        const observacaoPeriodo =
+            `Fechamento ${inicio} a ${fim}`;
+
+        const observacao =
+            observacaoManual
+                ? `${observacaoPeriodo} - ${observacaoManual}`
+                : observacaoPeriodo;
+
+        const repasse = await apiRequest(
+            `/api/${tenantSlugLogado}/repasses`,
+            {
+                method: "POST",
+                auth: true,
+                body: {
+                    comissoes_ids: ids,
+                    observacao,
+                },
+            }
+        );
+
+        exibirMensagemPainel(
+            `Repasse de ${formatarMoeda(
+                Number(
+                    repasse?.valor || total
+                )
+            )} registrado para ${profissional}.`
+        );
+
+        const campoObservacao =
+            document.getElementById(
+                "repasse-observacao-admin"
+            );
+
+        if (campoObservacao) {
+            campoObservacao.value = "";
+        }
+
+        await carregarResumoComissoesRepassesAdmin();
+
+    } catch (erro) {
+        tratarErro(erro);
+
+    } finally {
+
+        if (botao) {
+            botao.textContent =
+                textoOriginal;
+        }
+
+        atualizarResumoRepassePeriodoAdmin();
+    }
+}
+
+
+/*
+  Toda vez que as comissoes pendentes forem renderizadas,
+  atualizamos o fechamento rapido por periodo.
+*/
+const renderizarComissoesPendentesRepassePeriodoOriginal =
+    renderizarComissoesPendentesRepasseAdmin;
+
+renderizarComissoesPendentesRepasseAdmin =
+    function (...args) {
+
+        const resultado =
+            renderizarComissoesPendentesRepassePeriodoOriginal(
+                ...args
+            );
+
+        garantirFechamentoRepassePeriodoAdmin();
+
+        return resultado;
+    };
+
+
+window.renderizarComissoesPendentesRepasseAdmin =
+    renderizarComissoesPendentesRepasseAdmin;
+
+window.atualizarResumoRepassePeriodoAdmin =
+    atualizarResumoRepassePeriodoAdmin;
+
+window.registrarRepassePeriodoAdmin =
+    registrarRepassePeriodoAdmin;
+
+window.garantirFechamentoRepassePeriodoAdmin =
+    garantirFechamentoRepassePeriodoAdmin;
+
+/* ==========================================================
+   PRIVACIDADE_VALORES_FINANCEIROS_V2
+
+   Oculta/exibe apenas valores monetarios do dashboard
+   usando placeholders limpos: "R$ •••••".
+
+   O botao fica no topo da tela.
+   ========================================================== */
+
+const CHAVE_PRIVACIDADE_FINANCEIRO_ADMIN =
+    "bitsagenda_financeiro_valores_ocultos";
+
+
+function valoresFinanceirosEstaoOcultosAdmin() {
+    return (
+        localStorage.getItem(
+            CHAVE_PRIVACIDADE_FINANCEIRO_ADMIN
+        ) === "true"
+    );
+}
+
+
+function obterDashboardFinanceiroAdmin() {
+    return document.getElementById(
+        "secao-dashboard"
+    );
+}
+
+
+function textoPareceValorFinanceiroAdmin(texto) {
+    const valor = String(texto || "").trim();
+
+    return (
+        valor.startsWith("R$")
+        || valor.includes(" R$")
+    );
+}
+
+
+function obterElementosValoresFinanceirosAdmin() {
+    const dashboard =
+        obterDashboardFinanceiroAdmin();
+
+    if (!dashboard) {
+        return [];
+    }
+
+    const elementos = Array.from(
+        dashboard.querySelectorAll(
+            "strong, span, small, li, p, div"
+        )
+    );
+
+    return elementos.filter((elemento) => {
+        const texto = String(
+            elemento.textContent || ""
+        ).trim();
+
+        if (!textoPareceValorFinanceiroAdmin(texto)) {
+            return false;
+        }
+
+        if (elemento.children.length > 0) {
+            return false;
+        }
+
+        return true;
+    });
+}
+
+
+function prepararValoresFinanceirosAdmin() {
+    const elementos =
+        obterElementosValoresFinanceirosAdmin();
+
+    elementos.forEach((elemento) => {
+        const textoAtual = String(
+            elemento.textContent || ""
+        ).trim();
+
+        if (
+            !elemento.dataset.valorOriginalAdmin
+            && textoPareceValorFinanceiroAdmin(textoAtual)
+            && !textoAtual.includes("•••••")
+        ) {
+            elemento.dataset.valorOriginalAdmin =
+                textoAtual;
+        }
+    });
+}
+
+
+function ocultarValoresFinanceirosAdmin() {
+    prepararValoresFinanceirosAdmin();
+
+    const elementos =
+        obterElementosValoresFinanceirosAdmin();
+
+    elementos.forEach((elemento) => {
+        const original = String(
+            elemento.dataset.valorOriginalAdmin || ""
+        ).trim();
+
+        if (!original) {
+            return;
+        }
+
+        elemento.textContent = "R$ •••••";
+        elemento.classList.add(
+            "valor-financeiro-oculto-admin"
+        );
+    });
+}
+
+
+function exibirValoresFinanceirosAdmin() {
+    const dashboard =
+        obterDashboardFinanceiroAdmin();
+
+    if (!dashboard) {
+        return;
+    }
+
+    const elementos = Array.from(
+        dashboard.querySelectorAll(
+            "[data-valor-original-admin]"
+        )
+    );
+
+    elementos.forEach((elemento) => {
+        const original = String(
+            elemento.dataset.valorOriginalAdmin || ""
+        ).trim();
+
+        if (!original) {
+            return;
+        }
+
+        elemento.textContent = original;
+        elemento.classList.remove(
+            "valor-financeiro-oculto-admin"
+        );
+    });
+}
+
+
+function atualizarBotaoPrivacidadeFinanceiroAdmin() {
+    const botao =
+        document.getElementById(
+            "btn-privacidade-financeiro-admin"
+        );
+
+    if (!botao) {
+        return;
+    }
+
+    const oculto =
+        valoresFinanceirosEstaoOcultosAdmin();
+
+    botao.innerHTML = oculto
+        ? `<span>👁</span><span>Exibir valores</span>`
+        : `<span>👁</span><span>Ocultar valores</span>`;
+
+    botao.title = oculto
+        ? "Exibir valores financeiros"
+        : "Ocultar valores financeiros";
+
+    botao.setAttribute(
+        "aria-label",
+        botao.title
+    );
+
+    botao.dataset.oculto = oculto
+        ? "true"
+        : "false";
+}
+
+
+function aplicarPrivacidadeFinanceiroAdmin() {
+    if (valoresFinanceirosEstaoOcultosAdmin()) {
+        ocultarValoresFinanceirosAdmin();
+    } else {
+        exibirValoresFinanceirosAdmin();
+    }
+
+    atualizarBotaoPrivacidadeFinanceiroAdmin();
+}
+
+
+function alternarPrivacidadeFinanceiroAdmin() {
+    const novoEstado =
+        !valoresFinanceirosEstaoOcultosAdmin();
+
+    localStorage.setItem(
+        CHAVE_PRIVACIDADE_FINANCEIRO_ADMIN,
+        String(novoEstado)
+    );
+
+    aplicarPrivacidadeFinanceiroAdmin();
+}
+
+
+function garantirBotaoPrivacidadeFinanceiroAdmin() {
+    const topoBotoes = document.querySelector(
+        ".header-botoes"
+    );
+
+    if (!topoBotoes) {
+        return;
+    }
+
+    let botao =
+        document.getElementById(
+            "btn-privacidade-financeiro-admin"
+        );
+
+    if (!botao) {
+        botao = document.createElement(
+            "button"
+        );
+
+        botao.type = "button";
+        botao.id =
+            "btn-privacidade-financeiro-admin";
+        botao.className =
+            "btn-secundario btn-privacidade-topo-admin";
+        botao.onclick =
+            alternarPrivacidadeFinanceiroAdmin;
+    }
+
+    if (botao.parentElement !== topoBotoes) {
+        topoBotoes.insertBefore(
+            botao,
+            topoBotoes.firstChild
+        );
+    }
+
+    atualizarBotaoPrivacidadeFinanceiroAdmin();
+}
+
+
+function atualizarPrivacidadeFinanceiroCompletaAdmin() {
+    garantirBotaoPrivacidadeFinanceiroAdmin();
+    prepararValoresFinanceirosAdmin();
+    aplicarPrivacidadeFinanceiroAdmin();
+}
+
+
+/*
+  Reaplica depois das cargas do painel.
+*/
+const carregarResumoComissoesRepassesPrivacidadeOriginal =
+    carregarResumoComissoesRepassesAdmin;
+
+carregarResumoComissoesRepassesAdmin =
+    async function (...args) {
+
+        const resultado =
+            await carregarResumoComissoesRepassesPrivacidadeOriginal(
+                ...args
+            );
+
+        atualizarPrivacidadeFinanceiroCompletaAdmin();
+
+        return resultado;
+    };
+
+window.carregarResumoComissoesRepassesAdmin =
+    carregarResumoComissoesRepassesAdmin;
+
+window.alternarPrivacidadeFinanceiroAdmin =
+    alternarPrivacidadeFinanceiroAdmin;
+
+window.aplicarPrivacidadeFinanceiroAdmin =
+    aplicarPrivacidadeFinanceiroAdmin;
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        window.setTimeout(
+            atualizarPrivacidadeFinanceiroCompletaAdmin,
+            300
+        );
+
+        window.setTimeout(
+            atualizarPrivacidadeFinanceiroCompletaAdmin,
+            900
+        );
+    }
+);

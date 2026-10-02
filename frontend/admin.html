@@ -519,7 +519,84 @@
                 </div>
             </section>
 
-            <section
+                        <section
+                class="financeiro-resumo-card"
+                id="revenue-recovery-dashboard"
+                aria-label="Oportunidades de recuperacao de receita"
+                hidden
+            >
+                <div class="financeiro-resumo-topo">
+                    <div>
+                        <span>Revenue Recovery</span>
+                        <h3>Oportunidades de recupera&ccedil;&atilde;o</h3>
+                    </div>
+
+                    <small>
+                        Perdas do per&iacute;odo carregado
+                        e fila de espera atual.
+                    </small>
+                </div>
+
+                <div class="financeiro-resumo-grid">
+                    <div>
+                        <span>Cancelamentos</span>
+                        <strong id="recovery-total-cancelamentos">
+                            0
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Faltas</span>
+                        <strong id="recovery-total-faltas">
+                            0
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Valor em cancelamentos</span>
+                        <strong id="recovery-valor-cancelamentos">
+                            R$ 0,00
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Valor em faltas</span>
+                        <strong id="recovery-valor-faltas">
+                            R$ 0,00
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Valor associado</span>
+                        <strong id="recovery-valor-total">
+                            R$ 0,00
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Fila aguardando</span>
+                        <strong id="recovery-fila-aguardando">
+                            0
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Fila chamada</span>
+                        <strong id="recovery-fila-chamada">
+                            0
+                        </strong>
+                    </div>
+                </div>
+
+                <p class="descricao-bloco">
+                    O valor associado representa o total hist&oacute;rico
+                    dos agendamentos cancelados ou marcados como falta
+                    no per&iacute;odo carregado. Ele n&atilde;o representa
+                    receita recuperada nem garantia de recupera&ccedil;&atilde;o.
+                </p>
+            </section>
+
+<section
                 class="financeiro-resumo-card"
                 id="comissoes-repasses-dashboard"
                 hidden
@@ -2334,7 +2411,7 @@
         <script src="./js/config.js?v=94"></script>
         <script src="./js/api.js?v=95"></script>
         <script src="./js/auth.js?v=95"></script>
-        <script src="./js/admin.js?v=167"></script>
+        <script src="./js/admin.js?v=168"></script>
         <script src="./js/pwa.js?v=1"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

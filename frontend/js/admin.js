@@ -5076,6 +5076,21 @@ function aplicarVisibilidadeFinanceiraOperacionalAdmin() {
     alternarElementoFinanceiroAdmin(id, podeVerAlgumFinanceiro)
   );
 
+  const painelRevenueRecovery =
+    document.getElementById(
+      "revenue-recovery-dashboard"
+    );
+
+  if (painelRevenueRecovery) {
+    painelRevenueRecovery.hidden =
+      !podeVerFinanceiroGeral;
+
+    painelRevenueRecovery.setAttribute(
+      "aria-hidden",
+      String(!podeVerFinanceiroGeral)
+    );
+  }
+
   const resumoFinanceiro = document.getElementById("resumo-financeiro-dashboard");
 
   if (resumoFinanceiro) {
@@ -6435,6 +6450,207 @@ function renderizarBotaoConcluirAgendamentoAdmin(agendamento) {
 }
 
 
+
+let resumoRevenueRecoveryAdmin = {
+    totalCancelamentos: 0,
+    totalFaltas: 0,
+    valorCancelamentos: 0,
+    valorFaltas: 0,
+};
+
+
+function normalizarStatusRevenueRecoveryAdmin(
+    valor
+) {
+    const status =
+        String(valor || "confirmado")
+            .trim()
+            .toLowerCase();
+
+    if (
+        status === "falta"
+        || status === "faltou"
+    ) {
+        return "faltou";
+    }
+
+    return status;
+}
+
+
+function atualizarTextoRevenueRecoveryAdmin(
+    id,
+    valor
+) {
+    const elemento =
+        document.getElementById(id);
+
+    if (!elemento) {
+        return;
+    }
+
+    elemento.textContent = valor;
+}
+
+
+function atualizarPainelRevenueRecoveryAdmin() {
+    const painel =
+        document.getElementById(
+            "revenue-recovery-dashboard"
+        );
+
+    if (!painel) {
+        return;
+    }
+
+    const podeVer =
+        typeof usuarioAdminPodeVerFinanceiroGeral
+            === "function"
+        && usuarioAdminPodeVerFinanceiroGeral();
+
+    painel.hidden = !podeVer;
+    painel.setAttribute(
+        "aria-hidden",
+        String(!podeVer)
+    );
+
+    if (!podeVer) {
+        return;
+    }
+
+    const resumo =
+        resumoRevenueRecoveryAdmin || {};
+
+    const valorCancelamentos =
+        Number(
+            resumo.valorCancelamentos || 0
+        );
+
+    const valorFaltas =
+        Number(
+            resumo.valorFaltas || 0
+        );
+
+    const valorTotal =
+        valorCancelamentos
+        + valorFaltas;
+
+    atualizarTextoRevenueRecoveryAdmin(
+        "recovery-total-cancelamentos",
+        String(
+            Number(
+                resumo.totalCancelamentos || 0
+            )
+        )
+    );
+
+    atualizarTextoRevenueRecoveryAdmin(
+        "recovery-total-faltas",
+        String(
+            Number(
+                resumo.totalFaltas || 0
+            )
+        )
+    );
+
+    atualizarTextoRevenueRecoveryAdmin(
+        "recovery-valor-cancelamentos",
+        formatarMoeda(valorCancelamentos)
+    );
+
+    atualizarTextoRevenueRecoveryAdmin(
+        "recovery-valor-faltas",
+        formatarMoeda(valorFaltas)
+    );
+
+    atualizarTextoRevenueRecoveryAdmin(
+        "recovery-valor-total",
+        formatarMoeda(valorTotal)
+    );
+
+    const podeVerFila =
+        typeof usuarioAdminPodeVerFilaEspera
+            === "function"
+        && usuarioAdminPodeVerFilaEspera();
+
+    if (!podeVerFila) {
+        atualizarTextoRevenueRecoveryAdmin(
+            "recovery-fila-aguardando",
+            "-"
+        );
+
+        atualizarTextoRevenueRecoveryAdmin(
+            "recovery-fila-chamada",
+            "-"
+        );
+
+        return;
+    }
+
+    const fila =
+        typeof filaEsperaAdminCache !== "undefined"
+        && Array.isArray(
+            filaEsperaAdminCache
+        )
+            ? filaEsperaAdminCache
+            : [];
+
+    const aguardando =
+        fila.filter(
+            (item) =>
+                String(
+                    item?.status || ""
+                ).toLowerCase()
+                === "aguardando"
+        ).length;
+
+    const chamados =
+        fila.filter(
+            (item) =>
+                String(
+                    item?.status || ""
+                ).toLowerCase()
+                === "chamado"
+        ).length;
+
+    atualizarTextoRevenueRecoveryAdmin(
+        "recovery-fila-aguardando",
+        String(aguardando)
+    );
+
+    atualizarTextoRevenueRecoveryAdmin(
+        "recovery-fila-chamada",
+        String(chamados)
+    );
+}
+
+
+function atualizarResumoRevenueRecoveryAdmin(
+    dados = {}
+) {
+    resumoRevenueRecoveryAdmin = {
+        totalCancelamentos:
+            Number(
+                dados.totalCancelamentos || 0
+            ),
+        totalFaltas:
+            Number(
+                dados.totalFaltas || 0
+            ),
+        valorCancelamentos:
+            Number(
+                dados.valorCancelamentos || 0
+            ),
+        valorFaltas:
+            Number(
+                dados.valorFaltas || 0
+            ),
+    };
+
+    atualizarPainelRevenueRecoveryAdmin();
+}
+
+
 async function carregarAgendamentos() {
     if (!adminProntoParaRequisicao()) {
         return;
@@ -6516,9 +6732,34 @@ async function carregarAgendamentos() {
         });
 
         const agendamentosPerdidos = agendamentos.filter((agendamento) => {
-            const status = normalizarStatusFinanceiro(agendamento.status);
-            return ["cancelado", "falta"].includes(status);
+            const status =
+                normalizarStatusRevenueRecoveryAdmin(
+                    agendamento.status
+                );
+
+            return [
+                "cancelado",
+                "faltou",
+            ].includes(status);
         });
+
+        const agendamentosCancelados =
+            agendamentos.filter(
+                (agendamento) =>
+                    normalizarStatusRevenueRecoveryAdmin(
+                        agendamento.status
+                    )
+                    === "cancelado"
+            );
+
+        const agendamentosFaltas =
+            agendamentos.filter(
+                (agendamento) =>
+                    normalizarStatusRevenueRecoveryAdmin(
+                        agendamento.status
+                    )
+                    === "faltou"
+            );
 
         const faturamento = agendamentosFaturaveis.reduce(
             (totalFinanceiro, agendamento) =>
@@ -6581,15 +6822,44 @@ async function carregarAgendamentos() {
 
         const totalConcluidos = agendamentosConcluidos.length;
 
-        const totalCancelados = agendamentos.filter((agendamento) => {
-            const status = normalizarStatusFinanceiro(agendamento.status);
-            return status === "cancelado";
-        }).length;
+        const totalCancelados =
+            agendamentosCancelados.length;
 
-        const totalFaltas = agendamentos.filter((agendamento) => {
-            const status = normalizarStatusFinanceiro(agendamento.status);
-            return status === "falta";
-        }).length;
+        const totalFaltas =
+            agendamentosFaltas.length;
+
+        const valorCancelamentos =
+            agendamentosCancelados.reduce(
+                (
+                    totalFinanceiro,
+                    agendamento
+                ) =>
+                    totalFinanceiro
+                    + obterValorAgendamento(
+                        agendamento
+                    ),
+                0
+            );
+
+        const valorFaltas =
+            agendamentosFaltas.reduce(
+                (
+                    totalFinanceiro,
+                    agendamento
+                ) =>
+                    totalFinanceiro
+                    + obterValorAgendamento(
+                        agendamento
+                    ),
+                0
+            );
+
+        atualizarResumoRevenueRecoveryAdmin({
+            totalCancelamentos: totalCancelados,
+            totalFaltas,
+            valorCancelamentos,
+            valorFaltas,
+        });
 
         atualizarMetricaAdmin(
             "visor-financeiro-confirmados",
@@ -13367,6 +13637,13 @@ async function carregarFilaEsperaAdmin() {
 
         filaEsperaAdminCache = resposta?.fila_espera || [];
         renderizarFilaEsperaAdmin(filaEsperaAdminCache);
+
+        if (
+            typeof atualizarPainelRevenueRecoveryAdmin
+            === "function"
+        ) {
+            atualizarPainelRevenueRecoveryAdmin();
+        }
     } catch (erro) {
         console.error("Erro ao carregar fila de espera:", erro);
 

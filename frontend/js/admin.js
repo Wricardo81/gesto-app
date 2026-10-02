@@ -7859,6 +7859,131 @@ function formatarUltimaInteracaoCRM(
 }
 
 
+
+function normalizarDataCRMParaComparacao(
+    valor
+) {
+    const texto =
+        String(valor || "").trim();
+
+    if (!texto) {
+        return null;
+    }
+
+    const parteData =
+        texto.slice(0, 10);
+
+    if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(
+            parteData
+        )
+    ) {
+        return null;
+    }
+
+    const data =
+        new Date(
+            `${parteData}T00:00:00`
+        );
+
+    if (Number.isNaN(data.getTime())) {
+        return null;
+    }
+
+    return data;
+}
+
+
+function obterResultadoReativacaoCRM(
+    cliente
+) {
+    const interacao =
+        cliente?.ultima_interacao_crm;
+
+    if (!interacao?.criado_em) {
+        return null;
+    }
+
+    const dataReativacao =
+        normalizarDataCRMParaComparacao(
+            interacao.criado_em
+        );
+
+    if (!dataReativacao) {
+        return {
+            codigo: "aguardando",
+            rotulo: "Aguardando retorno",
+            ordem: 3,
+        };
+    }
+
+    const ultimaVisita =
+        normalizarDataCRMParaComparacao(
+            cliente?.ultima_visita
+        );
+
+    if (
+        ultimaVisita
+        && ultimaVisita.getTime()
+            > dataReativacao.getTime()
+    ) {
+        return {
+            codigo: "concluido",
+            rotulo: "Retornou e concluiu",
+            ordem: 1,
+        };
+    }
+
+    const proximoAgendamento =
+        normalizarDataCRMParaComparacao(
+            cliente?.proximo_agendamento
+        );
+
+    if (
+        proximoAgendamento
+        && proximoAgendamento.getTime()
+            >= dataReativacao.getTime()
+    ) {
+        return {
+            codigo: "agendado",
+            rotulo: "Novo agendamento",
+            ordem: 2,
+        };
+    }
+
+    return {
+        codigo: "aguardando",
+        rotulo: "Aguardando retorno",
+        ordem: 3,
+    };
+}
+
+
+function montarBadgeResultadoReativacaoCRM(
+    cliente
+) {
+    const resultado =
+        obterResultadoReativacaoCRM(
+            cliente
+        );
+
+    if (!resultado) {
+        return "";
+    }
+
+    return `
+        <span
+            class="cliente-detalhe-crm crm-resultado-reativacao crm-resultado-${resultado.codigo}"
+            data-resultado-reativacao-crm="${resultado.codigo}"
+            title="Resultado cronologico apos a ultima reativacao registrada"
+        >
+            P\u00f3s-reativa\u00e7\u00e3o:
+            ${resultado.rotulo}
+        </span>
+    `;
+}
+
+
 function montarResumoUltimaInteracaoCRM(
     cliente
 ) {
@@ -7892,6 +8017,10 @@ function montarResumoUltimaInteracaoCRM(
             \u00daltima reativa\u00e7\u00e3o:
             ${escaparHtmlAdmin(quando)}
         </span>
+
+        ${montarBadgeResultadoReativacaoCRM(
+            cliente
+        )}
     `;
 }
 
@@ -8972,12 +9101,42 @@ function atualizarPainelRetencaoCRM(
     let historicoAcionavel = 0;
     let historicoEmCooldown = 0;
 
+    let resultadoAguardando = 0;
+    let resultadoAgendado = 0;
+    let resultadoConcluido = 0;
+
     const podeRegistrarReativacao =
         usuarioAdminPodeRegistrarInteracaoCRM();
 
     for (const cliente of lista) {
         const segmentacao =
             classificarClienteCRM(cliente);
+
+        const resultadoReativacao =
+            obterResultadoReativacaoCRM(
+                cliente
+            );
+
+        if (
+            resultadoReativacao?.codigo
+            === "aguardando"
+        ) {
+            resultadoAguardando += 1;
+        }
+
+        if (
+            resultadoReativacao?.codigo
+            === "agendado"
+        ) {
+            resultadoAgendado += 1;
+        }
+
+        if (
+            resultadoReativacao?.codigo
+            === "concluido"
+        ) {
+            resultadoConcluido += 1;
+        }
 
         const elegivelReativacao =
             ["risco", "inativo"].includes(
@@ -9047,6 +9206,31 @@ function atualizarPainelRetencaoCRM(
                 String(valor);
         }
     }
+
+    const resultadosReativacao = {
+        "crm-resultado-aguardando":
+            resultadoAguardando,
+        "crm-resultado-agendado":
+            resultadoAgendado,
+        "crm-resultado-concluido":
+            resultadoConcluido,
+    };
+
+    for (
+        const [id, valor]
+        of Object.entries(
+            resultadosReativacao
+        )
+    ) {
+        const elemento =
+            document.getElementById(id);
+
+        if (elemento) {
+            elemento.textContent =
+                String(valor);
+        }
+    }
+
 
     const valoresFinanceiros = {
         "crm-retencao-historico-risco":

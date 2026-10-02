@@ -10209,3 +10209,129 @@ tr[data-segmento-crm="risco"]
         width: 100%;
     }
 }
+
+/* ==========================================================
+   RELATORIO FINANCEIRO POR PERIODO - V1
+   ========================================================== */
+
+.relatorio-financeiro-periodo-admin {
+    margin-top: 18px;
+}
+
+.relatorio-financeiro-filtros-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(190px, 1.3fr)
+        minmax(150px, 1fr)
+        minmax(150px, 1fr)
+        auto;
+    gap: 12px;
+    align-items: end;
+    margin-top: 18px;
+}
+
+.relatorio-financeiro-filtros-admin label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.relatorio-financeiro-filtros-admin label > span {
+    color: #8892b0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.relatorio-financeiro-filtros-admin input,
+.relatorio-financeiro-filtros-admin select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid rgba(136, 146, 176, 0.24);
+    border-radius: 10px;
+    background: rgba(10, 25, 47, 0.72);
+    color: #ffffff;
+    font: inherit;
+}
+
+.btn-relatorio-financeiro-admin {
+    min-height: 40px;
+    padding: 9px 15px;
+    border: 1px solid rgba(100, 255, 218, 0.46);
+    border-radius: 10px;
+    background: rgba(100, 255, 218, 0.10);
+    color: #64ffda;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-relatorio-financeiro-admin:hover {
+    background: rgba(100, 255, 218, 0.15);
+}
+
+.btn-relatorio-financeiro-admin:disabled {
+    opacity: 0.58;
+    cursor: wait;
+}
+
+.relatorio-financeiro-metricas-admin {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.relatorio-financeiro-metricas-admin > div {
+    min-height: 92px;
+    padding: 14px;
+    border: 1px solid rgba(136, 146, 176, 0.16);
+    border-radius: 12px;
+    background: rgba(10, 25, 47, 0.42);
+}
+
+.relatorio-financeiro-metricas-admin span {
+    display: block;
+    margin-bottom: 7px;
+    color: #8892b0;
+    font-size: 12px;
+}
+
+.relatorio-financeiro-metricas-admin strong {
+    display: block;
+    color: #ffffff;
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.relatorio-financeiro-metricas-admin small {
+    display: block;
+    margin-top: 6px;
+    color: #8892b0;
+    font-size: 11px;
+}
+
+@media (max-width: 980px) {
+    .relatorio-financeiro-filtros-admin {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .relatorio-financeiro-metricas-admin {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 620px) {
+    .relatorio-financeiro-filtros-admin,
+    .relatorio-financeiro-metricas-admin {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-relatorio-financeiro-admin {
+        width: 100%;
+    }
+}

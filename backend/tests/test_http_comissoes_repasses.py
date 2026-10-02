@@ -1,4 +1,4 @@
-﻿from datetime import date
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -390,3 +390,115 @@ def test_rotas_financeiras_gerais_exigem_gestor(
         resposta.json()["detail"]
         == "Apenas o gestor pode acessar o financeiro geral."
     )
+
+# ==========================================================
+# RELATORIO_FINANCEIRO_HTTP_TESTS_V1
+# ==========================================================
+
+def test_relatorio_financeiro_periodo_http(
+    ambiente_http,
+):
+    client = ambiente_http["client"]
+    Session = ambiente_http["Session"]
+
+    criar_comissao_pendente(Session)
+
+    resposta = client.get(
+        (
+            "/api/tenant-teste/relatorio-financeiro"
+            "?data_inicio=2026-09-01"
+            "&data_fim=2026-09-30"
+            "&profissional_nome=Ricardo"
+        ),
+        headers=cabecalho_tenant(),
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    assert dados["tenant_slug"] == "tenant-teste"
+    assert dados["profissional_nome"] == "Ricardo"
+    assert dados["data_inicio"] == "2026-09-01"
+    assert dados["data_fim"] == "2026-09-30"
+
+    assert dados["quantidade_atendimentos"] == 1
+    assert dados["receita_realizada"] == 1000.0
+
+    assert dados["comissao_gerada"] == 400.0
+    assert dados["comissao_paga"] == 0.0
+    assert dados["comissao_pendente"] == 400.0
+
+    assert dados["quantidade_repasses"] == 0
+    assert dados["total_repasses"] == 0.0
+
+
+def test_relatorio_financeiro_respeita_data_atendimento(
+    ambiente_http,
+):
+    client = ambiente_http["client"]
+    Session = ambiente_http["Session"]
+
+    criar_comissao_pendente(Session)
+
+    resposta = client.get(
+        (
+            "/api/tenant-teste/relatorio-financeiro"
+            "?data_inicio=2026-10-01"
+            "&data_fim=2026-10-31"
+            "&profissional_nome=Ricardo"
+        ),
+        headers=cabecalho_tenant(),
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    # O atendimento do helper e de 22/09/2026.
+    # Portanto nao pode entrar no relatorio de outubro,
+    # independentemente de quando a comissao foi gerada.
+    assert dados["quantidade_atendimentos"] == 0
+    assert dados["receita_realizada"] == 0.0
+    assert dados["comissao_gerada"] == 0.0
+    assert dados["comissao_pendente"] == 0.0
+
+
+def test_relatorio_financeiro_rejeita_periodo_invertido(
+    ambiente_http,
+):
+    client = ambiente_http["client"]
+
+    resposta = client.get(
+        (
+            "/api/tenant-teste/relatorio-financeiro"
+            "?data_inicio=2026-10-31"
+            "&data_fim=2026-10-01"
+        ),
+        headers=cabecalho_tenant(),
+    )
+
+    assert resposta.status_code == 422
+    assert (
+        "data inicial"
+        in resposta.json()["detail"].lower()
+    )
+
+
+def test_relatorio_financeiro_exige_gestor(
+    ambiente_http,
+):
+    client = ambiente_http["client"]
+
+    resposta = client.get(
+        (
+            "/api/tenant-teste/relatorio-financeiro"
+            "?data_inicio=2026-09-01"
+            "&data_fim=2026-09-30"
+        ),
+        headers=cabecalho_tenant(
+            papel="prestador"
+        ),
+    )
+
+    assert resposta.status_code == 403

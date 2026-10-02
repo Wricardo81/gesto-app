@@ -15317,3 +15317,584 @@ window.exportarCsvRepasseAdmin =
 
 window.garantirAcoesComprovanteRepasseAdmin =
     garantirAcoesComprovanteRepasseAdmin;
+
+/* ==========================================================
+   RELATORIO_FINANCEIRO_PERIODO_ADMIN_V1
+   ========================================================== */
+
+function formatarDataInputRelatorioFinanceiroAdmin(
+    data
+) {
+    const ano = data.getFullYear();
+
+    const mes = String(
+        data.getMonth() + 1
+    ).padStart(2, "0");
+
+    const dia = String(
+        data.getDate()
+    ).padStart(2, "0");
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+
+function definirPeriodoPadraoRelatorioFinanceiroAdmin() {
+    const inicio =
+        document.getElementById(
+            "relatorio-financeiro-data-inicio-admin"
+        );
+
+    const fim =
+        document.getElementById(
+            "relatorio-financeiro-data-fim-admin"
+        );
+
+    if (!inicio || !fim) {
+        return;
+    }
+
+    const hoje = new Date();
+
+    hoje.setHours(
+        12,
+        0,
+        0,
+        0
+    );
+
+    const primeiroDia =
+        new Date(
+            hoje.getFullYear(),
+            hoje.getMonth(),
+            1,
+            12
+        );
+
+    if (!inicio.value) {
+        inicio.value =
+            formatarDataInputRelatorioFinanceiroAdmin(
+                primeiroDia
+            );
+    }
+
+    if (!fim.value) {
+        fim.value =
+            formatarDataInputRelatorioFinanceiroAdmin(
+                hoje
+            );
+    }
+}
+
+
+async function preencherProfissionaisRelatorioFinanceiroAdmin() {
+    const select =
+        document.getElementById(
+            "relatorio-financeiro-profissional-admin"
+        );
+
+    if (!select) {
+        return;
+    }
+
+    const valorAtual =
+        select.value;
+
+    try {
+        const profissionais =
+            await apiRequest(
+                `/api/${tenantSlugLogado}/profissionais`,
+                {
+                    auth: true,
+                }
+            );
+
+        select.innerHTML = `
+            <option value="">
+                Todos os profissionais
+            </option>
+        `;
+
+        (
+            Array.isArray(profissionais)
+                ? profissionais
+                : []
+        )
+            .map((item) =>
+                String(
+                    item?.nome || ""
+                ).trim()
+            )
+            .filter(Boolean)
+            .sort((a, b) =>
+                a.localeCompare(
+                    b,
+                    "pt-BR",
+                    {
+                        sensitivity: "base",
+                    }
+                )
+            )
+            .forEach((nome) => {
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+                option.value = nome;
+                option.textContent = nome;
+
+                select.appendChild(
+                    option
+                );
+            });
+
+        if (
+            valorAtual
+            && Array.from(
+                select.options
+            ).some(
+                (option) =>
+                    option.value
+                    === valorAtual
+            )
+        ) {
+            select.value =
+                valorAtual;
+        }
+
+    }
+    catch (erro) {
+        console.error(
+            "Erro ao carregar profissionais do relatorio:",
+            erro
+        );
+    }
+}
+
+
+function renderizarMetricasRelatorioFinanceiroAdmin(
+    dados
+) {
+    const valores = {
+        "relatorio-financeiro-atendimentos-admin":
+            String(
+                Number(
+                    dados?.quantidade_atendimentos
+                    || 0
+                )
+            ),
+
+        "relatorio-financeiro-receita-admin":
+            formatarMoeda(
+                Number(
+                    dados?.receita_realizada
+                    || 0
+                )
+            ),
+
+        "relatorio-financeiro-comissao-gerada-admin":
+            formatarMoeda(
+                Number(
+                    dados?.comissao_gerada
+                    || 0
+                )
+            ),
+
+        "relatorio-financeiro-comissao-paga-admin":
+            formatarMoeda(
+                Number(
+                    dados?.comissao_paga
+                    || 0
+                )
+            ),
+
+        "relatorio-financeiro-comissao-pendente-admin":
+            formatarMoeda(
+                Number(
+                    dados?.comissao_pendente
+                    || 0
+                )
+            ),
+
+        "relatorio-financeiro-repasses-admin":
+            formatarMoeda(
+                Number(
+                    dados?.total_repasses
+                    || 0
+                )
+            ),
+    };
+
+    Object.entries(
+        valores
+    ).forEach(
+        ([id, valor]) => {
+            const elemento =
+                document.getElementById(
+                    id
+                );
+
+            if (elemento) {
+                elemento.textContent =
+                    valor;
+            }
+        }
+    );
+
+    const quantidadeRepasses =
+        document.getElementById(
+            "relatorio-financeiro-repasses-quantidade-admin"
+        );
+
+    if (quantidadeRepasses) {
+        const quantidade =
+            Number(
+                dados?.quantidade_repasses
+                || 0
+            );
+
+        quantidadeRepasses.textContent =
+            `${quantidade} repasse`
+            + `${quantidade === 1 ? "" : "s"} pago`
+            + `${quantidade === 1 ? "" : "s"} no período`;
+    }
+
+    if (
+        typeof aplicarPrivacidadeFinanceiroAdmin
+        === "function"
+    ) {
+        aplicarPrivacidadeFinanceiroAdmin();
+    }
+}
+
+
+async function carregarRelatorioFinanceiroPeriodoAdmin() {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        return;
+    }
+
+    const inicio =
+        document.getElementById(
+            "relatorio-financeiro-data-inicio-admin"
+        );
+
+    const fim =
+        document.getElementById(
+            "relatorio-financeiro-data-fim-admin"
+        );
+
+    const profissional =
+        document.getElementById(
+            "relatorio-financeiro-profissional-admin"
+        );
+
+    const botao =
+        document.getElementById(
+            "btn-atualizar-relatorio-financeiro-admin"
+        );
+
+    if (
+        !inicio
+        || !fim
+        || !profissional
+    ) {
+        return;
+    }
+
+    if (
+        !inicio.value
+        || !fim.value
+    ) {
+        exibirMensagemAdmin(
+            "Informe a data inicial e a data final.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (
+        inicio.value
+        > fim.value
+    ) {
+        exibirMensagemAdmin(
+            "A data inicial nao pode ser posterior a data final.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const textoOriginal =
+        botao?.textContent
+        || "Atualizar relatório";
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent =
+            "Atualizando...";
+    }
+
+    try {
+        const parametros =
+            new URLSearchParams({
+                data_inicio:
+                    inicio.value,
+
+                data_fim:
+                    fim.value,
+            });
+
+        if (
+            profissional.value
+        ) {
+            parametros.set(
+                "profissional_nome",
+                profissional.value
+            );
+        }
+
+        const dados =
+            await apiRequest(
+                `/api/${tenantSlugLogado}/relatorio-financeiro?${parametros.toString()}`,
+                {
+                    auth: true,
+                }
+            );
+
+        renderizarMetricasRelatorioFinanceiroAdmin(
+            dados
+        );
+
+    }
+    catch (erro) {
+        tratarErro(erro);
+    }
+    finally {
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent =
+                textoOriginal;
+        }
+    }
+}
+
+
+function garantirRelatorioFinanceiroPeriodoAdmin() {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        return;
+    }
+
+    const dashboard =
+        document.getElementById(
+            "secao-dashboard"
+        );
+
+    const financeiroEquipe =
+        document.getElementById(
+            "comissoes-repasses-dashboard"
+        );
+
+    if (
+        !dashboard
+        || !financeiroEquipe
+    ) {
+        return;
+    }
+
+    let bloco =
+        document.getElementById(
+            "relatorio-financeiro-periodo-admin"
+        );
+
+    if (!bloco) {
+        bloco =
+            document.createElement(
+                "section"
+            );
+
+        bloco.id =
+            "relatorio-financeiro-periodo-admin";
+
+        bloco.className =
+            "financeiro-resumo-card relatorio-financeiro-periodo-admin";
+
+        bloco.innerHTML = `
+            <div class="financeiro-resumo-topo">
+                <div>
+                    <span>
+                        Relatório financeiro
+                    </span>
+
+                    <h3>
+                        Desempenho por período
+                    </h3>
+
+                    <small>
+                        Analise receita, comissões e repasses
+                        usando a data real dos atendimentos.
+                    </small>
+                </div>
+            </div>
+
+            <div class="relatorio-financeiro-filtros-admin">
+
+                <label>
+                    <span>Profissional</span>
+
+                    <select
+                        id="relatorio-financeiro-profissional-admin"
+                    >
+                        <option value="">
+                            Todos os profissionais
+                        </option>
+                    </select>
+                </label>
+
+                <label>
+                    <span>Data inicial</span>
+
+                    <input
+                        type="date"
+                        id="relatorio-financeiro-data-inicio-admin"
+                    >
+                </label>
+
+                <label>
+                    <span>Data final</span>
+
+                    <input
+                        type="date"
+                        id="relatorio-financeiro-data-fim-admin"
+                    >
+                </label>
+
+                <button
+                    type="button"
+                    id="btn-atualizar-relatorio-financeiro-admin"
+                    class="btn-relatorio-financeiro-admin"
+                    onclick="carregarRelatorioFinanceiroPeriodoAdmin()"
+                >
+                    Atualizar relatório
+                </button>
+
+            </div>
+
+            <div class="relatorio-financeiro-metricas-admin">
+
+                <div>
+                    <span>
+                        Atendimentos concluídos
+                    </span>
+
+                    <strong
+                        id="relatorio-financeiro-atendimentos-admin"
+                    >
+                        0
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Receita realizada
+                    </span>
+
+                    <strong
+                        id="relatorio-financeiro-receita-admin"
+                    >
+                        R$ 0,00
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Comissão gerada
+                    </span>
+
+                    <strong
+                        id="relatorio-financeiro-comissao-gerada-admin"
+                    >
+                        R$ 0,00
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Comissão paga
+                    </span>
+
+                    <strong
+                        id="relatorio-financeiro-comissao-paga-admin"
+                    >
+                        R$ 0,00
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Comissão pendente
+                    </span>
+
+                    <strong
+                        id="relatorio-financeiro-comissao-pendente-admin"
+                    >
+                        R$ 0,00
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Repasses pagos
+                    </span>
+
+                    <strong
+                        id="relatorio-financeiro-repasses-admin"
+                    >
+                        R$ 0,00
+                    </strong>
+
+                    <small
+                        id="relatorio-financeiro-repasses-quantidade-admin"
+                    >
+                        0 repasses pagos no período
+                    </small>
+                </div>
+
+            </div>
+        `;
+
+        dashboard.insertBefore(
+            bloco,
+            financeiroEquipe
+        );
+    }
+
+    definirPeriodoPadraoRelatorioFinanceiroAdmin();
+
+    preencherProfissionaisRelatorioFinanceiroAdmin();
+}
+
+
+window.carregarRelatorioFinanceiroPeriodoAdmin =
+    carregarRelatorioFinanceiroPeriodoAdmin;
+
+window.garantirRelatorioFinanceiroPeriodoAdmin =
+    garantirRelatorioFinanceiroPeriodoAdmin;
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        window.setTimeout(
+            async () => {
+                garantirRelatorioFinanceiroPeriodoAdmin();
+
+                await preencherProfissionaisRelatorioFinanceiroAdmin();
+
+                await carregarRelatorioFinanceiroPeriodoAdmin();
+            },
+            700
+        );
+    }
+);

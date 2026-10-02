@@ -164,7 +164,7 @@ def listar_comissoes_pendentes(
         "comissoes": itens,
     }
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pydantic import BaseModel, Field
 
 
@@ -611,4 +611,229 @@ def obter_meu_financeiro_profissional(
         "ultimo_repasse": ultimo_repasse,
         "comissoes_pendentes": itens_pendentes,
         "repasses": repasses,
+    }
+
+# ==========================================================
+# RELATORIO_FINANCEIRO_PERIODO_V1
+# ==========================================================
+
+def obter_relatorio_financeiro_periodo(
+    db: Session,
+    tenant_slug: str,
+    data_inicio: date,
+    data_fim: date,
+    profissional_nome: str | None = None,
+) -> dict:
+    if data_inicio > data_fim:
+        raise ValueError(
+            "A data inicial nao pode ser posterior a data final."
+        )
+
+    profissional_filtro = (
+        profissional_nome.strip()
+        if profissional_nome
+        else None
+    )
+
+    # ------------------------------------------------------
+    # ATENDIMENTOS CONCLUIDOS
+    # Base do periodo operacional: Agendamento.data
+    # ------------------------------------------------------
+
+    consulta_agendamentos = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+            models.Agendamento.status
+            == "concluido",
+            models.Agendamento.data
+            >= data_inicio,
+            models.Agendamento.data
+            <= data_fim,
+        )
+    )
+
+    if profissional_filtro:
+        consulta_agendamentos = (
+            consulta_agendamentos.filter(
+                models.Agendamento.profissional
+                == profissional_filtro
+            )
+        )
+
+    agendamentos = (
+        consulta_agendamentos
+        .order_by(
+            models.Agendamento.data.asc(),
+            models.Agendamento.id.asc(),
+        )
+        .all()
+    )
+
+    ids_agendamentos_periodo = {
+        agendamento.id
+        for agendamento in agendamentos
+    }
+
+    quantidade_atendimentos = len(
+        agendamentos
+    )
+
+    receita_realizada = round(
+        sum(
+            float(
+                agendamento.valor or 0
+            )
+            for agendamento in agendamentos
+        ),
+        2,
+    )
+
+    # ------------------------------------------------------
+    # COMISSOES
+    # A comissao pertence ao atendimento.
+    # Portanto, filtramos pelo agendamento do periodo,
+    # e nao por gerado_em.
+    # ------------------------------------------------------
+
+    consulta_comissoes = (
+        db.query(models.ComissaoAtendimento)
+        .filter(
+            models.ComissaoAtendimento.barbearia_slug
+            == tenant_slug
+        )
+    )
+
+    if profissional_filtro:
+        consulta_comissoes = (
+            consulta_comissoes.filter(
+                models.ComissaoAtendimento.profissional_nome
+                == profissional_filtro
+            )
+        )
+
+    comissoes = (
+        consulta_comissoes
+        .order_by(
+            models.ComissaoAtendimento.id.asc()
+        )
+        .all()
+    )
+
+    comissoes_periodo = [
+        comissao
+        for comissao in comissoes
+        if comissao.agendamento_id
+        in ids_agendamentos_periodo
+    ]
+
+    comissao_gerada = round(
+        sum(
+            float(
+                comissao.valor_comissao or 0
+            )
+            for comissao in comissoes_periodo
+        ),
+        2,
+    )
+
+    comissao_paga = round(
+        sum(
+            float(
+                comissao.valor_comissao or 0
+            )
+            for comissao in comissoes_periodo
+            if comissao.status == "pago"
+        ),
+        2,
+    )
+
+    comissao_pendente = round(
+        sum(
+            float(
+                comissao.valor_comissao or 0
+            )
+            for comissao in comissoes_periodo
+            if comissao.status == "pendente"
+        ),
+        2,
+    )
+
+    # ------------------------------------------------------
+    # REPASSES
+    # Aqui o periodo representa a DATA DO PAGAMENTO.
+    # Um repasse pode pagar atendimentos de periodo anterior.
+    # ------------------------------------------------------
+
+    consulta_repasses = (
+        db.query(models.RepasseProfissional)
+        .filter(
+            models.RepasseProfissional.barbearia_slug
+            == tenant_slug
+        )
+    )
+
+    if profissional_filtro:
+        consulta_repasses = (
+            consulta_repasses.filter(
+                models.RepasseProfissional.profissional_nome
+                == profissional_filtro
+            )
+        )
+
+    repasses = (
+        consulta_repasses
+        .order_by(
+            models.RepasseProfissional.pago_em.asc(),
+            models.RepasseProfissional.id.asc(),
+        )
+        .all()
+    )
+
+    repasses_periodo = []
+
+    for repasse in repasses:
+        if not repasse.pago_em:
+            continue
+
+        data_pagamento = (
+            repasse.pago_em.date()
+        )
+
+        if (
+            data_inicio
+            <= data_pagamento
+            <= data_fim
+        ):
+            repasses_periodo.append(
+                repasse
+            )
+
+    quantidade_repasses = len(
+        repasses_periodo
+    )
+
+    total_repasses = round(
+        sum(
+            float(
+                repasse.valor or 0
+            )
+            for repasse in repasses_periodo
+        ),
+        2,
+    )
+
+    return {
+        "tenant_slug": tenant_slug,
+        "profissional_nome": profissional_filtro,
+        "data_inicio": data_inicio.isoformat(),
+        "data_fim": data_fim.isoformat(),
+        "quantidade_atendimentos": quantidade_atendimentos,
+        "receita_realizada": receita_realizada,
+        "comissao_gerada": comissao_gerada,
+        "comissao_paga": comissao_paga,
+        "comissao_pendente": comissao_pendente,
+        "quantidade_repasses": quantidade_repasses,
+        "total_repasses": total_repasses,
     }

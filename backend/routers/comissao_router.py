@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -223,3 +224,47 @@ def obter_meu_financeiro(
             profissional_nome=profissional_nome,
         )
     )
+
+# ==========================================================
+# RELATORIO_FINANCEIRO_HTTP_V1
+# ==========================================================
+
+@router.get(
+    "/api/{tenant_slug}/relatorio-financeiro"
+)
+def obter_relatorio_financeiro(
+    tenant_slug: str,
+    data_inicio: date = Query(...),
+    data_fim: date = Query(...),
+    profissional_nome: Optional[str] = Query(
+        default=None
+    ),
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    validar_acesso_financeiro_gestor(
+        contexto_usuario
+    )
+
+    try:
+        return (
+            comissao_service
+            .obter_relatorio_financeiro_periodo(
+                db=db,
+                tenant_slug=tenant_slug,
+                data_inicio=data_inicio,
+                data_fim=data_fim,
+                profissional_nome=profissional_nome,
+            )
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc

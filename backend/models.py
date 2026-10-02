@@ -353,7 +353,13 @@ class UsuarioOperacional(Base):
     permissoes_json = Column(String, default="[]", nullable=False)
     profissional_nome = Column(String, nullable=True)
     ativo = Column(Boolean, default=True, nullable=False)
-    criado_em = Column(DateTime, default=datetime.utcnow, nullable=False)
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(UTC).replace(
+            tzinfo=None
+        ),
+        nullable=False,
+    )
 
 
 # ==========================================

@@ -10847,3 +10847,98 @@ input {
         width: 100%;
     }
 }
+/* =========================================================
+   SPRINT 6 - REVENUE RECOVERY - RESPONSIVO
+   Mantem qualquer overflow largo restrito ao Visao Geral.
+========================================================= */
+
+#secao-dashboard.dashboard-pro-section {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#secao-dashboard > *,
+#secao-dashboard .dashboard-pro-hero,
+#secao-dashboard .dashboard-hoje-card,
+#secao-dashboard .dashboard-acoes-card,
+#secao-dashboard .dashboard-insight-card,
+#secao-dashboard .dashboard-grid,
+#secao-dashboard .metric-card,
+#secao-dashboard .financeiro-resumo-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#revenue-recovery-dashboard {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+#revenue-recovery-dashboard
+.recovery-oportunidades-admin {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#revenue-recovery-dashboard
+.tabela-responsiva {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+#revenue-recovery-dashboard
+.tabela-responsiva table {
+    width: 100%;
+    min-width: 860px;
+}
+
+#revenue-recovery-dashboard
+.tabela-responsiva th,
+#revenue-recovery-dashboard
+.tabela-responsiva td {
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+
+    #secao-dashboard .financeiro-resumo-grid {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    #secao-dashboard .financeiro-resumo-grid > div {
+        min-width: 0;
+    }
+
+    #secao-dashboard .dashboard-pro-actions {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #secao-dashboard .dashboard-pro-actions button {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+
+    #secao-dashboard .financeiro-resumo-topo {
+        min-width: 0;
+    }
+
+    #secao-dashboard .financeiro-resumo-topo > div {
+        min-width: 0;
+    }
+
+    #revenue-recovery-dashboard
+    .recovery-oportunidades-admin {
+        margin-inline: 0;
+    }
+}

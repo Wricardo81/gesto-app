@@ -6451,6 +6451,9 @@ function renderizarBotaoConcluirAgendamentoAdmin(agendamento) {
 
 
 
+let oportunidadesRevenueRecoveryAdmin = [];
+
+
 let resumoRevenueRecoveryAdmin = {
     totalCancelamentos: 0,
     totalFaltas: 0,
@@ -6490,6 +6493,256 @@ function atualizarTextoRevenueRecoveryAdmin(
     }
 
     elemento.textContent = valor;
+}
+
+
+
+function escaparHtmlRevenueRecoveryAdmin(
+    valor
+) {
+    return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+function formatarDataRevenueRecoveryAdmin(
+    valor
+) {
+    const texto =
+        String(valor || "")
+            .slice(0, 10);
+
+    if (!texto) {
+        return "-";
+    }
+
+    const partes =
+        texto.split("-");
+
+    if (partes.length !== 3) {
+        return texto;
+    }
+
+    return (
+        `${partes[2]}/`
+        + `${partes[1]}/`
+        + `${partes[0]}`
+    );
+}
+
+
+function renderizarListaRevenueRecoveryAdmin() {
+    const tbody =
+        document.getElementById(
+            "recovery-lista-oportunidades"
+        );
+
+    const resumo =
+        document.getElementById(
+            "recovery-lista-resumo"
+        );
+
+    if (!tbody) {
+        return;
+    }
+
+    const podeVer =
+        typeof usuarioAdminPodeVerFinanceiroGeral
+            === "function"
+        && usuarioAdminPodeVerFinanceiroGeral();
+
+    if (!podeVer) {
+        tbody.innerHTML = "";
+
+        if (resumo) {
+            resumo.textContent = "";
+        }
+
+        return;
+    }
+
+    const oportunidades =
+        Array.isArray(
+            oportunidadesRevenueRecoveryAdmin
+        )
+            ? oportunidadesRevenueRecoveryAdmin
+            : [];
+
+    if (resumo) {
+        resumo.textContent =
+            oportunidades.length === 1
+                ? "1 oportunidade no per?odo."
+                : (
+                    `${oportunidades.length} `
+                    + "oportunidades no per?odo."
+                );
+    }
+
+    if (!oportunidades.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td
+                    colspan="9"
+                    class="mensagem-tabela"
+                >
+                    Nenhum cancelamento ou falta
+                    encontrado no per?odo carregado.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML =
+        oportunidades
+            .map((agendamento) => {
+                const status =
+                    normalizarStatusRevenueRecoveryAdmin(
+                        agendamento?.status
+                    );
+
+                const tipo =
+                    status === "faltou"
+                        ? "Falta"
+                        : "Cancelamento";
+
+                const telefone =
+                    String(
+                        agendamento
+                            ?.telefone_cliente
+                        || ""
+                    );
+
+                const telefoneSeguro =
+                    escaparHtmlRevenueRecoveryAdmin(
+                        telefone
+                    );
+
+                const telefoneJs =
+                    telefone
+                        .replace(/\\/g, "\\\\")
+                        .replace(/'/g, "\\'");
+
+                const cliente =
+                    escaparHtmlRevenueRecoveryAdmin(
+                        agendamento?.cliente_nome
+                        || "Cliente"
+                    );
+
+                const servico =
+                    escaparHtmlRevenueRecoveryAdmin(
+                        agendamento?.servico
+                        || "-"
+                    );
+
+                const profissional =
+                    escaparHtmlRevenueRecoveryAdmin(
+                        agendamento?.profissional
+                        || "-"
+                    );
+
+                const data =
+                    formatarDataRevenueRecoveryAdmin(
+                        agendamento?.data
+                    );
+
+                const horario =
+                    escaparHtmlRevenueRecoveryAdmin(
+                        agendamento?.horario
+                        || "-"
+                    );
+
+                const valor =
+                    formatarMoeda(
+                        Number(
+                            agendamento?.valor || 0
+                        )
+                    );
+
+                const classeTipo =
+                    status === "faltou"
+                        ? "status-faltou"
+                        : "status-cancelado";
+
+                return `
+                    <tr
+                        data-recovery-agendamento-id="${
+                            Number(
+                                agendamento?.id || 0
+                            )
+                        }"
+                    >
+                        <td>
+                            <span
+                                class="badge-status ${classeTipo}"
+                            >
+                                ${tipo}
+                            </span>
+                        </td>
+
+                        <td>${cliente}</td>
+
+                        <td>${telefoneSeguro || "-"}</td>
+
+                        <td>${servico}</td>
+
+                        <td>${profissional}</td>
+
+                        <td>${data}</td>
+
+                        <td>${horario}</td>
+
+                        <td>${valor}</td>
+
+                        <td>
+                            ${
+                                telefone
+                                    ? `
+                            <button
+                                type="button"
+                                onclick="abrirHistoricoCliente('${telefoneJs}')"
+                            >
+                                Hist&oacute;rico
+                            </button>
+                            `
+                                    : "-"
+                            }
+                        </td>
+                    </tr>
+                `;
+            })
+            .join("");
+}
+
+
+function atualizarOportunidadesRevenueRecoveryAdmin(
+    agendamentos = []
+) {
+    oportunidadesRevenueRecoveryAdmin =
+        Array.isArray(agendamentos)
+            ? [...agendamentos]
+            : [];
+
+    oportunidadesRevenueRecoveryAdmin.sort(
+        (a, b) => {
+            const dataA =
+                `${String(a?.data || "")} `
+                + `${String(a?.horario || "")}`;
+
+            const dataB =
+                `${String(b?.data || "")} `
+                + `${String(b?.horario || "")}`;
+
+            return dataB.localeCompare(dataA);
+        }
+    );
+
+    renderizarListaRevenueRecoveryAdmin();
 }
 
 
@@ -6622,6 +6875,8 @@ function atualizarPainelRevenueRecoveryAdmin() {
         "recovery-fila-chamada",
         String(chamados)
     );
+
+    renderizarListaRevenueRecoveryAdmin();
 }
 
 
@@ -6760,6 +7015,10 @@ async function carregarAgendamentos() {
                     )
                     === "faltou"
             );
+
+        atualizarOportunidadesRevenueRecoveryAdmin(
+            agendamentosPerdidos
+        );
 
         const faturamento = agendamentosFaturaveis.reduce(
             (totalFinanceiro, agendamento) =>

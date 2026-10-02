@@ -15898,3 +15898,984 @@ document.addEventListener(
         );
     }
 );
+
+/* ==========================================================
+   EXPORTACAO_RELATORIO_FINANCEIRO_V1
+   - imprimir / salvar PDF
+   - exportar CSV
+   - respeita filtros atuais do relatorio
+   ========================================================== */
+
+
+function escaparHtmlRelatorioFinanceiroAdmin(valor) {
+    return String(
+        valor ?? ""
+    )
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function formatarDataRelatorioFinanceiroAdmin(valor) {
+    if (!valor) {
+        return "-";
+    }
+
+    const partes =
+        String(valor)
+            .slice(0, 10)
+            .split("-");
+
+    if (partes.length !== 3) {
+        return String(valor);
+    }
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+
+function obterFiltrosRelatorioFinanceiroAdmin() {
+    const inicio =
+        document.getElementById(
+            "relatorio-financeiro-data-inicio-admin"
+        );
+
+    const fim =
+        document.getElementById(
+            "relatorio-financeiro-data-fim-admin"
+        );
+
+    const profissional =
+        document.getElementById(
+            "relatorio-financeiro-profissional-admin"
+        );
+
+    if (
+        !inicio
+        || !fim
+        || !profissional
+    ) {
+        throw new Error(
+            "Os filtros do relatorio financeiro nao estao disponiveis."
+        );
+    }
+
+    if (
+        !inicio.value
+        || !fim.value
+    ) {
+        throw new Error(
+            "Informe a data inicial e a data final."
+        );
+    }
+
+    if (
+        inicio.value
+        > fim.value
+    ) {
+        throw new Error(
+            "A data inicial nao pode ser posterior a data final."
+        );
+    }
+
+    return {
+        data_inicio: inicio.value,
+        data_fim: fim.value,
+        profissional_nome:
+            profissional.value || "",
+    };
+}
+
+
+async function buscarRelatorioFinanceiroExportacaoAdmin() {
+    const filtros =
+        obterFiltrosRelatorioFinanceiroAdmin();
+
+    const parametros =
+        new URLSearchParams({
+            data_inicio:
+                filtros.data_inicio,
+
+            data_fim:
+                filtros.data_fim,
+        });
+
+    if (
+        filtros.profissional_nome
+    ) {
+        parametros.set(
+            "profissional_nome",
+            filtros.profissional_nome
+        );
+    }
+
+    const dados =
+        await apiRequest(
+            `/api/${tenantSlugLogado}/relatorio-financeiro?${parametros.toString()}`,
+            {
+                auth: true,
+            }
+        );
+
+    return {
+        filtros,
+        dados,
+    };
+}
+
+
+function gerarHtmlRelatorioFinanceiroAdmin(
+    filtros,
+    dados
+) {
+    const profissional =
+        escaparHtmlRelatorioFinanceiroAdmin(
+            filtros.profissional_nome
+            || "Todos os profissionais"
+        );
+
+    const periodo =
+        `${formatarDataRelatorioFinanceiroAdmin(
+            filtros.data_inicio
+        )} a ${formatarDataRelatorioFinanceiroAdmin(
+            filtros.data_fim
+        )}`;
+
+    const receita =
+        formatarMoeda(
+            Number(
+                dados?.receita_realizada
+                || 0
+            )
+        );
+
+    const comissaoGerada =
+        formatarMoeda(
+            Number(
+                dados?.comissao_gerada
+                || 0
+            )
+        );
+
+    const comissaoPaga =
+        formatarMoeda(
+            Number(
+                dados?.comissao_paga
+                || 0
+            )
+        );
+
+    const comissaoPendente =
+        formatarMoeda(
+            Number(
+                dados?.comissao_pendente
+                || 0
+            )
+        );
+
+    const repasses =
+        formatarMoeda(
+            Number(
+                dados?.total_repasses
+                || 0
+            )
+        );
+
+    const atendimentos =
+        Number(
+            dados?.quantidade_atendimentos
+            || 0
+        );
+
+    const quantidadeRepasses =
+        Number(
+            dados?.quantidade_repasses
+            || 0
+        );
+
+    return `
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Relatório Financeiro - BitsAgenda OS
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px;
+            background: #ffffff;
+            color: #172033;
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+            font-size: 13px;
+        }
+
+        .documento {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+
+            padding-bottom: 20px;
+
+            border-bottom:
+                2px solid #0a192f;
+        }
+
+        .marca {
+            color: #0a192f;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .marca span {
+            display: block;
+            margin-top: 5px;
+
+            color: #66758e;
+
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .cabecalho-info {
+            text-align: right;
+            color: #526078;
+        }
+
+        .titulo {
+            margin: 30px 0 20px;
+        }
+
+        .titulo > span {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #66758e;
+
+            font-size: 10px;
+            font-weight: 700;
+
+            letter-spacing: .08em;
+
+            text-transform: uppercase;
+        }
+
+        .titulo h1 {
+            margin: 0;
+
+            color: #0a192f;
+
+            font-size: 26px;
+        }
+
+        .filtros {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 12px;
+
+            margin-bottom: 22px;
+        }
+
+        .filtros > div,
+        .metricas > div {
+            padding: 14px;
+
+            border:
+                1px solid #dce2ea;
+
+            border-radius: 9px;
+        }
+
+        .filtros small,
+        .metricas small {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #66758e;
+        }
+
+        .filtros strong {
+            color: #172033;
+        }
+
+        .metricas {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+        .metricas strong {
+            display: block;
+
+            color: #0a192f;
+
+            font-size: 20px;
+        }
+
+        .metricas .destaque strong {
+            color: #087f6a;
+        }
+
+        .observacao {
+            margin-top: 26px;
+
+            padding: 14px 16px;
+
+            border-radius: 9px;
+
+            background: #f5f7fa;
+
+            color: #526078;
+
+            line-height: 1.5;
+        }
+
+        .rodape {
+            margin-top: 36px;
+
+            padding-top: 18px;
+
+            border-top:
+                1px solid #dce2ea;
+
+            color: #66758e;
+
+            font-size: 10px;
+
+            line-height: 1.5;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .documento {
+                max-width: none;
+            }
+
+            @page {
+                margin: 16mm;
+            }
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 16px;
+            }
+
+            .cabecalho {
+                flex-direction: column;
+            }
+
+            .cabecalho-info {
+                text-align: left;
+            }
+
+            .filtros,
+            .metricas {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="documento">
+
+        <header class="cabecalho">
+
+            <div class="marca">
+                BitsAgenda OS
+
+                <span>
+                    Produto Engenharia de Bits
+                </span>
+            </div>
+
+            <div class="cabecalho-info">
+                <strong>
+                    Relatório financeiro
+                </strong>
+
+                <br>
+
+                <span>
+                    ${escaparHtmlRelatorioFinanceiroAdmin(
+                        tenantSlugLogado
+                        || "-"
+                    )}
+                </span>
+            </div>
+
+        </header>
+
+
+        <section class="titulo">
+
+            <span>
+                Gestão financeira
+            </span>
+
+            <h1>
+                Desempenho por período
+            </h1>
+
+        </section>
+
+
+        <section class="filtros">
+
+            <div>
+                <small>
+                    Período analisado
+                </small>
+
+                <strong>
+                    ${periodo}
+                </strong>
+            </div>
+
+            <div>
+                <small>
+                    Profissional
+                </small>
+
+                <strong>
+                    ${profissional}
+                </strong>
+            </div>
+
+        </section>
+
+
+        <section class="metricas">
+
+            <div>
+                <small>
+                    Atendimentos concluídos
+                </small>
+
+                <strong>
+                    ${atendimentos}
+                </strong>
+            </div>
+
+
+            <div class="destaque">
+                <small>
+                    Receita realizada
+                </small>
+
+                <strong>
+                    ${receita}
+                </strong>
+            </div>
+
+
+            <div>
+                <small>
+                    Comissão gerada
+                </small>
+
+                <strong>
+                    ${comissaoGerada}
+                </strong>
+            </div>
+
+
+            <div>
+                <small>
+                    Comissão paga
+                </small>
+
+                <strong>
+                    ${comissaoPaga}
+                </strong>
+            </div>
+
+
+            <div>
+                <small>
+                    Comissão pendente
+                </small>
+
+                <strong>
+                    ${comissaoPendente}
+                </strong>
+            </div>
+
+
+            <div>
+                <small>
+                    Repasses pagos
+                </small>
+
+                <strong>
+                    ${repasses}
+                </strong>
+
+                <small>
+                    ${quantidadeRepasses}
+                    repasse${quantidadeRepasses === 1 ? "" : "s"}
+                    no período
+                </small>
+            </div>
+
+        </section>
+
+
+        <div class="observacao">
+            Receita e comissões consideram a data
+            dos atendimentos concluídos no período.
+            O total de repasses considera a data
+            em que o pagamento foi registrado.
+        </div>
+
+
+        <footer class="rodape">
+            Documento gerado pelo BitsAgenda OS.<br>
+            Engenharia de Bits —
+            engenhariadebits.com.br
+        </footer>
+
+    </main>
+
+</body>
+</html>
+    `;
+}
+
+
+async function imprimirRelatorioFinanceiroAdmin() {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        exibirMensagemAdmin(
+            "Apenas o gestor pode exportar o relatorio financeiro.",
+            "erro"
+        );
+
+        return;
+    }
+
+    /*
+       A janela precisa ser aberta antes do await
+       para reduzir bloqueios de popup.
+    */
+    const janela =
+        window.open(
+            "",
+            "_blank"
+        );
+
+    if (!janela) {
+        exibirMensagemAdmin(
+            "O navegador bloqueou a janela de impressao. Libere pop-ups e tente novamente.",
+            "erro"
+        );
+
+        return;
+    }
+
+    janela.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Carregando relatório...</title>
+        </head>
+        <body
+            style="
+                font-family:Arial,sans-serif;
+                padding:30px;
+            "
+        >
+            Carregando relatório financeiro...
+        </body>
+        </html>
+    `);
+
+    janela.document.close();
+
+    try {
+        const {
+            filtros,
+            dados,
+        } =
+            await buscarRelatorioFinanceiroExportacaoAdmin();
+
+        const html =
+            gerarHtmlRelatorioFinanceiroAdmin(
+                filtros,
+                dados
+            );
+
+        janela.document.open();
+        janela.document.write(html);
+        janela.document.close();
+
+        janela.focus();
+
+        window.setTimeout(
+            () => {
+                janela.print();
+            },
+            350
+        );
+
+    }
+    catch (erro) {
+        janela.close();
+
+        exibirMensagemAdmin(
+            erro?.message
+            || "Nao foi possivel gerar o relatorio.",
+            "erro"
+        );
+    }
+}
+
+
+function escaparCelulaCsvRelatorioFinanceiroAdmin(
+    valor
+) {
+    let texto =
+        String(
+            valor ?? ""
+        );
+
+    /*
+       Protecao contra CSV/Formula Injection.
+    */
+    if (/^[=+\-@]/.test(texto)) {
+        texto =
+            "'" + texto;
+    }
+
+    texto =
+        texto.replaceAll(
+            '"',
+            '""'
+        );
+
+    return `"${texto}"`;
+}
+
+
+async function exportarCsvRelatorioFinanceiroAdmin() {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        exibirMensagemAdmin(
+            "Apenas o gestor pode exportar o relatorio financeiro.",
+            "erro"
+        );
+
+        return;
+    }
+
+    try {
+        const {
+            filtros,
+            dados,
+        } =
+            await buscarRelatorioFinanceiroExportacaoAdmin();
+
+        const linhas = [
+            [
+                "Periodo inicial",
+                "Periodo final",
+                "Profissional",
+                "Atendimentos concluidos",
+                "Receita realizada",
+                "Comissao gerada",
+                "Comissao paga",
+                "Comissao pendente",
+                "Quantidade de repasses",
+                "Total de repasses",
+            ],
+            [
+                filtros.data_inicio,
+                filtros.data_fim,
+                filtros.profissional_nome
+                    || "Todos os profissionais",
+                Number(
+                    dados?.quantidade_atendimentos
+                    || 0
+                ),
+                Number(
+                    dados?.receita_realizada
+                    || 0
+                ).toFixed(2),
+                Number(
+                    dados?.comissao_gerada
+                    || 0
+                ).toFixed(2),
+                Number(
+                    dados?.comissao_paga
+                    || 0
+                ).toFixed(2),
+                Number(
+                    dados?.comissao_pendente
+                    || 0
+                ).toFixed(2),
+                Number(
+                    dados?.quantidade_repasses
+                    || 0
+                ),
+                Number(
+                    dados?.total_repasses
+                    || 0
+                ).toFixed(2),
+            ],
+        ];
+
+        const csv =
+            linhas
+                .map(
+                    (linha) =>
+                        linha
+                            .map(
+                                escaparCelulaCsvRelatorioFinanceiroAdmin
+                            )
+                            .join(";")
+                )
+                .join("\r\n");
+
+        const blob =
+            new Blob(
+                [
+                    "\uFEFF",
+                    csv,
+                ],
+                {
+                    type:
+                        "text/csv;charset=utf-8;",
+                }
+            );
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+        const profissionalArquivo =
+            (
+                filtros.profissional_nome
+                || "todos"
+            )
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(
+                    /[\u0300-\u036f]/g,
+                    ""
+                )
+                .replace(
+                    /[^a-z0-9]+/g,
+                    "-"
+                )
+                .replace(
+                    /^-+|-+$/g,
+                    ""
+                )
+            || "todos";
+
+        const link =
+            document.createElement(
+                "a"
+            );
+
+        link.href = url;
+
+        link.download =
+            `relatorio-financeiro-${filtros.data_inicio}-a-${filtros.data_fim}-${profissionalArquivo}.csv`;
+
+        document.body.appendChild(
+            link
+        );
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(
+            url
+        );
+
+        exibirMensagemPainel(
+            "Relatorio financeiro exportado em CSV."
+        );
+
+    }
+    catch (erro) {
+        exibirMensagemAdmin(
+            erro?.message
+            || "Nao foi possivel exportar o relatorio.",
+            "erro"
+        );
+    }
+}
+
+
+function garantirAcoesExportacaoRelatorioFinanceiroAdmin() {
+    const bloco =
+        document.getElementById(
+            "relatorio-financeiro-periodo-admin"
+        );
+
+    if (!bloco) {
+        return;
+    }
+
+    if (
+        document.getElementById(
+            "acoes-exportacao-relatorio-financeiro-admin"
+        )
+    ) {
+        return;
+    }
+
+    const metricas =
+        bloco.querySelector(
+            ".relatorio-financeiro-metricas-admin"
+        );
+
+    if (!metricas) {
+        return;
+    }
+
+    const acoes =
+        document.createElement(
+            "div"
+        );
+
+    acoes.id =
+        "acoes-exportacao-relatorio-financeiro-admin";
+
+    acoes.className =
+        "acoes-exportacao-relatorio-financeiro-admin";
+
+    acoes.innerHTML = `
+        <div>
+            <span>
+                Exportar relatório
+            </span>
+
+            <small>
+                Use os filtros acima antes de gerar o arquivo.
+            </small>
+        </div>
+
+        <div class="acoes-exportacao-relatorio-botoes-admin">
+
+            <button
+                type="button"
+                class="btn-exportacao-relatorio-admin"
+                onclick="imprimirRelatorioFinanceiroAdmin()"
+            >
+                🖨 Imprimir / Salvar PDF
+            </button>
+
+            <button
+                type="button"
+                class="btn-exportacao-relatorio-admin secundario"
+                onclick="exportarCsvRelatorioFinanceiroAdmin()"
+            >
+                ⇩ Exportar CSV
+            </button>
+
+        </div>
+    `;
+
+    bloco.insertBefore(
+        acoes,
+        metricas
+    );
+}
+
+
+/*
+   Sempre que o bloco principal for garantido,
+   garantimos tambem os controles de exportacao.
+*/
+const garantirRelatorioFinanceiroExportacaoOriginal =
+    garantirRelatorioFinanceiroPeriodoAdmin;
+
+garantirRelatorioFinanceiroPeriodoAdmin =
+    function (...args) {
+
+        const resultado =
+            garantirRelatorioFinanceiroExportacaoOriginal(
+                ...args
+            );
+
+        garantirAcoesExportacaoRelatorioFinanceiroAdmin();
+
+        return resultado;
+    };
+
+
+window.garantirRelatorioFinanceiroPeriodoAdmin =
+    garantirRelatorioFinanceiroPeriodoAdmin;
+
+window.imprimirRelatorioFinanceiroAdmin =
+    imprimirRelatorioFinanceiroAdmin;
+
+window.exportarCsvRelatorioFinanceiroAdmin =
+    exportarCsvRelatorioFinanceiroAdmin;
+
+window.garantirAcoesExportacaoRelatorioFinanceiroAdmin =
+    garantirAcoesExportacaoRelatorioFinanceiroAdmin;
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        window.setTimeout(
+            () => {
+                garantirAcoesExportacaoRelatorioFinanceiroAdmin();
+            },
+            1000
+        );
+
+        window.setTimeout(
+            () => {
+                garantirAcoesExportacaoRelatorioFinanceiroAdmin();
+            },
+            1600
+        );
+    }
+);

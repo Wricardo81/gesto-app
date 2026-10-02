@@ -10335,3 +10335,143 @@ tr[data-segmento-crm="risco"]
         width: 100%;
     }
 }
+
+/* ==========================================================
+   EXPORTACAO RELATORIO FINANCEIRO - V1
+   ========================================================== */
+
+.acoes-exportacao-relatorio-financeiro-admin {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+
+    margin-top: 16px;
+    padding: 13px 14px;
+
+    border:
+        1px solid rgba(136, 146, 176, 0.16);
+
+    border-radius: 12px;
+
+    background:
+        rgba(10, 25, 47, 0.36);
+}
+
+.acoes-exportacao-relatorio-financeiro-admin
+> div:first-child {
+    min-width: 0;
+}
+
+.acoes-exportacao-relatorio-financeiro-admin
+> div:first-child
+> span {
+    display: block;
+
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.acoes-exportacao-relatorio-financeiro-admin
+> div:first-child
+> small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #8892b0;
+
+    font-size: 11px;
+}
+
+.acoes-exportacao-relatorio-botoes-admin {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.btn-exportacao-relatorio-admin {
+    min-height: 37px;
+
+    padding: 8px 13px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.44);
+
+    border-radius: 9px;
+
+    background:
+        rgba(100, 255, 218, 0.10);
+
+    color: #64ffda;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform .18s ease,
+        background .18s ease,
+        border-color .18s ease;
+}
+
+.btn-exportacao-relatorio-admin:hover {
+    transform: translateY(-1px);
+
+    background:
+        rgba(100, 255, 218, 0.15);
+
+    border-color:
+        rgba(100, 255, 218, 0.72);
+}
+
+.btn-exportacao-relatorio-admin.secundario {
+    color: #dce7f7;
+
+    border-color:
+        rgba(136, 146, 176, 0.32);
+
+    background:
+        rgba(136, 146, 176, 0.08);
+}
+
+.btn-exportacao-relatorio-admin.secundario:hover {
+    background:
+        rgba(136, 146, 176, 0.14);
+
+    border-color:
+        rgba(136, 146, 176, 0.58);
+}
+
+@media (max-width: 760px) {
+
+    .acoes-exportacao-relatorio-financeiro-admin {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .acoes-exportacao-relatorio-botoes-admin {
+        width: 100%;
+    }
+
+    .btn-exportacao-relatorio-admin {
+        flex: 1 1 180px;
+    }
+}
+
+@media (max-width: 520px) {
+
+    .acoes-exportacao-relatorio-botoes-admin {
+        flex-direction: column;
+    }
+
+    .btn-exportacao-relatorio-admin {
+        width: 100%;
+        flex: none;
+    }
+}

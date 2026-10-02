@@ -41,6 +41,11 @@ class CancelarAgendamentoAdmin(BaseModel):
 class AtualizarObservacaoInternaAgendamento(BaseModel):
     observacao_interna: str = ""
 
+
+class CriarAgendamentoRevenueRecoveryAdmin(BaseModel):
+    data: str
+    horario: str
+
 # ==========================================
 # DEPENDÊNCIA DO BANCO DE DADOS
 # ==========================================
@@ -421,6 +426,339 @@ def listar_agendamentos_admin(
             serializar_agendamento_admin(agendamento)
             for agendamento in agendamentos
         ],
+    }
+
+
+@router.get(
+    "/api/{tenant_slug}/admin/revenue-recovery/"
+    "{agendamento_id}/horarios"
+)
+def listar_horarios_revenue_recovery_admin(
+    tenant_slug: str,
+    agendamento_id: int,
+    data: str = Query(...),
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    permissoes = (
+        contexto_usuario.get("permissoes")
+        or []
+    )
+
+    papel_operacional = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    acesso_total = (
+        "*" in permissoes
+        or papel_operacional == "gestor"
+    )
+
+    if (
+        not acesso_total
+        and "criar_agendamento"
+        not in permissoes
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "criar agendamento."
+            ),
+        )
+
+    agendamento_origem = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == agendamento_id,
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not agendamento_origem:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Agendamento de origem "
+                "nao encontrado."
+            ),
+        )
+
+    status_origem = str(
+        agendamento_origem.status
+        or "confirmado"
+    ).strip().lower()
+
+    if status_origem not in {
+        "cancelado",
+        "faltou",
+    }:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Somente agendamentos "
+                "cancelados ou marcados como "
+                "falta podem ser recuperados."
+            ),
+        )
+
+    nova_data = str(
+        data or ""
+    ).strip()
+
+    if not nova_data:
+        raise HTTPException(
+            status_code=422,
+            detail="Informe a nova data.",
+        )
+
+    servico = (
+        db.query(models.ServicoBarbearia)
+        .filter(
+            models.ServicoBarbearia.barbearia_slug
+            == tenant_slug,
+            models.ServicoBarbearia.nome
+            == agendamento_origem.servico,
+        )
+        .first()
+    )
+
+    if not servico:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Servico do agendamento de "
+                "origem nao foi encontrado "
+                "no catalogo atual."
+            ),
+        )
+
+    profissional = str(
+        agendamento_origem.profissional
+        or ""
+    ).strip()
+
+    if not profissional:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Agendamento de origem sem "
+                "profissional definido."
+            ),
+        )
+
+    resultado = (
+        agendamento_service
+        .obter_horarios_disponiveis(
+            db=db,
+            tenant_slug=tenant_slug,
+            data_agendamento=nova_data,
+            duracao_minutos=servico.duracao,
+            profissional_nome=profissional,
+        )
+    )
+
+    return {
+        "agendamento_origem_id":
+            agendamento_origem.id,
+        "servico": servico.nome,
+        "duracao_minutos":
+            servico.duracao,
+        "profissional": profissional,
+        "data": nova_data,
+        "horarios_disponiveis":
+            resultado.get(
+                "horarios_disponiveis",
+                [],
+            ),
+    }
+
+
+@router.post(
+    "/api/{tenant_slug}/admin/revenue-recovery/"
+    "{agendamento_id}/agendar",
+    status_code=201,
+)
+def criar_agendamento_revenue_recovery_admin(
+    tenant_slug: str,
+    agendamento_id: int,
+    dados: CriarAgendamentoRevenueRecoveryAdmin,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    permissoes = (
+        contexto_usuario.get("permissoes")
+        or []
+    )
+
+    papel_operacional = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    acesso_total = (
+        "*" in permissoes
+        or papel_operacional == "gestor"
+    )
+
+    if (
+        not acesso_total
+        and "criar_agendamento"
+        not in permissoes
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "criar agendamento."
+            ),
+        )
+
+    nova_data = str(
+        dados.data or ""
+    ).strip()
+
+    novo_horario = str(
+        dados.horario or ""
+    ).strip()
+
+    if not nova_data or not novo_horario:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Informe data e horario para "
+                "a recuperacao."
+            ),
+        )
+
+    agendamento_origem = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == agendamento_id,
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not agendamento_origem:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Agendamento de origem "
+                "nao encontrado."
+            ),
+        )
+
+    status_origem = str(
+        agendamento_origem.status
+        or "confirmado"
+    ).strip().lower()
+
+    if status_origem not in {
+        "cancelado",
+        "faltou",
+    }:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Somente agendamentos "
+                "cancelados ou marcados como "
+                "falta podem ser recuperados."
+            ),
+        )
+
+    data_origem = (
+        agendamento_origem.data.isoformat()
+        if hasattr(
+            agendamento_origem.data,
+            "isoformat",
+        )
+        else str(
+            agendamento_origem.data
+            or ""
+        )
+    )
+
+    horario_origem = str(
+        agendamento_origem.horario
+        or ""
+    ).strip()
+
+    if (
+        nova_data == data_origem
+        and novo_horario == horario_origem
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Escolha um novo horario "
+                "para recuperar esta "
+                "oportunidade."
+            ),
+        )
+
+    ficha = (
+        agendamento_service.FichaAgendamento(
+            cliente_nome=
+                agendamento_origem.cliente_nome,
+            telefone_cliente=
+                agendamento_origem.telefone_cliente,
+            servico=
+                agendamento_origem.servico,
+            profissional=
+                agendamento_origem.profissional,
+            data=nova_data,
+            horario=novo_horario,
+            valor=float(
+                agendamento_origem.valor
+                or 0
+            ),
+            aceita_lembrete_whatsapp=bool(
+                agendamento_origem
+                .aceita_lembrete_whatsapp
+            ),
+            aceita_promocoes_whatsapp=bool(
+                agendamento_origem
+                .aceita_promocoes_whatsapp
+            ),
+        )
+    )
+
+    novo_agendamento = (
+        agendamento_service
+        .criar_novo_agendamento(
+            db=db,
+            tenant_slug=tenant_slug,
+            dados=ficha,
+        )
+    )
+
+    return {
+        "mensagem": (
+            "Oportunidade convertida em "
+            "novo agendamento."
+        ),
+        "origem": {
+            "id": agendamento_origem.id,
+            "status": status_origem,
+        },
+        "agendamento": novo_agendamento,
     }
 
 

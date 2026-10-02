@@ -2456,7 +2456,101 @@
         <script src="./js/config.js?v=94"></script>
         <script src="./js/api.js?v=95"></script>
         <script src="./js/auth.js?v=95"></script>
-        <script src="./js/admin.js?v=169"></script>
+        <div
+        id="modal-revenue-recovery"
+        class="modal-admin-suporte"
+        style="display: none;"
+    >
+        <div
+            class="modal-admin-suporte-overlay"
+            onclick="fecharModalRevenueRecoveryAdmin()"
+        ></div>
+
+        <div
+            class="modal-admin-suporte-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-revenue-recovery-titulo"
+        >
+            <div class="modal-admin-suporte-topo">
+                <div>
+                    <h2 id="modal-revenue-recovery-titulo">
+                        Recuperar oportunidade
+                    </h2>
+
+                    <p id="recovery-modal-resumo">
+                        Selecione uma nova data para consultar
+                        os hor&aacute;rios dispon&iacute;veis.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    onclick="fecharModalRevenueRecoveryAdmin()"
+                    aria-label="Fechar"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div class="form-grid dois">
+                <div class="campo">
+                    <label for="recovery-nova-data">
+                        Nova data
+                    </label>
+
+                    <input
+                        type="date"
+                        id="recovery-nova-data"
+                        class="input-admin"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="recovery-novo-horario">
+                        Novo hor&aacute;rio
+                    </label>
+
+                    <select
+                        id="recovery-novo-horario"
+                        class="input-admin"
+                        disabled
+                    >
+                        <option value="">
+                            Escolha primeiro a data
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div
+                id="recovery-modal-status"
+                class="descricao-bloco"
+            ></div>
+
+            <div class="modal-admin-suporte-acoes">
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    onclick="fecharModalRevenueRecoveryAdmin()"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    id="recovery-confirmar"
+                    class="btn-primary"
+                    onclick="confirmarRevenueRecoveryAdmin()"
+                    disabled
+                >
+                    Criar novo agendamento
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/admin.js?v=173"></script>
         <script src="./js/pwa.js?v=1"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

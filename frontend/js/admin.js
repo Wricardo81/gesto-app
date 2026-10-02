@@ -6453,6 +6453,8 @@ function renderizarBotaoConcluirAgendamentoAdmin(agendamento) {
 
 let oportunidadesRevenueRecoveryAdmin = [];
 
+let oportunidadeRevenueRecoverySelecionadaAdmin = null;
+
 
 let resumoRevenueRecoveryAdmin = {
     totalCancelamentos: 0,
@@ -6709,6 +6711,17 @@ function renderizarListaRevenueRecoveryAdmin() {
                             >
                                 Hist&oacute;rico
                             </button>
+
+                            <button
+                                type="button"
+                                onclick="abrirModalRevenueRecoveryAdmin(${
+                                    Number(
+                                        agendamento?.id || 0
+                                    )
+                                })"
+                            >
+                                Recuperar
+                            </button>
                             `
                                     : "-"
                             }
@@ -6717,6 +6730,465 @@ function renderizarListaRevenueRecoveryAdmin() {
                 `;
             })
             .join("");
+}
+
+
+
+function obterOportunidadeRevenueRecoveryAdmin(
+    agendamentoId
+) {
+    return (
+        Array.isArray(
+            oportunidadesRevenueRecoveryAdmin
+        )
+            ? oportunidadesRevenueRecoveryAdmin
+            : []
+    ).find(
+        (item) =>
+            Number(item?.id)
+            === Number(agendamentoId)
+    ) || null;
+}
+
+
+function preencherStatusRevenueRecoveryAdmin(
+    mensagem = ""
+) {
+    const elemento =
+        document.getElementById(
+            "recovery-modal-status"
+        );
+
+    if (elemento) {
+        elemento.textContent =
+            String(mensagem || "");
+    }
+}
+
+
+function fecharModalRevenueRecoveryAdmin() {
+    const modal =
+        document.getElementById(
+            "modal-revenue-recovery"
+        );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    oportunidadeRevenueRecoverySelecionadaAdmin =
+        null;
+}
+
+
+async function carregarHorariosRevenueRecoveryAdmin() {
+    const oportunidade =
+        oportunidadeRevenueRecoverySelecionadaAdmin;
+
+    const inputData =
+        document.getElementById(
+            "recovery-nova-data"
+        );
+
+    const selectHorario =
+        document.getElementById(
+            "recovery-novo-horario"
+        );
+
+    const botaoConfirmar =
+        document.getElementById(
+            "recovery-confirmar"
+        );
+
+    if (
+        !oportunidade
+        || !inputData
+        || !selectHorario
+    ) {
+        return;
+    }
+
+    const data =
+        String(
+            inputData.value || ""
+        ).trim();
+
+    selectHorario.disabled = true;
+
+    if (botaoConfirmar) {
+        botaoConfirmar.disabled = true;
+    }
+
+    if (!data) {
+        selectHorario.innerHTML = `
+            <option value="">
+                Escolha primeiro a data
+            </option>
+        `;
+
+        preencherStatusRevenueRecoveryAdmin(
+            ""
+        );
+
+        return;
+    }
+
+    selectHorario.innerHTML = `
+        <option value="">
+            Carregando...
+        </option>
+    `;
+
+    preencherStatusRevenueRecoveryAdmin(
+        "Consultando horarios disponiveis..."
+    );
+
+    try {
+        const resposta =
+            await apiRequest(
+                `/api/${tenantSlugLogado}`
+                + `/admin/revenue-recovery/`
+                + `${Number(
+                    oportunidade.id
+                )}/horarios`
+                + `?data=${encodeURIComponent(
+                    data
+                )}`,
+                {
+                    auth: true,
+                }
+            );
+
+        const horarios =
+            Array.isArray(
+                resposta?.horarios_disponiveis
+            )
+                ? resposta.horarios_disponiveis
+                : [];
+
+        if (!horarios.length) {
+            selectHorario.innerHTML = `
+                <option value="">
+                    Nenhum horario disponivel
+                </option>
+            `;
+
+            preencherStatusRevenueRecoveryAdmin(
+                "Nao ha horarios disponiveis para esta data."
+            );
+
+            return;
+        }
+
+        selectHorario.innerHTML = `
+            <option value="">
+                Selecione um horario
+            </option>
+            ${
+                horarios
+                    .map(
+                        (horario) => `
+                            <option value="${
+                                escaparHtmlRevenueRecoveryAdmin(
+                                    horario
+                                )
+                            }">
+                                ${
+                                    escaparHtmlRevenueRecoveryAdmin(
+                                        horario
+                                    )
+                                }
+                            </option>
+                        `
+                    )
+                    .join("")
+            }
+        `;
+
+        selectHorario.disabled = false;
+
+        preencherStatusRevenueRecoveryAdmin(
+            `${horarios.length} horario(s) disponivel(is).`
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao carregar horarios do recovery:",
+            erro
+        );
+
+        selectHorario.innerHTML = `
+            <option value="">
+                Falha ao carregar horarios
+            </option>
+        `;
+
+        preencherStatusRevenueRecoveryAdmin(
+            erro?.message
+            || "Nao foi possivel carregar os horarios."
+        );
+    }
+}
+
+
+function abrirModalRevenueRecoveryAdmin(
+    agendamentoId
+) {
+    const oportunidade =
+        obterOportunidadeRevenueRecoveryAdmin(
+            agendamentoId
+        );
+
+    if (!oportunidade) {
+        alert(
+            "Oportunidade nao encontrada."
+        );
+        return;
+    }
+
+    oportunidadeRevenueRecoverySelecionadaAdmin =
+        oportunidade;
+
+    const modal =
+        document.getElementById(
+            "modal-revenue-recovery"
+        );
+
+    const resumo =
+        document.getElementById(
+            "recovery-modal-resumo"
+        );
+
+    const inputData =
+        document.getElementById(
+            "recovery-nova-data"
+        );
+
+    const selectHorario =
+        document.getElementById(
+            "recovery-novo-horario"
+        );
+
+    const botaoConfirmar =
+        document.getElementById(
+            "recovery-confirmar"
+        );
+
+    if (!modal) {
+        return;
+    }
+
+    if (resumo) {
+        resumo.textContent =
+            `${
+                oportunidade.cliente_nome
+                || "Cliente"
+            } ? ${
+                oportunidade.servico
+                || "Servico"
+            } ? ${
+                oportunidade.profissional
+                || "Profissional"
+            }`;
+    }
+
+    if (inputData) {
+        const hoje =
+            new Date()
+                .toISOString()
+                .slice(0, 10);
+
+        inputData.min = hoje;
+        inputData.value = "";
+    }
+
+    if (selectHorario) {
+        selectHorario.innerHTML = `
+            <option value="">
+                Escolha primeiro a data
+            </option>
+        `;
+
+        selectHorario.disabled = true;
+    }
+
+    if (botaoConfirmar) {
+        botaoConfirmar.disabled = true;
+    }
+
+    preencherStatusRevenueRecoveryAdmin(
+        ""
+    );
+
+    prepararEventosRevenueRecoveryAdmin();
+
+    modal.style.display = "flex";
+
+    window.setTimeout(
+        () => inputData?.focus(),
+        0
+    );
+}
+
+
+async function confirmarRevenueRecoveryAdmin() {
+    const oportunidade =
+        oportunidadeRevenueRecoverySelecionadaAdmin;
+
+    const inputData =
+        document.getElementById(
+            "recovery-nova-data"
+        );
+
+    const selectHorario =
+        document.getElementById(
+            "recovery-novo-horario"
+        );
+
+    const botaoConfirmar =
+        document.getElementById(
+            "recovery-confirmar"
+        );
+
+    if (
+        !oportunidade
+        || !inputData
+        || !selectHorario
+    ) {
+        return;
+    }
+
+    const data =
+        String(
+            inputData.value || ""
+        ).trim();
+
+    const horario =
+        String(
+            selectHorario.value || ""
+        ).trim();
+
+    if (!data || !horario) {
+        preencherStatusRevenueRecoveryAdmin(
+            "Selecione data e horario."
+        );
+        return;
+    }
+
+    if (botaoConfirmar) {
+        botaoConfirmar.disabled = true;
+        botaoConfirmar.textContent =
+            "Criando...";
+    }
+
+    preencherStatusRevenueRecoveryAdmin(
+        "Criando novo agendamento..."
+    );
+
+    try {
+        const resposta =
+            await apiRequest(
+                `/api/${tenantSlugLogado}`
+                + `/admin/revenue-recovery/`
+                + `${Number(
+                    oportunidade.id
+                )}/agendar`,
+                {
+                    method: "POST",
+                    auth: true,
+                    body: {
+                        data,
+                        horario,
+                    },
+                }
+            );
+
+        fecharModalRevenueRecoveryAdmin();
+
+        await carregarAgendamentos();
+
+        alert(
+            resposta?.mensagem
+            || "Oportunidade recuperada com sucesso."
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao recuperar oportunidade:",
+            erro
+        );
+
+        preencherStatusRevenueRecoveryAdmin(
+            erro?.message
+            || "Nao foi possivel criar o agendamento."
+        );
+
+    } finally {
+        if (botaoConfirmar) {
+            botaoConfirmar.textContent =
+                "Criar novo agendamento";
+
+            botaoConfirmar.disabled =
+                !String(
+                    selectHorario?.value
+                    || ""
+                ).trim();
+        }
+    }
+}
+
+
+function prepararEventosRevenueRecoveryAdmin() {
+    const inputData =
+        document.getElementById(
+            "recovery-nova-data"
+        );
+
+    const selectHorario =
+        document.getElementById(
+            "recovery-novo-horario"
+        );
+
+    const botaoConfirmar =
+        document.getElementById(
+            "recovery-confirmar"
+        );
+
+    if (
+        inputData
+        && inputData.dataset
+            .recoveryListener !== "1"
+    ) {
+        inputData.addEventListener(
+            "change",
+            carregarHorariosRevenueRecoveryAdmin
+        );
+
+        inputData.dataset
+            .recoveryListener = "1";
+    }
+
+    if (
+        selectHorario
+        && selectHorario.dataset
+            .recoveryListener !== "1"
+    ) {
+        selectHorario.addEventListener(
+            "change",
+            () => {
+                if (botaoConfirmar) {
+                    botaoConfirmar.disabled =
+                        !String(
+                            selectHorario.value
+                            || ""
+                        ).trim();
+                }
+            }
+        );
+
+        selectHorario.dataset
+            .recoveryListener = "1";
+    }
 }
 
 

@@ -1,0 +1,37 @@
+{
+  "id": "./bitsagenda-cliente",
+  "name": "BitsAgenda - Agendamentos",
+  "short_name": "BitsAgenda",
+  "description": "Agendamentos e acompanhamento de horarios do seu estabelecimento.",
+  "start_url": "./agendamento.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A192F",
+  "theme_color": "#0A192F",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/bitsagenda-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/bitsagenda-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/bitsagenda-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

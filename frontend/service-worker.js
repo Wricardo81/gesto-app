@@ -1,28 +1,40 @@
-const CACHE_NAME = "bitsagenda-os-pwa-v60"; // Atualize a versão do cache conforme necessário
+const CACHE_NAME = "bitsagenda-os-pwa-v61"; // Atualize a versão do cache conforme necessário
 
 const APP_SHELL = [
   "./",
   "./index.html",
-    "./app.html",
+  "./app.html",
   "./admin.html",
   "./saas.html",
   "./agendamento.html",
   "./meus-agendamentos.html",
+  "./cadastro.html",
+  "./offline.html",
+
   "./manifest.webmanifest",
+  "./manifest-cliente.webmanifest",
+  "./manifest-admin.webmanifest",
+  "./manifest-saas.webmanifest",
+
   "./js/config.js",
   "./js/api.js",
   "./js/auth.js",
   "./js/admin.js",
   "./js/saas.js",
-  "./js/diagnostico.js",
   "./js/agendamento.js",
+  "./js/meus-agendamentos.js",
+  "./js/cadastro.js",
+  "./js/diagnostico.js",
+  "./js/pwa.js",
+
   "./css/admin.css",
   "./css/saas.css",
+  "./css/agendamento.css",
+  "./css/meus-agendamentos.css",
   "./css/landing.css",
+  "./css/footer.css",
   "./css/pwa.css",
-  "./offline.html",
-  "./cadastro.html",
-  "./js/cadastro.js",
+
   "./icons/bitsagenda-icon-192.png",
   "./icons/bitsagenda-icon-512.png",
   "./icons/bitsagenda-maskable-512.png",

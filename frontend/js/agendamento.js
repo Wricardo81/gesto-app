@@ -251,15 +251,29 @@ function obterTenantPelaUrl() {
     );
 
     /*
-      "tenant" será o padrão oficial.
+      "tenant" e o padrao oficial.
       "b" continua funcionando temporariamente para preservar
       compatibilidade com links antigos.
     */
-    return (
+    const tenantUrl = (
         parametros.get("tenant")
         || parametros.get("b")
         || ""
-    );
+    ).trim();
+
+    if (tenantUrl) {
+        localStorage.setItem(
+            "bitsagenda_cliente_tenant",
+            tenantUrl
+        );
+
+        return tenantUrl;
+    }
+
+    return (
+        localStorage.getItem("bitsagenda_cliente_tenant")
+        || ""
+    ).trim();
 }
 
 

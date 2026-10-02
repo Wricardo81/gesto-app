@@ -9,8 +9,28 @@ let elementoFocoAntesReagendamento = null;
 
 
 function obterTenantDaUrl() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("tenant") || "";
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const tenantUrl = (
+        params.get("tenant")
+        || ""
+    ).trim();
+
+    if (tenantUrl) {
+        localStorage.setItem(
+            "bitsagenda_cliente_tenant",
+            tenantUrl
+        );
+
+        return tenantUrl;
+    }
+
+    return (
+        localStorage.getItem("bitsagenda_cliente_tenant")
+        || ""
+    ).trim();
 }
 
 

@@ -11157,10 +11157,18 @@ function renderizarEventoAgendaVisual(evento) {
                     ${evento.telefone_cliente || "-"}
                 </span>
 
-                <span>
-                    Valor:
-                    ${formatarMoeda(evento.valor || 0)}
-                </span>
+                ${
+                    usuarioAdminPodeVerAlgumFinanceiro()
+                        ? `
+                            <span>
+                                Valor:
+                                ${formatarMoeda(
+                                    evento.valor || 0
+                                )}
+                            </span>
+                        `
+                        : ""
+                }
 
                 <span>
                     Duração:
@@ -11190,6 +11198,29 @@ function renderizarAgendaVisualDia(dados) {
     preencherProfissionaisAgendaVisual(dados.profissionais || []);
 
     const resumo = dados.resumo || {};
+
+    const podeVerFinanceiro =
+        usuarioAdminPodeVerAlgumFinanceiro();
+
+    const cardPrevisto =
+        document
+            .getElementById("agenda-dia-previsto")
+            ?.closest(".agenda-resumo-card");
+
+    const cardFaturado =
+        document
+            .getElementById("agenda-dia-faturado")
+            ?.closest(".agenda-resumo-card");
+
+    if (cardPrevisto) {
+        cardPrevisto.hidden =
+            !podeVerFinanceiro;
+    }
+
+    if (cardFaturado) {
+        cardFaturado.hidden =
+            !podeVerFinanceiro;
+    }
 
     document.getElementById("agenda-dia-total").textContent =
         resumo.total_agendamentos || 0;

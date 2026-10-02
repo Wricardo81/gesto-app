@@ -5,7 +5,10 @@ from sqlalchemy.orm import Session
 
 import models
 from database import SessaoLocal
-from security import validar_tenant_logado
+from security import (
+    validar_tenant_logado,
+    obter_contexto_usuario_logado,
+)
 
 
 router = APIRouter(
@@ -21,6 +24,84 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def obter_permissoes_agenda_visual(
+    contexto: dict,
+) -> set[str]:
+    return {
+        str(permissao).strip()
+        for permissao
+        in (
+            contexto.get("permissoes")
+            or []
+        )
+        if str(permissao).strip()
+    }
+
+
+def usuario_pode_ver_agenda_visual(
+    contexto: dict,
+) -> bool:
+    papel = str(
+        contexto.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        obter_permissoes_agenda_visual(
+            contexto
+        )
+    )
+
+    return (
+        papel == "gestor"
+        or "*" in permissoes
+        or "gerenciar_agenda"
+        in permissoes
+        or "ver_agenda"
+        in permissoes
+        or "ver_agenda_geral"
+        in permissoes
+        or (
+            papel == "prestador"
+            and "ver_agenda_propria"
+            in permissoes
+        )
+    )
+
+
+def pode_ver_financeiro_agenda_visual(
+    contexto: dict,
+) -> bool:
+    papel = str(
+        contexto.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        obter_permissoes_agenda_visual(
+            contexto
+        )
+    )
+
+    if (
+        papel == "gestor"
+        or "*" in permissoes
+        or "ver_financeiro_geral"
+        in permissoes
+    ):
+        return True
+
+    return (
+        papel == "prestador"
+        and (
+            "ver_financeiro_proprio"
+            in permissoes
+            or "ver_comissao_propria"
+            in permissoes
+        )
+    )
 
 
 def converter_data(data_texto: str) -> date:
@@ -109,6 +190,7 @@ def obter_duracao_servico(
 def serializar_agendamento_agenda(
     db: Session,
     agendamento: models.Agendamento,
+    incluir_valor: bool = True,
 ) -> dict:
     duracao = obter_duracao_servico(
         db,
@@ -138,7 +220,14 @@ def serializar_agendamento_agenda(
         "inicio": formatar_data_hora(inicio),
         "fim": formatar_data_hora(fim),
         "duracao_minutos": duracao,
-        "valor": float(agendamento.valor or 0),
+        "valor": (
+            float(
+                agendamento.valor
+                or 0
+            )
+            if incluir_valor
+            else None
+        ),
         "status": agendamento.status or "confirmado",
         "motivo_cancelamento": agendamento.motivo_cancelamento,
         "cancelado_por": agendamento.cancelado_por,
@@ -242,6 +331,7 @@ def montar_linha_do_tempo(
 
 def calcular_resumo_agenda(
     agendamentos: list[models.Agendamento],
+    incluir_financeiro: bool = True,
 ) -> dict:
     total = len(agendamentos)
 
@@ -277,8 +367,16 @@ def calcular_resumo_agenda(
         "concluidos": concluidos,
         "cancelados": cancelados,
         "faltas": faltas,
-        "faturamento_previsto": faturamento_previsto,
-        "faturamento_concluido": faturamento_concluido,
+        "faturamento_previsto": (
+            faturamento_previsto
+            if incluir_financeiro
+            else None
+        ),
+        "faturamento_concluido": (
+            faturamento_concluido
+            if incluir_financeiro
+            else None
+        ),
     }
 
 
@@ -288,8 +386,60 @@ def obter_agenda_diaria_admin(
     data: str = Query(...),
     profissional: str | None = Query(default=None),
     db: Session = Depends(get_db),
-    _tenant_autorizado: str = Depends(validar_tenant_logado),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
+    if not usuario_pode_ver_agenda_visual(
+        contexto_usuario
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao "
+                "para visualizar a agenda."
+            ),
+        )
+
+    papel_operacional = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        obter_permissoes_agenda_visual(
+            contexto_usuario
+        )
+    )
+
+    pode_ver_financeiro = (
+        pode_ver_financeiro_agenda_visual(
+            contexto_usuario
+        )
+    )
+
+    profissional_vinculado = str(
+        contexto_usuario.get(
+            "profissional_nome"
+        )
+        or ""
+    ).strip()
+
+    if papel_operacional == "prestador":
+        if not profissional_vinculado:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "Prestador sem profissional "
+                    "vinculado."
+                ),
+            )
+
+        profissional = profissional_vinculado
+
     data_alvo = converter_data(data)
 
     configuracao = obter_configuracao_agenda(
@@ -356,11 +506,24 @@ def obter_agenda_diaria_admin(
         .all()
     )
 
-    profissionais = (
+    consulta_profissionais = (
         db.query(models.Profissional)
         .filter(
-            models.Profissional.barbearia_slug == tenant_slug
+            models.Profissional.barbearia_slug
+            == tenant_slug
         )
+    )
+
+    if papel_operacional == "prestador":
+        consulta_profissionais = (
+            consulta_profissionais.filter(
+                models.Profissional.nome
+                == profissional_vinculado
+            )
+        )
+
+    profissionais = (
+        consulta_profissionais
         .order_by(
             models.Profissional.nome.asc()
         )
@@ -371,6 +534,7 @@ def obter_agenda_diaria_admin(
         serializar_agendamento_agenda(
             db,
             agendamento,
+            incluir_valor=pode_ver_financeiro,
         )
         for agendamento in agendamentos
     ]
@@ -407,7 +571,9 @@ def obter_agenda_diaria_admin(
             for profissional_item in profissionais
         ],
         "resumo": calcular_resumo_agenda(
-            agendamentos
+            agendamentos,
+            incluir_financeiro=
+                pode_ver_financeiro,
         ),
         "linha_do_tempo": montar_linha_do_tempo(
             data_alvo,

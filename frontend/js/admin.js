@@ -18095,3 +18095,34 @@ document.addEventListener(
 
     }
 );
+
+/* ==========================================================
+   FECHAMENTO_DATA_ATENDIMENTO_V4
+
+   Regra oficial para fechamento:
+   utiliza a data real do atendimento.
+   ========================================================== */
+
+obterDataComissaoRepassePeriodoAdmin =
+    function (
+        comissao
+    ) {
+        const valor =
+            String(
+                comissao?.data_atendimento
+                || ""
+            ).trim();
+
+        if (!valor) {
+            return "";
+        }
+
+        return valor.slice(
+            0,
+            10
+        );
+    };
+
+
+window.obterDataComissaoRepassePeriodoAdmin =
+    obterDataComissaoRepassePeriodoAdmin;

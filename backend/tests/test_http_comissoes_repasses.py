@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -502,3 +502,82 @@ def test_relatorio_financeiro_exige_gestor(
     )
 
     assert resposta.status_code == 403
+
+# ==========================================================
+# DATA_ATENDIMENTO_PENDENCIA_HTTP_V4
+# ==========================================================
+
+def test_pendencia_expoe_data_real_do_atendimento(
+    ambiente_http,
+):
+    client = ambiente_http["client"]
+    Session = ambiente_http["Session"]
+
+    db = Session()
+
+    try:
+        agendamento = models.Agendamento(
+            id=9101,
+            barbearia_slug="tenant-teste",
+            cliente_nome="Cliente Data Real",
+            servico="Servico Data Real",
+            horario="10:00",
+            data=date(2026, 9, 30),
+            valor=200.0,
+            profissional="Ricardo",
+            status="concluido",
+        )
+
+        comissao = models.ComissaoAtendimento(
+            id=9102,
+            barbearia_slug="tenant-teste",
+            agendamento_id=9101,
+            profissional_nome="Ricardo",
+            servico="Servico Data Real",
+            valor_atendimento=200.0,
+            comissao_tipo="percentual",
+            comissao_regra_valor=20.0,
+            valor_comissao=40.0,
+            status="pendente",
+            gerado_em=datetime(
+                2026,
+                10,
+                2,
+                8,
+                0,
+                0,
+            ),
+        )
+
+        db.add(agendamento)
+        db.add(comissao)
+        db.commit()
+
+    finally:
+        db.close()
+
+    resposta = client.get(
+        "/api/tenant-teste/comissoes/pendentes",
+        headers=cabecalho_tenant(),
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    item = next(
+        item
+        for item in dados["comissoes"]
+        if item["id"] == 9102
+    )
+
+    assert item["data_atendimento"] == "2026-09-30"
+
+    assert item["gerado_em"].startswith(
+        "2026-10-02"
+    )
+
+    assert (
+        item["data_atendimento"]
+        != item["gerado_em"][:10]
+    )

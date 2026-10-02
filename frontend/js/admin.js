@@ -1299,7 +1299,22 @@ function tratarErro(erro) {
       "erro",
     );
 
-    fazerLogout();
+    if (existeSessaoLocal()) {
+      fazerLogout();
+      return;
+    }
+
+    const telaLogin = document.getElementById("tela-login");
+    const painelPrincipal = document.getElementById("painel-principal");
+
+    if (telaLogin) {
+      telaLogin.style.display = "flex";
+    }
+
+    if (painelPrincipal) {
+      painelPrincipal.style.display = "none";
+    }
+
     return;
   }
 

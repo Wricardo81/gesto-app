@@ -13830,3 +13830,544 @@ document.addEventListener(
         );
     }
 );
+
+/* ==========================================================
+   PERIODOS_RAPIDOS_REPASSE_V1
+   Atalhos para fechamento financeiro.
+   ========================================================== */
+
+function formatarDataInputRepasseAdmin(data) {
+    const ano = data.getFullYear();
+
+    const mes = String(
+        data.getMonth() + 1
+    ).padStart(2, "0");
+
+    const dia = String(
+        data.getDate()
+    ).padStart(2, "0");
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+
+function obterPeriodoRapidoRepasseAdmin(tipo) {
+    const hoje = new Date();
+
+    /*
+      Normalizamos para evitar qualquer interferencia
+      de hora durante os calculos.
+    */
+    hoje.setHours(12, 0, 0, 0);
+
+    let inicio = new Date(hoje);
+    let fim = new Date(hoje);
+
+    if (tipo === "hoje") {
+        return {
+            inicio: formatarDataInputRepasseAdmin(inicio),
+            fim: formatarDataInputRepasseAdmin(fim),
+        };
+    }
+
+
+    if (tipo === "semana") {
+
+        /*
+          Semana operacional brasileira:
+          segunda-feira ate domingo.
+        */
+        const diaSemana = hoje.getDay();
+
+        const deslocamentoSegunda =
+            diaSemana === 0
+                ? -6
+                : 1 - diaSemana;
+
+        inicio.setDate(
+            hoje.getDate()
+            + deslocamentoSegunda
+        );
+
+        fim = new Date(inicio);
+
+        fim.setDate(
+            inicio.getDate() + 6
+        );
+
+        return {
+            inicio: formatarDataInputRepasseAdmin(inicio),
+            fim: formatarDataInputRepasseAdmin(fim),
+        };
+    }
+
+
+    if (tipo === "quinzena") {
+
+        const ano = hoje.getFullYear();
+        const mes = hoje.getMonth();
+        const dia = hoje.getDate();
+
+        if (dia <= 15) {
+            inicio = new Date(
+                ano,
+                mes,
+                1,
+                12
+            );
+
+            fim = new Date(
+                ano,
+                mes,
+                15,
+                12
+            );
+        }
+        else {
+            inicio = new Date(
+                ano,
+                mes,
+                16,
+                12
+            );
+
+            fim = new Date(
+                ano,
+                mes + 1,
+                0,
+                12
+            );
+        }
+
+        return {
+            inicio: formatarDataInputRepasseAdmin(inicio),
+            fim: formatarDataInputRepasseAdmin(fim),
+        };
+    }
+
+
+    /*
+      Mes atual.
+    */
+    inicio = new Date(
+        hoje.getFullYear(),
+        hoje.getMonth(),
+        1,
+        12
+    );
+
+    fim = new Date(
+        hoje.getFullYear(),
+        hoje.getMonth() + 1,
+        0,
+        12
+    );
+
+    return {
+        inicio: formatarDataInputRepasseAdmin(inicio),
+        fim: formatarDataInputRepasseAdmin(fim),
+    };
+}
+
+
+function atualizarAtalhoPeriodoAtivoAdmin(tipo) {
+    document
+        .querySelectorAll(
+            ".btn-periodo-rapido-repasse-admin"
+        )
+        .forEach((botao) => {
+
+            botao.classList.toggle(
+                "ativo",
+                botao.dataset.periodo === tipo
+            );
+        });
+}
+
+
+function aplicarPeriodoRapidoRepasseAdmin(tipo) {
+    const inicioCampo =
+        document.getElementById(
+            "repasse-periodo-inicio-admin"
+        );
+
+    const fimCampo =
+        document.getElementById(
+            "repasse-periodo-fim-admin"
+        );
+
+    if (!inicioCampo || !fimCampo) {
+        return;
+    }
+
+    const periodo =
+        obterPeriodoRapidoRepasseAdmin(tipo);
+
+    inicioCampo.value =
+        periodo.inicio;
+
+    fimCampo.value =
+        periodo.fim;
+
+    atualizarAtalhoPeriodoAtivoAdmin(
+        tipo
+    );
+
+    atualizarResumoRepassePeriodoAdmin();
+}
+
+
+function garantirAtalhosPeriodoRepasseAdmin() {
+    const bloco =
+        document.getElementById(
+            "fechamento-repasse-periodo-admin"
+        );
+
+    if (!bloco) {
+        return;
+    }
+
+    if (
+        document.getElementById(
+            "atalhos-periodo-repasse-admin"
+        )
+    ) {
+        return;
+    }
+
+    const atalhos =
+        document.createElement(
+            "div"
+        );
+
+    atalhos.id =
+        "atalhos-periodo-repasse-admin";
+
+    atalhos.className =
+        "atalhos-periodo-repasse-admin";
+
+    atalhos.innerHTML = `
+        <span class="atalhos-periodo-label-admin">
+            Período rápido
+        </span>
+
+        <div class="atalhos-periodo-botoes-admin">
+            <button
+                type="button"
+                class="btn-periodo-rapido-repasse-admin"
+                data-periodo="hoje"
+                onclick="aplicarPeriodoRapidoRepasseAdmin('hoje')"
+            >
+                Hoje
+            </button>
+
+            <button
+                type="button"
+                class="btn-periodo-rapido-repasse-admin"
+                data-periodo="semana"
+                onclick="aplicarPeriodoRapidoRepasseAdmin('semana')"
+            >
+                Esta semana
+            </button>
+
+            <button
+                type="button"
+                class="btn-periodo-rapido-repasse-admin"
+                data-periodo="quinzena"
+                onclick="aplicarPeriodoRapidoRepasseAdmin('quinzena')"
+            >
+                Quinzena
+            </button>
+
+            <button
+                type="button"
+                class="btn-periodo-rapido-repasse-admin"
+                data-periodo="mes"
+                onclick="aplicarPeriodoRapidoRepasseAdmin('mes')"
+            >
+                Este mês
+            </button>
+        </div>
+    `;
+
+    /*
+      Insere antes da grade profissional/data inicial/data final.
+    */
+    const grade =
+        bloco.querySelector(
+            "div[style*='grid-template-columns']"
+        );
+
+    if (grade) {
+        bloco.insertBefore(
+            atalhos,
+            grade
+        );
+    }
+    else {
+        bloco.appendChild(
+            atalhos
+        );
+    }
+}
+
+
+/*
+   Integracao com o fechamento por periodo ja existente.
+*/
+const garantirFechamentoRepassePeriodoComAtalhosOriginal =
+    garantirFechamentoRepassePeriodoAdmin;
+
+garantirFechamentoRepassePeriodoAdmin =
+    function (...args) {
+
+        const resultado =
+            garantirFechamentoRepassePeriodoComAtalhosOriginal(
+                ...args
+            );
+
+        garantirAtalhosPeriodoRepasseAdmin();
+
+        return resultado;
+    };
+
+
+window.garantirFechamentoRepassePeriodoAdmin =
+    garantirFechamentoRepassePeriodoAdmin;
+
+window.aplicarPeriodoRapidoRepasseAdmin =
+    aplicarPeriodoRapidoRepasseAdmin;
+
+window.garantirAtalhosPeriodoRepasseAdmin =
+    garantirAtalhosPeriodoRepasseAdmin;
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        window.setTimeout(
+            garantirAtalhosPeriodoRepasseAdmin,
+            500
+        );
+
+        window.setTimeout(
+            garantirAtalhosPeriodoRepasseAdmin,
+            1000
+        );
+    }
+);
+
+/* ==========================================================
+   REPASSE_PROFISSIONAIS_E_PERIODO_MANUAL_V1
+   - lista todos os profissionais cadastrados
+   - periodo manual funciona independentemente dos atalhos
+   ========================================================== */
+
+let profissionaisRepassePeriodoAdminCache = [];
+
+
+async function carregarProfissionaisRepassePeriodoAdmin() {
+    try {
+        const profissionais = await apiRequest(
+            `/api/${tenantSlugLogado}/profissionais`,
+            {
+                auth: true,
+            }
+        );
+
+        profissionaisRepassePeriodoAdminCache =
+            Array.isArray(profissionais)
+                ? profissionais
+                : [];
+
+        return profissionaisRepassePeriodoAdminCache;
+
+    } catch (erro) {
+        console.error(
+            "Erro ao carregar profissionais para repasse:",
+            erro
+        );
+
+        profissionaisRepassePeriodoAdminCache = [];
+
+        return [];
+    }
+}
+
+
+function obterProfissionaisComissaoPeriodoAdmin() {
+    const nomesCadastrados =
+        profissionaisRepassePeriodoAdminCache
+            .map((item) =>
+                String(
+                    item?.nome || ""
+                ).trim()
+            )
+            .filter(Boolean);
+
+    const nomesComPendencia =
+        comissoesPendentesRepasseAdminCache
+            .map((item) =>
+                String(
+                    item?.profissional_nome || ""
+                ).trim()
+            )
+            .filter(Boolean);
+
+    return Array.from(
+        new Set([
+            ...nomesCadastrados,
+            ...nomesComPendencia,
+        ])
+    ).sort((a, b) =>
+        a.localeCompare(
+            b,
+            "pt-BR",
+            {
+                sensitivity: "base",
+            }
+        )
+    );
+}
+
+
+async function preencherProfissionaisRepassePeriodoAdmin() {
+    const select =
+        document.getElementById(
+            "repasse-periodo-profissional-admin"
+        );
+
+    if (!select) {
+        return;
+    }
+
+    const valorAtual = select.value;
+
+    if (
+        !profissionaisRepassePeriodoAdminCache.length
+    ) {
+        await carregarProfissionaisRepassePeriodoAdmin();
+    }
+
+    const profissionais =
+        obterProfissionaisComissaoPeriodoAdmin();
+
+    select.innerHTML = `
+        <option value="">
+            Selecione um profissional
+        </option>
+    `;
+
+    profissionais.forEach((profissional) => {
+        const option =
+            document.createElement("option");
+
+        option.value = profissional;
+        option.textContent = profissional;
+
+        select.appendChild(option);
+    });
+
+    if (
+        valorAtual
+        && profissionais.includes(valorAtual)
+    ) {
+        select.value = valorAtual;
+    }
+}
+
+
+function limparAtalhoPeriodoRapidoAdmin() {
+    document
+        .querySelectorAll(
+            ".btn-periodo-rapido-repasse-admin"
+        )
+        .forEach((botao) => {
+            botao.classList.remove("ativo");
+        });
+}
+
+
+function tratarPeriodoManualRepasseAdmin() {
+    limparAtalhoPeriodoRapidoAdmin();
+    atualizarResumoRepassePeriodoAdmin();
+}
+
+
+/*
+   Reforca os eventos manuais nos dois campos.
+*/
+function prepararPeriodoManualRepasseAdmin() {
+    const inicio =
+        document.getElementById(
+            "repasse-periodo-inicio-admin"
+        );
+
+    const fim =
+        document.getElementById(
+            "repasse-periodo-fim-admin"
+        );
+
+    [inicio, fim].forEach((campo) => {
+        if (!campo) {
+            return;
+        }
+
+        campo.onchange =
+            tratarPeriodoManualRepasseAdmin;
+
+        campo.oninput =
+            tratarPeriodoManualRepasseAdmin;
+    });
+}
+
+
+/*
+   Envolve o fechamento atual para garantir que
+   profissionais e eventos manuais estejam prontos.
+*/
+const garantirFechamentoRepassePeriodoProfissionaisOriginal =
+    garantirFechamentoRepassePeriodoAdmin;
+
+garantirFechamentoRepassePeriodoAdmin =
+    async function (...args) {
+
+        const resultado =
+            await garantirFechamentoRepassePeriodoProfissionaisOriginal(
+                ...args
+            );
+
+        await preencherProfissionaisRepassePeriodoAdmin();
+
+        prepararPeriodoManualRepasseAdmin();
+
+        atualizarResumoRepassePeriodoAdmin();
+
+        return resultado;
+    };
+
+
+window.garantirFechamentoRepassePeriodoAdmin =
+    garantirFechamentoRepassePeriodoAdmin;
+
+window.preencherProfissionaisRepassePeriodoAdmin =
+    preencherProfissionaisRepassePeriodoAdmin;
+
+window.tratarPeriodoManualRepasseAdmin =
+    tratarPeriodoManualRepasseAdmin;
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        window.setTimeout(
+            async () => {
+                await carregarProfissionaisRepassePeriodoAdmin();
+                await preencherProfissionaisRepassePeriodoAdmin();
+                prepararPeriodoManualRepasseAdmin();
+                atualizarResumoRepassePeriodoAdmin();
+            },
+            600
+        );
+    }
+);

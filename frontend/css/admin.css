@@ -10076,3 +10076,74 @@ tr[data-segmento-crm="risco"]
 #fechamento-repasse-periodo-admin {
     display: block !important;
 }
+
+
+/* ==========================================================
+   PERIODOS RAPIDOS DE REPASSE - V1
+   ========================================================== */
+
+.atalhos-periodo-repasse-admin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(136, 146, 176, 0.20);
+    border-radius: 12px;
+    background: rgba(10, 25, 47, 0.42);
+}
+
+.atalhos-periodo-label-admin {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8892b0;
+}
+
+.atalhos-periodo-botoes-admin {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.btn-periodo-rapido-repasse-admin {
+    border: 1px solid rgba(100, 255, 218, 0.24);
+    border-radius: 999px;
+    padding: 7px 11px;
+    background: rgba(10, 25, 47, 0.62);
+    color: #ffffff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+        border-color 0.18s ease,
+        background 0.18s ease,
+        transform 0.18s ease;
+}
+
+.btn-periodo-rapido-repasse-admin:hover {
+    transform: translateY(-1px);
+    border-color: rgba(100, 255, 218, 0.62);
+}
+
+.btn-periodo-rapido-repasse-admin.ativo {
+    color: #64ffda;
+    border-color: rgba(100, 255, 218, 0.72);
+    background: rgba(100, 255, 218, 0.10);
+}
+
+@media (max-width: 700px) {
+    .atalhos-periodo-repasse-admin {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .atalhos-periodo-botoes-admin {
+        width: 100%;
+    }
+
+    .btn-periodo-rapido-repasse-admin {
+        flex: 1 1 auto;
+    }
+}

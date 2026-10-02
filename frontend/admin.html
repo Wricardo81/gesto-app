@@ -235,6 +235,15 @@
                 <button
                     type="button"
                     class="admin-tab admin-nav-item"
+                    data-secao="secao-estoque"
+                >
+                    <span class="admin-nav-icon">&#128230;</span>
+                    <span>Estoque</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="admin-tab admin-nav-item"
                     data-secao="secao-admin-assinatura"
                 >
                     <span class="admin-nav-icon">💳</span>
@@ -993,6 +1002,83 @@
                     <div id="lista-cardapio" style="margin-top: 16px;"></div>
                 </section>
             </aside>
+        </section>
+
+        <section id="secao-estoque" class="secao-admin">
+            <div class="admin-card">
+                <div style="display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
+                    <div>
+                        <span style="display: inline-block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72;">
+                            Opera&ccedil;&atilde;o
+                        </span>
+
+                        <h2 style="margin: 0 0 8px;">
+                            Estoque
+                        </h2>
+
+                        <p style="margin: 0; max-width: 680px;">
+                            Controle produtos, entradas, sa&iacute;das e n&iacute;veis m&iacute;nimos
+                            de estoque da empresa.
+                        </p>
+                    </div>
+
+                    <span
+                        style="display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(100, 255, 218, 0.22); font-size: 12px; font-weight: 700;"
+                    >
+                        Sprint 4
+                    </span>
+                </div>
+            </div>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 16px;"
+            >
+                <div class="admin-card">
+                    <span style="font-size: 13px; opacity: 0.72;">
+                        Produtos cadastrados
+                    </span>
+                    <strong id="estoque-total-produtos-admin" style="display: block; margin-top: 8px; font-size: 28px;">&mdash;</strong>
+                    <small style="display: block; margin-top: 8px; opacity: 0.65;">
+                        A integra&ccedil;&atilde;o ser&aacute; ativada no pr&oacute;ximo incremento.
+                    </small>
+                </div>
+
+                <div class="admin-card">
+                    <span style="font-size: 13px; opacity: 0.72;">
+                        Estoque baixo
+                    </span>
+                    <strong id="estoque-total-alertas-admin" style="display: block; margin-top: 8px; font-size: 28px;">&mdash;</strong>
+                    <small style="display: block; margin-top: 8px; opacity: 0.65;">
+                        Alertas ainda n&atilde;o carregados.
+                    </small>
+                </div>
+
+                <div class="admin-card">
+                    <span style="font-size: 13px; opacity: 0.72;">
+                        Movimenta&ccedil;&otilde;es
+                    </span>
+                    <strong id="estoque-total-movimentacoes-admin" style="display: block; margin-top: 8px; font-size: 28px;">&mdash;</strong>
+                    <small style="display: block; margin-top: 8px; opacity: 0.65;">
+                        Hist&oacute;rico ser&aacute; conectado &agrave; API depois.
+                    </small>
+                </div>
+            </div>
+
+            <div class="admin-card" style="margin-top: 16px;">
+                <h3 style="margin-top: 0;">Gest&atilde;o de estoque</h3>
+
+                <p style="margin-bottom: 16px;">
+                    A estrutura visual est&aacute; pronta. No pr&oacute;ximo incremento,
+                    esta &aacute;rea receber&aacute; os produtos e alertas reais.
+                </p>
+
+                <div
+                    id="estoque-lista-admin"
+                    style="min-height: 110px; display: flex; align-items: center; justify-content: center; padding: 24px; border: 1px dashed rgba(136, 146, 176, 0.28); border-radius: 18px; text-align: center; opacity: 0.72;"
+                >
+                    Nenhum dado de estoque foi solicitado &agrave; API nesta etapa.
+                </div>
+            </div>
         </section>
 
         <section id="secao-admin-assinatura" class="secao-admin">
@@ -1766,7 +1852,7 @@
         <script src="./js/config.js?v=94"></script>
         <script src="./js/api.js?v=95"></script>
         <script src="./js/auth.js?v=95"></script>
-        <script src="./js/admin.js?v=157"></script>
+        <script src="./js/admin.js?v=158"></script>
         <script src="./js/pwa.js?v=1"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

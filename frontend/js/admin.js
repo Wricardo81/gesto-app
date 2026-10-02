@@ -1751,6 +1751,10 @@ function usuarioPodeAcessarSecaoAdmin(secaoId) {
     return true;
   }
 
+  if (secaoId === "secao-estoque") {
+    return usuarioAdminEhGestor() || usuarioAdminEhRecepcao();
+  }
+
   const permissoes = obterPermissoesUsuarioAdmin();
 
   if (permissoes.includes("*")) {

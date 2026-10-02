@@ -9084,6 +9084,46 @@ function registrarListenersCRM() {
 }
 
 
+
+function formatarTaxaRetencaoCRM(
+    numerador,
+    denominador
+) {
+    const total =
+        Number(denominador || 0);
+
+    if (
+        !Number.isFinite(total)
+        || total <= 0
+    ) {
+        return "0,0%";
+    }
+
+    const parte =
+        Number(numerador || 0);
+
+    const percentual =
+        Math.max(
+            0,
+            Math.min(
+                100,
+                (parte / total) * 100
+            )
+        );
+
+    return (
+        percentual.toLocaleString(
+            "pt-BR",
+            {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+            }
+        )
+        + "%"
+    );
+}
+
+
 function atualizarPainelRetencaoCRM(
     clientes
 ) {
@@ -9207,6 +9247,28 @@ function atualizarPainelRetencaoCRM(
         }
     }
 
+    const totalReativacoesAcompanhadas =
+        resultadoAguardando
+        + resultadoAgendado
+        + resultadoConcluido;
+
+    const totalRetornoObservado =
+        resultadoAgendado
+        + resultadoConcluido;
+
+    const taxaRetornoObservado =
+        formatarTaxaRetencaoCRM(
+            totalRetornoObservado,
+            totalReativacoesAcompanhadas
+        );
+
+    const taxaConclusaoObservada =
+        formatarTaxaRetencaoCRM(
+            resultadoConcluido,
+            totalReativacoesAcompanhadas
+        );
+
+
     const resultadosReativacao = {
         "crm-resultado-aguardando":
             resultadoAguardando,
@@ -9228,6 +9290,33 @@ function atualizarPainelRetencaoCRM(
         if (elemento) {
             elemento.textContent =
                 String(valor);
+        }
+    }
+
+
+    const metricasEficacia = {
+        "crm-eficacia-acompanhadas":
+            String(
+                totalReativacoesAcompanhadas
+            ),
+        "crm-eficacia-taxa-retorno":
+            taxaRetornoObservado,
+        "crm-eficacia-taxa-conclusao":
+            taxaConclusaoObservada,
+    };
+
+    for (
+        const [id, valor]
+        of Object.entries(
+            metricasEficacia
+        )
+    ) {
+        const elemento =
+            document.getElementById(id);
+
+        if (elemento) {
+            elemento.textContent =
+                valor;
         }
     }
 

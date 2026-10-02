@@ -8179,10 +8179,23 @@ function atualizarResumoFiltroSegmentoCRM(
         return;
     }
 
+    const rotulosFiltro = {
+        novo: "novos",
+        recorrente: "recorrentes",
+        risco: "em risco",
+        inativo: "inativos",
+        cooldown: "em cooldown",
+        acao_agora: "com acao disponivel agora",
+    };
+
+    const rotulo =
+        rotulosFiltro[filtroSegmentoCRMAtivo]
+        || "neste segmento";
+
     resumo.textContent =
         `${visiveis} de ${total} cliente`
         + `${total === 1 ? "" : "s"} `
-        + "neste segmento.";
+        + `${rotulo}.`;
 }
 
 
@@ -8212,6 +8225,8 @@ function aplicarFiltroSegmentoCRM(
             "recorrente",
             "risco",
             "inativo",
+            "cooldown",
+            "acao_agora",
         ]);
 
     filtroSegmentoCRMAtivo =
@@ -8239,11 +8254,29 @@ function aplicarFiltroSegmentoCRM(
                 .trim()
                 .toLowerCase();
 
-        const mostrar =
+        const emCooldown =
+            linha.dataset.cooldownCrm === "true";
+
+        const acaoAgora =
+            linha.dataset.acaoAgoraCrm === "true";
+
+        let mostrar =
+            filtroSegmentoCRMAtivo === "todos"
+            || segmento === filtroSegmentoCRMAtivo;
+
+        if (
             filtroSegmentoCRMAtivo
-                === "todos"
-            || segmento
-                === filtroSegmentoCRMAtivo;
+            === "cooldown"
+        ) {
+            mostrar = emCooldown;
+        }
+
+        if (
+            filtroSegmentoCRMAtivo
+            === "acao_agora"
+        ) {
+            mostrar = acaoAgora;
+        }
 
         linha.hidden =
             !mostrar;
@@ -8254,6 +8287,7 @@ function aplicarFiltroSegmentoCRM(
     });
 
     atualizarEstadoBotoesFiltroSegmentoCRM();
+    atualizarEstadoCardsRetencaoCRM();
 
     atualizarResumoFiltroSegmentoCRM(
         visiveis,
@@ -8419,6 +8453,198 @@ window.selecionarFiltroSegmentoCRM =
     selecionarFiltroSegmentoCRM;
 
 
+
+function atualizarEstadoCardsRetencaoCRM() {
+    const configuracoes = [
+        {
+            seletor: ".crm-retencao-risco",
+            filtro: "risco",
+        },
+        {
+            seletor: ".crm-retencao-inativo",
+            filtro: "inativo",
+        },
+        {
+            seletor: ".crm-retencao-cooldown",
+            filtro: "cooldown",
+        },
+        {
+            seletor: ".crm-retencao-acao",
+            filtro: "acao_agora",
+        },
+    ];
+
+    for (const configuracao of configuracoes) {
+        const card = document.querySelector(
+            `#crm-painel-retencao ${configuracao.seletor}`
+        );
+
+        if (!card) {
+            continue;
+        }
+
+        const ativo =
+            filtroSegmentoCRMAtivo
+            === configuracao.filtro;
+
+        card.classList.toggle(
+            "ativo",
+            ativo
+        );
+
+        card.setAttribute(
+            "aria-pressed",
+            ativo ? "true" : "false"
+        );
+
+        card.style.outline =
+            ativo
+                ? "2px solid currentColor"
+                : "";
+
+        card.style.outlineOffset =
+            ativo
+                ? "2px"
+                : "";
+    }
+}
+
+
+function selecionarFiltroPainelRetencaoCRM(
+    filtro
+) {
+    const normalizado =
+        String(filtro || "todos")
+            .trim()
+            .toLowerCase();
+
+    const proximoFiltro =
+        filtroSegmentoCRMAtivo
+        === normalizado
+            ? "todos"
+            : normalizado;
+
+    aplicarFiltroSegmentoCRM(
+        proximoFiltro
+    );
+
+    const tabela =
+        document.querySelector(
+            "#secao-clientes-crm .tabela-container"
+        );
+
+    if (tabela) {
+        tabela.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    }
+}
+
+
+function registrarListenersPainelRetencaoCRM() {
+    const configuracoes = [
+        {
+            seletor: ".crm-retencao-risco",
+            filtro: "risco",
+            rotulo:
+                "Filtrar clientes em risco",
+        },
+        {
+            seletor: ".crm-retencao-inativo",
+            filtro: "inativo",
+            rotulo:
+                "Filtrar clientes inativos",
+        },
+        {
+            seletor: ".crm-retencao-cooldown",
+            filtro: "cooldown",
+            rotulo:
+                "Filtrar clientes em cooldown",
+        },
+        {
+            seletor: ".crm-retencao-acao",
+            filtro: "acao_agora",
+            rotulo:
+                "Filtrar clientes com acao disponivel agora",
+        },
+    ];
+
+    for (const configuracao of configuracoes) {
+        const card = document.querySelector(
+            `#crm-painel-retencao ${configuracao.seletor}`
+        );
+
+        if (!card) {
+            continue;
+        }
+
+        if (
+            card.dataset.listenerRetencaoCrm
+            === "ativo"
+        ) {
+            continue;
+        }
+
+        card.dataset.listenerRetencaoCrm =
+            "ativo";
+
+        card.dataset.filtroRetencaoCrm =
+            configuracao.filtro;
+
+        card.setAttribute(
+            "role",
+            "button"
+        );
+
+        card.setAttribute(
+            "tabindex",
+            "0"
+        );
+
+        card.setAttribute(
+            "aria-label",
+            configuracao.rotulo
+        );
+
+        card.setAttribute(
+            "aria-pressed",
+            "false"
+        );
+
+        card.style.cursor = "pointer";
+
+        const executar = () => {
+            selecionarFiltroPainelRetencaoCRM(
+                configuracao.filtro
+            );
+        };
+
+        card.addEventListener(
+            "click",
+            executar
+        );
+
+        card.addEventListener(
+            "keydown",
+            (evento) => {
+                if (
+                    evento.key !== "Enter"
+                    && evento.key !== " "
+                ) {
+                    return;
+                }
+
+                evento.preventDefault();
+                executar();
+            }
+        );
+    }
+
+    atualizarEstadoCardsRetencaoCRM();
+}
+
+
 function registrarListenersCRM() {
     if (listenersCRMRegistrados) {
         return;
@@ -8428,6 +8654,7 @@ function registrarListenersCRM() {
 
     garantirFiltrosSegmentoCRM();
     observarAtualizacoesSegmentoCRM();
+    registrarListenersPainelRetencaoCRM();
 
     const inputBusca = document.getElementById("busca-clientes-crm");
     const botaoBuscar = document.getElementById("btn-buscar-clientes-crm");
@@ -8621,6 +8848,36 @@ async function carregarClientesCRM(busca = "") {
 
             tr.dataset.segmentoCrm =
                 segmentacao.codigo;
+
+            const elegivelReativacao =
+                ["risco", "inativo"].includes(
+                    segmentacao.codigo
+                );
+
+            const cooldownReativacao =
+                elegivelReativacao
+                    ? obterEstadoCooldownReativacaoCRM(
+                        cliente
+                    )
+                    : {
+                        ativo: false,
+                    };
+
+            const podeRegistrarReativacao =
+                usuarioAdminPodeRegistrarInteracaoCRM();
+
+            tr.dataset.cooldownCrm =
+                elegivelReativacao
+                && cooldownReativacao.ativo
+                    ? "true"
+                    : "false";
+
+            tr.dataset.acaoAgoraCrm =
+                elegivelReativacao
+                && !cooldownReativacao.ativo
+                && podeRegistrarReativacao
+                    ? "true"
+                    : "false";
 
             tr.innerHTML = `
                 <td>

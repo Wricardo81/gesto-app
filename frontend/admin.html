@@ -1325,6 +1325,70 @@
             </div>
         </div>
 
+                <div
+            id="modal-historico-estoque-admin"
+            class="modal-admin-suporte"
+            style="display: none;"
+        >
+            <div
+                class="modal-admin-suporte-overlay"
+                onclick="fecharModalHistoricoEstoqueAdmin()"
+            ></div>
+
+            <div
+                class="modal-admin-suporte-card"
+                style="max-width: 820px;"
+            >
+                <div class="modal-admin-suporte-topo">
+                    <div>
+                        <h2>Hist&oacute;rico de estoque</h2>
+
+                        <p id="estoque-historico-produto-admin">
+                            Produto selecionado
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="fecharModalHistoricoEstoqueAdmin()"
+                        aria-label="Fechar"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <div
+                    id="estoque-historico-lista-admin"
+                    style="
+                        display: grid;
+                        gap: 12px;
+                        max-height: 60vh;
+                        overflow-y: auto;
+                    "
+                >
+                    <div
+                        style="
+                            padding: 24px;
+                            text-align: center;
+                            opacity: 0.72;
+                        "
+                    >
+                        Selecione um produto para visualizar o hist&oacute;rico.
+                    </div>
+                </div>
+
+                <div class="modal-admin-suporte-acoes">
+                    <button
+                        type="button"
+                        class="btn-sair"
+                        onclick="fecharModalHistoricoEstoqueAdmin()"
+                    >
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <section id="secao-admin-assinatura" class="secao-admin">
             <div class="secao-topo">
                 <div>
@@ -2096,7 +2160,7 @@
         <script src="./js/config.js?v=94"></script>
         <script src="./js/api.js?v=95"></script>
         <script src="./js/auth.js?v=95"></script>
-        <script src="./js/admin.js?v=161"></script>
+        <script src="./js/admin.js?v=162"></script>
         <script src="./js/pwa.js?v=1"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

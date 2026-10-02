@@ -9702,7 +9702,27 @@ function renderizarProdutosEstoqueAdmin(produtos = []) {
             )
         );
 
-        acoes.appendChild(botaoMovimentar);
+        const botaoHistorico = criarElementoEstoqueAdmin(
+            "button",
+            "Historico"
+        );
+
+        botaoHistorico.type = "button";
+        botaoHistorico.className = "btn-sair";
+
+        botaoHistorico.addEventListener(
+            "click",
+            () => abrirHistoricoEstoqueAdmin(
+                produto
+            )
+        );
+
+        acoes.style.gap = "8px";
+
+        acoes.append(
+            botaoHistorico,
+            botaoMovimentar
+        );
 
         card.append(topo, metricas, acoes);
         lista.appendChild(card);
@@ -9927,6 +9947,285 @@ async function salvarNovoProdutoEstoqueAdmin(event) {
     }
 }
 
+
+
+
+function formatarDataHoraEstoqueAdmin(valor) {
+    if (!valor) {
+        return "-";
+    }
+
+    const data = new Date(valor);
+
+    if (Number.isNaN(data.getTime())) {
+        return valor;
+    }
+
+    return data.toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short",
+    });
+}
+
+
+function fecharModalHistoricoEstoqueAdmin() {
+    const modal = document.getElementById(
+        "modal-historico-estoque-admin"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+
+function renderizarHistoricoEstoqueAdmin(
+    produto,
+    movimentacoes
+) {
+    const lista = document.getElementById(
+        "estoque-historico-lista-admin"
+    );
+
+    const tituloProduto = document.getElementById(
+        "estoque-historico-produto-admin"
+    );
+
+    if (tituloProduto) {
+        tituloProduto.textContent =
+            produto?.nome || "Produto selecionado";
+    }
+
+    if (!lista) {
+        return;
+    }
+
+    lista.innerHTML = "";
+
+    if (
+        !Array.isArray(movimentacoes)
+        || !movimentacoes.length
+    ) {
+        const vazio = criarElementoEstoqueAdmin(
+            "div",
+            "Nenhuma movimentacao registrada para este produto."
+        );
+
+        vazio.style.padding = "24px";
+        vazio.style.textAlign = "center";
+        vazio.style.opacity = "0.72";
+
+        lista.appendChild(vazio);
+        return;
+    }
+
+    movimentacoes.forEach((movimentacao) => {
+        const item = criarElementoEstoqueAdmin("article");
+
+        item.style.padding = "14px";
+        item.style.border =
+            "1px solid rgba(136, 146, 176, 0.20)";
+        item.style.borderRadius = "14px";
+
+        const topo = criarElementoEstoqueAdmin("div");
+
+        topo.style.display = "flex";
+        topo.style.justifyContent = "space-between";
+        topo.style.alignItems = "flex-start";
+        topo.style.gap = "12px";
+        topo.style.flexWrap = "wrap";
+
+        const tipo = criarElementoEstoqueAdmin(
+            "strong",
+            movimentacao?.tipo === "saida"
+                ? "Saida"
+                : "Entrada"
+        );
+
+        const data = criarElementoEstoqueAdmin(
+            "small",
+            formatarDataHoraEstoqueAdmin(
+                movimentacao?.criado_em
+            )
+        );
+
+        data.style.opacity = "0.65";
+
+        topo.append(tipo, data);
+
+        const dados = criarElementoEstoqueAdmin("div");
+
+        dados.style.display = "grid";
+        dados.style.gridTemplateColumns =
+            "repeat(auto-fit, minmax(150px, 1fr))";
+        dados.style.gap = "10px";
+        dados.style.marginTop = "12px";
+
+        const criarMetrica = (rotulo, valor) => {
+            const bloco = criarElementoEstoqueAdmin("div");
+
+            const label = criarElementoEstoqueAdmin(
+                "small",
+                rotulo
+            );
+
+            const valorElemento = criarElementoEstoqueAdmin(
+                "strong",
+                valor
+            );
+
+            label.style.display = "block";
+            label.style.opacity = "0.65";
+
+            valorElemento.style.display = "block";
+            valorElemento.style.marginTop = "3px";
+
+            bloco.append(
+                label,
+                valorElemento
+            );
+
+            return bloco;
+        };
+
+        dados.append(
+            criarMetrica(
+                "Quantidade",
+                formatarQuantidadeEstoqueAdmin(
+                    movimentacao?.quantidade
+                )
+            ),
+            criarMetrica(
+                "Saldo anterior",
+                formatarQuantidadeEstoqueAdmin(
+                    movimentacao?.saldo_anterior
+                )
+            ),
+            criarMetrica(
+                "Saldo atual",
+                formatarQuantidadeEstoqueAdmin(
+                    movimentacao?.saldo_atual
+                )
+            )
+        );
+
+        const detalhes = criarElementoEstoqueAdmin("div");
+
+        detalhes.style.marginTop = "12px";
+        detalhes.style.display = "grid";
+        detalhes.style.gap = "4px";
+
+        const motivo = criarElementoEstoqueAdmin(
+            "small",
+            `Motivo: ${
+                movimentacao?.motivo
+                    || "Nao informado"
+            }`
+        );
+
+        const responsavel = criarElementoEstoqueAdmin(
+            "small",
+            `Responsavel: ${
+                movimentacao?.registrado_por
+                    || "Nao informado"
+            }`
+        );
+
+        motivo.style.opacity = "0.75";
+        responsavel.style.opacity = "0.75";
+
+        detalhes.append(
+            motivo,
+            responsavel
+        );
+
+        item.append(
+            topo,
+            dados,
+            detalhes
+        );
+
+        lista.appendChild(item);
+    });
+}
+
+
+async function abrirHistoricoEstoqueAdmin(produto) {
+    if (!produto?.id) {
+        exibirMensagemAdmin(
+            "Produto invalido para historico.",
+            "erro"
+        );
+        return;
+    }
+
+    const modal = document.getElementById(
+        "modal-historico-estoque-admin"
+    );
+
+    const lista = document.getElementById(
+        "estoque-historico-lista-admin"
+    );
+
+    const tituloProduto = document.getElementById(
+        "estoque-historico-produto-admin"
+    );
+
+    if (tituloProduto) {
+        tituloProduto.textContent =
+            produto.nome || "Produto selecionado";
+    }
+
+    if (lista) {
+        lista.innerHTML = "";
+
+        const carregando = criarElementoEstoqueAdmin(
+            "div",
+            "Carregando historico..."
+        );
+
+        carregando.style.padding = "24px";
+        carregando.style.textAlign = "center";
+        carregando.style.opacity = "0.72";
+
+        lista.appendChild(carregando);
+    }
+
+    if (modal) {
+        modal.style.display = "flex";
+    }
+
+    try {
+        const resposta = await apiRequest(
+            `/api/${tenantSlugLogado}/estoque/movimentacoes?produto_id=${encodeURIComponent(
+                produto.id
+            )}`,
+            {
+                auth: true,
+            }
+        );
+
+        const movimentacoes = Array.isArray(
+            resposta?.movimentacoes
+        )
+            ? resposta.movimentacoes
+            : [];
+
+        renderizarHistoricoEstoqueAdmin(
+            produto,
+            movimentacoes
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao carregar historico de estoque:",
+            erro
+        );
+
+        fecharModalHistoricoEstoqueAdmin();
+        tratarErro(erro);
+    }
+}
 
 
 let produtoMovimentacaoEstoqueAdmin = null;

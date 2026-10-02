@@ -8986,7 +8986,7 @@ function obterResultadoReativacaoCRM(
     ) {
         return {
             codigo: "concluido",
-            rotulo: "Retornou e concluiu",
+            rotulo: "Conclus\u00e3o posterior observada",
             ordem: 1,
         };
     }
@@ -9003,7 +9003,7 @@ function obterResultadoReativacaoCRM(
     ) {
         return {
             codigo: "agendado",
-            rotulo: "Novo agendamento",
+            rotulo: "Agendamento futuro observado",
             ordem: 2,
         };
     }

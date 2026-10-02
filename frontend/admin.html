@@ -1028,6 +1028,16 @@
                         Sprint 4
                     </span>
                 </div>
+
+                <div style="margin-top: 16px;">
+                    <button
+                        type="button"
+                        class="btn-add"
+                        onclick="abrirModalNovoProdutoEstoqueAdmin()"
+                    >
+                        Novo produto
+                    </button>
+                </div>
             </div>
 
             <div
@@ -1080,6 +1090,132 @@
                 </div>
             </div>
         </section>
+
+                <div
+            id="modal-novo-produto-estoque-admin"
+            class="modal-admin-suporte"
+            style="display: none;"
+        >
+            <div
+                class="modal-admin-suporte-overlay"
+                onclick="fecharModalNovoProdutoEstoqueAdmin()"
+            ></div>
+
+            <div class="modal-admin-suporte-card">
+                <div class="modal-admin-suporte-topo">
+                    <div>
+                        <h2>Novo produto</h2>
+                        <p>Cadastre um item para controle de estoque.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="fecharModalNovoProdutoEstoqueAdmin()"
+                        aria-label="Fechar"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <form
+                    id="form-novo-produto-estoque-admin"
+                    onsubmit="salvarNovoProdutoEstoqueAdmin(event)"
+                >
+                    <div class="form-group">
+                        <label for="estoque-produto-nome-admin">
+                            Nome do produto
+                        </label>
+
+                        <input
+                            id="estoque-produto-nome-admin"
+                            type="text"
+                            maxlength="160"
+                            required
+                            placeholder="Ex: Shampoo profissional"
+                        >
+                    </div>
+
+                    <div class="grid-admin-suporte">
+                        <div class="form-group">
+                            <label for="estoque-produto-sku-admin">
+                                SKU
+                            </label>
+
+                            <input
+                                id="estoque-produto-sku-admin"
+                                type="text"
+                                maxlength="80"
+                                placeholder="Ex: SHA-001"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estoque-produto-unidade-admin">
+                                Unidade
+                            </label>
+
+                            <input
+                                id="estoque-produto-unidade-admin"
+                                type="text"
+                                maxlength="30"
+                                value="un"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="grid-admin-suporte">
+                        <div class="form-group">
+                            <label for="estoque-produto-quantidade-admin">
+                                Quantidade inicial
+                            </label>
+
+                            <input
+                                id="estoque-produto-quantidade-admin"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estoque-produto-minimo-admin">
+                                Estoque m&iacute;nimo
+                            </label>
+
+                            <input
+                                id="estoque-produto-minimo-admin"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="modal-admin-suporte-acoes">
+                        <button
+                            type="button"
+                            class="btn-sair"
+                            onclick="fecharModalNovoProdutoEstoqueAdmin()"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn-primario"
+                            id="btn-salvar-produto-estoque-admin"
+                        >
+                            Salvar produto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <section id="secao-admin-assinatura" class="secao-admin">
             <div class="secao-topo">
@@ -1852,7 +1988,7 @@
         <script src="./js/config.js?v=94"></script>
         <script src="./js/api.js?v=95"></script>
         <script src="./js/auth.js?v=95"></script>
-        <script src="./js/admin.js?v=159"></script>
+        <script src="./js/admin.js?v=160"></script>
         <script src="./js/pwa.js?v=1"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

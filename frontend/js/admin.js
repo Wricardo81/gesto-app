@@ -9713,6 +9713,198 @@ function atualizarResumoEstoqueAdmin(
 }
 
 
+
+function abrirModalNovoProdutoEstoqueAdmin() {
+    const modal = document.getElementById(
+        "modal-novo-produto-estoque-admin"
+    );
+
+    if (!modal) {
+        return;
+    }
+
+    modal.style.display = "flex";
+
+    const nome = document.getElementById(
+        "estoque-produto-nome-admin"
+    );
+
+    if (nome) {
+        setTimeout(() => nome.focus(), 0);
+    }
+}
+
+
+function fecharModalNovoProdutoEstoqueAdmin() {
+    const modal = document.getElementById(
+        "modal-novo-produto-estoque-admin"
+    );
+
+    if (!modal) {
+        return;
+    }
+
+    modal.style.display = "none";
+}
+
+
+function resetarFormularioProdutoEstoqueAdmin() {
+    const formulario = document.getElementById(
+        "form-novo-produto-estoque-admin"
+    );
+
+    if (!formulario) {
+        return;
+    }
+
+    formulario.reset();
+
+    const unidade = document.getElementById(
+        "estoque-produto-unidade-admin"
+    );
+
+    const quantidade = document.getElementById(
+        "estoque-produto-quantidade-admin"
+    );
+
+    const minimo = document.getElementById(
+        "estoque-produto-minimo-admin"
+    );
+
+    if (unidade) {
+        unidade.value = "un";
+    }
+
+    if (quantidade) {
+        quantidade.value = "0";
+    }
+
+    if (minimo) {
+        minimo.value = "0";
+    }
+}
+
+
+async function salvarNovoProdutoEstoqueAdmin(event) {
+    event.preventDefault();
+
+    const nome = document
+        .getElementById("estoque-produto-nome-admin")
+        ?.value
+        ?.trim();
+
+    const sku = document
+        .getElementById("estoque-produto-sku-admin")
+        ?.value
+        ?.trim();
+
+    const unidade = document
+        .getElementById("estoque-produto-unidade-admin")
+        ?.value
+        ?.trim();
+
+    const quantidadeInicial = Number(
+        document.getElementById(
+            "estoque-produto-quantidade-admin"
+        )?.value
+    );
+
+    const estoqueMinimo = Number(
+        document.getElementById(
+            "estoque-produto-minimo-admin"
+        )?.value
+    );
+
+    if (!nome) {
+        exibirMensagemAdmin(
+            "Informe o nome do produto.",
+            "erro"
+        );
+        return;
+    }
+
+    if (!unidade) {
+        exibirMensagemAdmin(
+            "Informe a unidade do produto.",
+            "erro"
+        );
+        return;
+    }
+
+    if (
+        !Number.isFinite(quantidadeInicial)
+        || quantidadeInicial < 0
+    ) {
+        exibirMensagemAdmin(
+            "Quantidade inicial invalida.",
+            "erro"
+        );
+        return;
+    }
+
+    if (
+        !Number.isFinite(estoqueMinimo)
+        || estoqueMinimo < 0
+    ) {
+        exibirMensagemAdmin(
+            "Estoque minimo invalido.",
+            "erro"
+        );
+        return;
+    }
+
+    const botao = document.getElementById(
+        "btn-salvar-produto-estoque-admin"
+    );
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Salvando...";
+    }
+
+    try {
+        await apiRequest(
+            `/api/${tenantSlugLogado}/estoque/produtos`,
+            {
+                method: "POST",
+                auth: true,
+                body: {
+                    nome,
+                    sku: sku || null,
+                    unidade,
+                    quantidade_inicial: quantidadeInicial,
+                    estoque_minimo: estoqueMinimo,
+                },
+            }
+        );
+
+        resetarFormularioProdutoEstoqueAdmin();
+        fecharModalNovoProdutoEstoqueAdmin();
+
+        await carregarEstoqueAdmin();
+
+        exibirMensagemAdmin(
+            "Produto cadastrado com sucesso.",
+            "sucesso"
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao cadastrar produto no estoque:",
+            erro
+        );
+
+        tratarErro(erro);
+
+    } finally {
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent = "Salvar produto";
+        }
+    }
+}
+
+
 async function carregarEstoqueAdmin() {
     if (!tenantSlugLogado) {
         return;

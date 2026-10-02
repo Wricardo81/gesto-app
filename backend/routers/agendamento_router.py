@@ -316,36 +316,62 @@ def calcular_permissao_reagendamento_cliente(
 
 def serializar_agendamento_admin(
     agendamento: models.Agendamento,
+    incluir_valor: bool = True,
 ) -> dict:
     return {
         "id": agendamento.id,
-        "codigo_publico": agendamento.codigo_publico,
-        "cliente_nome": agendamento.cliente_nome,
-        "telefone_cliente": agendamento.telefone_cliente,
-        "status": agendamento.status or "confirmado",
-        "servico": agendamento.servico,
-        "profissional": agendamento.profissional,
+        "codigo_publico":
+            agendamento.codigo_publico,
+        "cliente_nome":
+            agendamento.cliente_nome,
+        "telefone_cliente":
+            agendamento.telefone_cliente,
+        "status":
+            agendamento.status
+            or "confirmado",
+        "servico":
+            agendamento.servico,
+        "profissional":
+            agendamento.profissional,
         "data": (
             agendamento.data.isoformat()
-            if hasattr(agendamento.data, "isoformat")
+            if hasattr(
+                agendamento.data,
+                "isoformat",
+            )
             else str(agendamento.data)
         ),
-        "horario": agendamento.horario,
-        "valor": float(agendamento.valor or 0),
+        "horario":
+            agendamento.horario,
+        "valor": (
+            float(
+                agendamento.valor
+                or 0
+            )
+            if incluir_valor
+            else None
+        ),
         "aceita_lembrete_whatsapp": bool(
-            agendamento.aceita_lembrete_whatsapp
+            agendamento
+            .aceita_lembrete_whatsapp
         ),
         "aceita_promocoes_whatsapp": bool(
-            agendamento.aceita_promocoes_whatsapp
+            agendamento
+            .aceita_promocoes_whatsapp
         ),
-        "motivo_cancelamento": agendamento.motivo_cancelamento,
-        "cancelado_por": agendamento.cancelado_por,
+        "motivo_cancelamento":
+            agendamento.motivo_cancelamento,
+        "cancelado_por":
+            agendamento.cancelado_por,
         "cancelado_em": (
-            agendamento.cancelado_em.isoformat()
+            agendamento
+            .cancelado_em
+            .isoformat()
             if agendamento.cancelado_em
             else None
         ),
-        "observacao_interna": agendamento.observacao_interna,
+        "observacao_interna":
+            agendamento.observacao_interna,
     }
 
 
@@ -356,44 +382,122 @@ def serializar_agendamento_admin(
 @router.get("/api/{tenant_slug}/admin/agendamentos")
 def listar_agendamentos_admin(
     tenant_slug: str,
-    data_inicio: Optional[date] = Query(default=None),
-    data_fim: Optional[date] = Query(default=None),
+    data_inicio: Optional[date] = Query(
+        default=None
+    ),
+    data_fim: Optional[date] = Query(
+        default=None
+    ),
     db: Session = Depends(get_db),
-    _tenant_autorizado: str = Depends(validar_tenant_logado),
-    contexto_usuario: dict = Depends(obter_contexto_usuario_logado),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
-    consulta = db.query(models.Agendamento).filter(
-        models.Agendamento.barbearia_slug == tenant_slug
+    consulta = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.barbearia_slug
+            == tenant_slug
+        )
     )
 
     if data_inicio:
         consulta = consulta.filter(
-            models.Agendamento.data >= data_inicio
+            models.Agendamento.data
+            >= data_inicio
         )
 
     if data_fim:
         consulta = consulta.filter(
-            models.Agendamento.data <= data_fim
+            models.Agendamento.data
+            <= data_fim
         )
 
     papel_operacional = str(
-        contexto_usuario.get("papel") or ""
+        contexto_usuario.get("papel")
+        or ""
     ).strip().lower()
 
+    permissoes = (
+        contexto_usuario.get("permissoes")
+        or []
+    )
+
+    acesso_total = (
+        "*" in permissoes
+        or papel_operacional == "gestor"
+    )
+
+    pode_ver_agenda_geral = (
+        acesso_total
+        or "ver_agenda_geral"
+        in permissoes
+    )
+
+    pode_ver_agenda_propria = (
+        papel_operacional == "prestador"
+        and "ver_agenda_propria"
+        in permissoes
+    )
+
+    if not (
+        pode_ver_agenda_geral
+        or pode_ver_agenda_propria
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao "
+                "para visualizar a agenda."
+            ),
+        )
+
+    pode_ver_financeiro_geral = (
+        acesso_total
+        or "ver_financeiro_geral"
+        in permissoes
+    )
+
+    pode_ver_financeiro_proprio = (
+        papel_operacional == "prestador"
+        and (
+            "ver_financeiro_proprio"
+            in permissoes
+            or "ver_comissao_propria"
+            in permissoes
+        )
+    )
+
+    pode_ver_valores = (
+        pode_ver_financeiro_geral
+        or pode_ver_financeiro_proprio
+    )
+
     profissional_vinculado = str(
-        contexto_usuario.get("profissional_nome") or ""
+        contexto_usuario.get(
+            "profissional_nome"
+        )
+        or ""
     ).strip()
 
     if papel_operacional == "prestador":
         if not profissional_vinculado:
             return {
                 "total_agendamentos": 0,
-                "faturamento_previsto": 0,
+                "faturamento_previsto": (
+                    0
+                    if pode_ver_valores
+                    else None
+                ),
                 "agendamentos": [],
             }
 
         consulta = consulta.filter(
-            models.Agendamento.profissional == profissional_vinculado
+            models.Agendamento.profissional
+            == profissional_vinculado
         )
 
     agendamentos = (
@@ -406,25 +510,46 @@ def listar_agendamentos_admin(
     )
 
     agendamentos_faturaveis = [
-    agendamento
-    for agendamento in agendamentos
-    if (agendamento.status or "confirmado") in [
-        "confirmado",
-        "concluido",
+        agendamento
+        for agendamento in agendamentos
+        if (
+            agendamento.status
+            or "confirmado"
+        )
+        in [
+            "confirmado",
+            "concluido",
+        ]
     ]
-]
 
-    faturamento_previsto = sum(
-    float(agendamento.valor or 0)
-    for agendamento in agendamentos_faturaveis
-)
+    faturamento_previsto = (
+        sum(
+            float(
+                agendamento.valor
+                or 0
+            )
+            for agendamento
+            in agendamentos_faturaveis
+        )
+        if pode_ver_valores
+        else None
+    )
 
     return {
-        "total_agendamentos": len(agendamentos),
-        "faturamento_previsto": faturamento_previsto,
+        "total_agendamentos":
+            len(agendamentos),
+
+        "faturamento_previsto":
+            faturamento_previsto,
+
         "agendamentos": [
-            serializar_agendamento_admin(agendamento)
-            for agendamento in agendamentos
+            serializar_agendamento_admin(
+                agendamento,
+                incluir_valor=
+                    pode_ver_valores,
+            )
+            for agendamento
+            in agendamentos
         ],
     }
 

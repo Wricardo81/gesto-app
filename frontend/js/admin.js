@@ -1710,6 +1710,7 @@ const PERMISSOES_SECAO_ADMIN = {
   "secao-agenda": [
     "gerenciar_agenda",
     "ver_agenda",
+    "ver_agenda_geral",
     "ver_agenda_propria"
   ],
   "secao-bloqueios-agenda": [

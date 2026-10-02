@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, UTC
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from services.trial_service import tenant_pode_receber_agendamento
@@ -1180,7 +1180,7 @@ def cancelar_agendamento_admin(
     agendamento.status = "cancelado"
     agendamento.motivo_cancelamento = motivo
     agendamento.cancelado_por = "admin"
-    agendamento.cancelado_em = datetime.utcnow()
+    agendamento.cancelado_em = datetime.now(UTC).replace(tzinfo=None)
 
     db.commit()
     db.refresh(agendamento)
@@ -1940,7 +1940,7 @@ def cancelar_agendamento_cliente_publico(
     agendamento.status = "cancelado"
     agendamento.motivo_cancelamento = motivo
     agendamento.cancelado_por = "cliente"
-    agendamento.cancelado_em = datetime.utcnow()
+    agendamento.cancelado_em = datetime.now(UTC).replace(tzinfo=None)
 
     db.commit()
     db.refresh(agendamento)

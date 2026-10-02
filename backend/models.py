@@ -122,6 +122,15 @@ class Agendamento(Base):
     aceita_lembrete_whatsapp = Column(Boolean, default=True)
     aceita_promocoes_whatsapp = Column(Boolean, default=False)
 
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(UTC).replace(
+            tzinfo=None
+        ),
+        nullable=True,
+        index=True,
+    )
+
 
 # ==========================================
 # 2. TABELA DE SERVIÇOS

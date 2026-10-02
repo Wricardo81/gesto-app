@@ -1976,9 +1976,7 @@ function criarFormularioFilaEsperaPublica() {
         </div>
     `;
 
-    const rodape = document.querySelector(
-        ".rodape-creditos"
-    );
+    const rodape = document.querySelector(".bits-footer");
 
     if (rodape) {
         rodape.before(secao);

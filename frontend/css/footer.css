@@ -1,0 +1,164 @@
+/* ==========================================================
+   BitsAgenda OS - Footer institucional compacto
+   ========================================================== */
+
+.bits-footer {
+    width: 100%;
+    margin-top: 36px;
+    padding: 28px clamp(18px, 4vw, 48px) 16px;
+    border-top: 1px solid rgba(136, 146, 176, 0.14);
+    background:
+        radial-gradient(
+            circle at 12% 0%,
+            rgba(100, 255, 218, 0.045),
+            transparent 28%
+        ),
+        #08131f;
+    color: #8892b0;
+}
+
+.bits-footer * {
+    box-sizing: border-box;
+}
+
+.bits-footer-conteudo {
+    width: min(920px, 100%);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(260px, 1.35fr) minmax(260px, 1fr);
+    gap: 34px;
+    align-items: start;
+}
+
+.bits-footer-produto {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 800;
+}
+
+.bits-footer-selo {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(100, 255, 218, 0.28);
+    border-radius: 9px;
+    background: rgba(100, 255, 218, 0.07);
+    color: #64ffda;
+    font-size: 0.66rem;
+    font-weight: 900;
+}
+
+.bits-footer-descricao {
+    margin: 0;
+    max-width: 310px;
+    color: #a8b2d1;
+    font-size: 0.84rem;
+    line-height: 1.55;
+}
+
+.bits-footer-coluna h2 {
+    margin: 3px 0 12px;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.bits-footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.83rem;
+}
+
+.bits-footer a {
+    color: #a8b2d1;
+    text-decoration: none;
+    transition:
+        color 160ms ease,
+        transform 160ms ease;
+}
+
+.bits-footer a:hover {
+    color: #64ffda;
+}
+
+.bits-footer a:focus-visible {
+    outline: 2px solid #64ffda;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.bits-footer-link-destaque {
+    display: inline-flex;
+    margin-top: 12px;
+    color: #64ffda !important;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.bits-footer-link-destaque:hover {
+    transform: translateX(2px);
+}
+
+.bits-footer-base {
+    width: min(920px, 100%);
+    margin: 24px auto 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(136, 146, 176, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    color: #66738e;
+    font-size: 0.72rem;
+}
+
+@media (max-width: 760px) {
+    .bits-footer {
+        margin-top: 30px;
+        padding: 26px 20px 16px;
+    }
+
+    .bits-footer-conteudo {
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+    }
+
+    .bits-footer-marca {
+        grid-column: 1 / -1;
+    }
+
+    .bits-footer-descricao {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .bits-footer {
+        padding: 24px 18px 16px;
+    }
+
+    .bits-footer-conteudo {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .bits-footer-marca {
+        grid-column: auto;
+    }
+
+    .bits-footer-base {
+        margin-top: 22px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+}

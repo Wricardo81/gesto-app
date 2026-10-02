@@ -1107,3 +1107,146 @@ class OutboxMensagemWhatsApp(Base):
         nullable=True,
         index=True,
     )
+
+# ==========================================================
+# ESTOQUE_MODELS_V1
+# ==========================================================
+
+class ProdutoEstoque(Base):
+    __tablename__ = "estoque_produtos"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "barbearia_slug",
+            "nome",
+            name="uq_estoque_produto_tenant_nome",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    nome = Column(
+        String(160),
+        nullable=False,
+    )
+
+    sku = Column(
+        String(80),
+        nullable=True,
+    )
+
+    unidade = Column(
+        String(30),
+        default="un",
+        nullable=False,
+    )
+
+    quantidade_atual = Column(
+        Float,
+        default=0.0,
+        nullable=False,
+    )
+
+    estoque_minimo = Column(
+        Float,
+        default=0.0,
+        nullable=False,
+    )
+
+    ativo = Column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(UTC).replace(
+            tzinfo=None
+        ),
+        nullable=False,
+    )
+
+    atualizado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(UTC).replace(
+            tzinfo=None
+        ),
+        onupdate=lambda: datetime.now(UTC).replace(
+            tzinfo=None
+        ),
+        nullable=False,
+    )
+
+
+class MovimentacaoEstoque(Base):
+    __tablename__ = "estoque_movimentacoes"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    produto_id = Column(
+        Integer,
+        ForeignKey("estoque_produtos.id"),
+        nullable=False,
+        index=True,
+    )
+
+    tipo = Column(
+        String(20),
+        nullable=False,
+        index=True,
+    )
+
+    quantidade = Column(
+        Float,
+        nullable=False,
+    )
+
+    saldo_anterior = Column(
+        Float,
+        nullable=False,
+    )
+
+    saldo_atual = Column(
+        Float,
+        nullable=False,
+    )
+
+    motivo = Column(
+        String(255),
+        nullable=True,
+    )
+
+    registrado_por = Column(
+        String(160),
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(UTC).replace(
+            tzinfo=None
+        ),
+        nullable=False,
+        index=True,
+    )

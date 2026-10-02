@@ -9681,7 +9681,30 @@ function renderizarProdutosEstoqueAdmin(produtos = []) {
 
         metricas.append(atual, minimo);
 
-        card.append(topo, metricas);
+        const acoes = criarElementoEstoqueAdmin("div");
+
+        acoes.style.display = "flex";
+        acoes.style.justifyContent = "flex-end";
+        acoes.style.marginTop = "14px";
+
+        const botaoMovimentar = criarElementoEstoqueAdmin(
+            "button",
+            "Movimentar"
+        );
+
+        botaoMovimentar.type = "button";
+        botaoMovimentar.className = "btn-add";
+
+        botaoMovimentar.addEventListener(
+            "click",
+            () => abrirModalMovimentacaoEstoqueAdmin(
+                produto
+            )
+        );
+
+        acoes.appendChild(botaoMovimentar);
+
+        card.append(topo, metricas, acoes);
         lista.appendChild(card);
     });
 }
@@ -9900,6 +9923,196 @@ async function salvarNovoProdutoEstoqueAdmin(event) {
         if (botao) {
             botao.disabled = false;
             botao.textContent = "Salvar produto";
+        }
+    }
+}
+
+
+
+let produtoMovimentacaoEstoqueAdmin = null;
+
+
+function abrirModalMovimentacaoEstoqueAdmin(produto) {
+    if (!produto?.id) {
+        exibirMensagemAdmin(
+            "Produto invalido para movimentacao.",
+            "erro"
+        );
+        return;
+    }
+
+    produtoMovimentacaoEstoqueAdmin = produto;
+
+    const modal = document.getElementById(
+        "modal-movimentacao-estoque-admin"
+    );
+
+    const nome = document.getElementById(
+        "estoque-movimentacao-produto-admin"
+    );
+
+    const saldo = document.getElementById(
+        "estoque-movimentacao-saldo-admin"
+    );
+
+    const tipo = document.getElementById(
+        "estoque-movimentacao-tipo-admin"
+    );
+
+    const quantidade = document.getElementById(
+        "estoque-movimentacao-quantidade-admin"
+    );
+
+    const motivo = document.getElementById(
+        "estoque-movimentacao-motivo-admin"
+    );
+
+    if (nome) {
+        nome.textContent =
+            produto.nome || "Produto selecionado";
+    }
+
+    if (saldo) {
+        saldo.textContent =
+            `Saldo atual: ${formatarQuantidadeEstoqueAdmin(
+                produto.quantidade_atual
+            )} ${produto.unidade || "un"}`;
+    }
+
+    if (tipo) {
+        tipo.value = "entrada";
+    }
+
+    if (quantidade) {
+        quantidade.value = "";
+    }
+
+    if (motivo) {
+        motivo.value = "";
+    }
+
+    if (modal) {
+        modal.style.display = "flex";
+    }
+
+    if (quantidade) {
+        setTimeout(
+            () => quantidade.focus(),
+            0
+        );
+    }
+}
+
+
+function fecharModalMovimentacaoEstoqueAdmin() {
+    const modal = document.getElementById(
+        "modal-movimentacao-estoque-admin"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    produtoMovimentacaoEstoqueAdmin = null;
+}
+
+
+async function salvarMovimentacaoEstoqueAdmin(event) {
+    event.preventDefault();
+
+    const produto = produtoMovimentacaoEstoqueAdmin;
+
+    if (!produto?.id) {
+        exibirMensagemAdmin(
+            "Produto nao selecionado.",
+            "erro"
+        );
+        return;
+    }
+
+    const tipo = document.getElementById(
+        "estoque-movimentacao-tipo-admin"
+    )?.value;
+
+    const quantidade = Number(
+        document.getElementById(
+            "estoque-movimentacao-quantidade-admin"
+        )?.value
+    );
+
+    const motivo = document.getElementById(
+        "estoque-movimentacao-motivo-admin"
+    )?.value?.trim();
+
+    if (
+        tipo !== "entrada"
+        && tipo !== "saida"
+    ) {
+        exibirMensagemAdmin(
+            "Tipo de movimentacao invalido.",
+            "erro"
+        );
+        return;
+    }
+
+    if (
+        !Number.isFinite(quantidade)
+        || quantidade <= 0
+    ) {
+        exibirMensagemAdmin(
+            "Informe uma quantidade maior que zero.",
+            "erro"
+        );
+        return;
+    }
+
+    const botao = document.getElementById(
+        "btn-salvar-movimentacao-estoque-admin"
+    );
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Salvando...";
+    }
+
+    try {
+        await apiRequest(
+            `/api/${tenantSlugLogado}/estoque/produtos/${produto.id}/movimentacoes`,
+            {
+                method: "POST",
+                auth: true,
+                body: {
+                    tipo,
+                    quantidade,
+                    motivo: motivo || null,
+                },
+            }
+        );
+
+        fecharModalMovimentacaoEstoqueAdmin();
+
+        await carregarEstoqueAdmin();
+
+        exibirMensagemAdmin(
+            tipo === "entrada"
+                ? "Entrada registrada com sucesso."
+                : "Saida registrada com sucesso.",
+            "sucesso"
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao movimentar estoque:",
+            erro
+        );
+
+        tratarErro(erro);
+
+    } finally {
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent =
+                "Confirmar movimentacao";
         }
     }
 }

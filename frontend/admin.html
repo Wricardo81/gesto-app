@@ -1217,6 +1217,114 @@
             </div>
         </div>
 
+                <div
+            id="modal-movimentacao-estoque-admin"
+            class="modal-admin-suporte"
+            style="display: none;"
+        >
+            <div
+                class="modal-admin-suporte-overlay"
+                onclick="fecharModalMovimentacaoEstoqueAdmin()"
+            ></div>
+
+            <div class="modal-admin-suporte-card">
+                <div class="modal-admin-suporte-topo">
+                    <div>
+                        <h2>Movimentar estoque</h2>
+
+                        <p id="estoque-movimentacao-produto-admin">
+                            Produto selecionado
+                        </p>
+
+                        <small
+                            id="estoque-movimentacao-saldo-admin"
+                            style="display: block; margin-top: 6px; opacity: 0.72;"
+                        >
+                            Saldo atual: -
+                        </small>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="fecharModalMovimentacaoEstoqueAdmin()"
+                        aria-label="Fechar"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <form
+                    id="form-movimentacao-estoque-admin"
+                    onsubmit="salvarMovimentacaoEstoqueAdmin(event)"
+                >
+                    <div class="form-group">
+                        <label for="estoque-movimentacao-tipo-admin">
+                            Tipo
+                        </label>
+
+                        <select
+                            id="estoque-movimentacao-tipo-admin"
+                            required
+                        >
+                            <option value="entrada">
+                                Entrada
+                            </option>
+
+                            <option value="saida">
+                                Sa&iacute;da
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estoque-movimentacao-quantidade-admin">
+                            Quantidade
+                        </label>
+
+                        <input
+                            id="estoque-movimentacao-quantidade-admin"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            required
+                            placeholder="Ex: 5"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estoque-movimentacao-motivo-admin">
+                            Motivo
+                        </label>
+
+                        <input
+                            id="estoque-movimentacao-motivo-admin"
+                            type="text"
+                            maxlength="255"
+                            placeholder="Opcional"
+                        >
+                    </div>
+
+                    <div class="modal-admin-suporte-acoes">
+                        <button
+                            type="button"
+                            class="btn-sair"
+                            onclick="fecharModalMovimentacaoEstoqueAdmin()"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn-primario"
+                            id="btn-salvar-movimentacao-estoque-admin"
+                        >
+                            Confirmar movimenta&ccedil;&atilde;o
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <section id="secao-admin-assinatura" class="secao-admin">
             <div class="secao-topo">
                 <div>
@@ -1988,7 +2096,7 @@
         <script src="./js/config.js?v=94"></script>
         <script src="./js/api.js?v=95"></script>
         <script src="./js/auth.js?v=95"></script>
-        <script src="./js/admin.js?v=160"></script>
+        <script src="./js/admin.js?v=161"></script>
         <script src="./js/pwa.js?v=1"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

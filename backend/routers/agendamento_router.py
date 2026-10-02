@@ -1057,6 +1057,83 @@ def atualizar_observacao_interna_agendamento(
     }
 
 
+def obter_permissoes_historico_cliente_admin(
+    contexto_usuario: dict,
+) -> set[str]:
+    return {
+        str(permissao).strip()
+        for permissao
+        in (
+            contexto_usuario.get("permissoes")
+            or []
+        )
+        if str(permissao).strip()
+    }
+
+
+def pode_ver_historico_cliente_admin(
+    contexto_usuario: dict,
+) -> bool:
+    papel = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        obter_permissoes_historico_cliente_admin(
+            contexto_usuario
+        )
+    )
+
+    return (
+        papel == "gestor"
+        or "*" in permissoes
+        or "ver_clientes" in permissoes
+        or "gerenciar_clientes" in permissoes
+        or "editar_cliente" in permissoes
+        or (
+            papel == "prestador"
+            and (
+                "ver_clientes_dos_proprios_atendimentos"
+                in permissoes
+            )
+        )
+    )
+
+
+def pode_ver_financeiro_historico_cliente_admin(
+    contexto_usuario: dict,
+) -> bool:
+    papel = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        obter_permissoes_historico_cliente_admin(
+            contexto_usuario
+        )
+    )
+
+    if (
+        papel == "gestor"
+        or "*" in permissoes
+        or "ver_financeiro_geral"
+        in permissoes
+    ):
+        return True
+
+    return (
+        papel == "prestador"
+        and (
+            "ver_financeiro_proprio"
+            in permissoes
+            or "ver_comissao_propria"
+            in permissoes
+        )
+    )
+
+
 def normalizar_telefone_cliente(telefone: str) -> str:
     return "".join(
         caractere
@@ -1070,9 +1147,45 @@ def obter_historico_cliente_admin(
     tenant_slug: str,
     telefone: str = Query(...),
     db: Session = Depends(get_db),
-    _tenant_autorizado: str = Depends(validar_tenant_logado),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
-    telefone_normalizado = normalizar_telefone_cliente(telefone)
+    if not pode_ver_historico_cliente_admin(
+        contexto_usuario
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao "
+                "para visualizar clientes."
+            ),
+        )
+
+    papel_operacional = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    profissional_vinculado = str(
+        contexto_usuario.get(
+            "profissional_nome"
+        )
+        or ""
+    ).strip()
+
+    pode_ver_valores = (
+        pode_ver_financeiro_historico_cliente_admin(
+            contexto_usuario
+        )
+    )
+
+    telefone_normalizado = normalizar_telefone_cliente(
+        telefone
+    )
 
     if not telefone_normalizado:
         raise HTTPException(
@@ -1095,9 +1208,20 @@ def obter_historico_cliente_admin(
     historico = [
         agendamento
         for agendamento in agendamentos
-        if normalizar_telefone_cliente(
-            agendamento.telefone_cliente
-        ) == telefone_normalizado
+        if (
+            normalizar_telefone_cliente(
+                agendamento.telefone_cliente
+            )
+            == telefone_normalizado
+        )
+        and (
+            papel_operacional != "prestador"
+            or (
+                profissional_vinculado
+                and agendamento.profissional
+                == profissional_vinculado
+            )
+        )
     ]
 
     faturamento_total = sum(
@@ -1116,9 +1240,16 @@ def obter_historico_cliente_admin(
         "telefone": telefone_normalizado,
         "total_agendamentos": len(historico),
         "total_cancelamentos": len(cancelamentos),
-        "faturamento_total_concluido": faturamento_total,
+        "faturamento_total_concluido": (
+            faturamento_total
+            if pode_ver_valores
+            else None
+        ),
         "agendamentos": [
-            serializar_agendamento_admin(agendamento)
+            serializar_agendamento_admin(
+                agendamento,
+                incluir_valor=pode_ver_valores,
+            )
             for agendamento in historico
         ],
     }

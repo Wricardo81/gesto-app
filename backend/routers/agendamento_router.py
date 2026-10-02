@@ -887,6 +887,155 @@ def criar_agendamento_revenue_recovery_admin(
     }
 
 
+def obter_contexto_mutacao_agendamento_admin(
+    contexto_usuario: dict,
+) -> dict:
+    papel = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = {
+        str(permissao).strip()
+        for permissao
+        in (
+            contexto_usuario.get("permissoes")
+            or []
+        )
+        if str(permissao).strip()
+    }
+
+    profissional_vinculado = str(
+        contexto_usuario.get(
+            "profissional_nome"
+        )
+        or ""
+    ).strip()
+
+    acesso_total = (
+        papel == "gestor"
+        or "*" in permissoes
+    )
+
+    pode_ver_financeiro = (
+        acesso_total
+        or "ver_financeiro_geral"
+        in permissoes
+        or (
+            papel == "prestador"
+            and (
+                "ver_financeiro_proprio"
+                in permissoes
+                or "ver_comissao_propria"
+                in permissoes
+            )
+        )
+    )
+
+    return {
+        "papel": papel,
+        "permissoes": permissoes,
+        "profissional_vinculado":
+            profissional_vinculado,
+        "acesso_total": acesso_total,
+        "pode_ver_financeiro":
+            pode_ver_financeiro,
+    }
+
+
+def validar_escopo_mutacao_agendamento_admin(
+    contexto: dict,
+    agendamento: models.Agendamento,
+) -> None:
+    if contexto["papel"] != "prestador":
+        return
+
+    profissional_vinculado = (
+        contexto["profissional_vinculado"]
+    )
+
+    if not profissional_vinculado:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Prestador sem profissional "
+                "vinculado."
+            ),
+        )
+
+    if (
+        agendamento.profissional
+        != profissional_vinculado
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Prestador so pode alterar "
+                "agendamentos proprios."
+            ),
+        )
+
+
+def possui_permissao_mutacao_agendamento_admin(
+    contexto: dict,
+    *permissoes_aceitas: str,
+) -> bool:
+    if contexto["acesso_total"]:
+        return True
+
+    permissoes = contexto["permissoes"]
+
+    if "gerenciar_agenda" in permissoes:
+        return True
+
+    return any(
+        permissao in permissoes
+        for permissao
+        in permissoes_aceitas
+    )
+
+
+def validar_permissao_status_agendamento_admin(
+    contexto: dict,
+    novo_status: str,
+) -> None:
+    permissoes_por_status = {
+        "concluido": (
+            "concluir_agendamento",
+            "editar_agendamento",
+        ),
+        "faltou": (
+            "marcar_falta",
+            "editar_agendamento",
+        ),
+        "cancelado": (
+            "cancelar_agendamento",
+        ),
+        "confirmado": (
+            "editar_agendamento",
+        ),
+    }
+
+    permissoes_aceitas = (
+        permissoes_por_status.get(
+            novo_status,
+            ("editar_agendamento",),
+        )
+    )
+
+    if not possui_permissao_mutacao_agendamento_admin(
+        contexto,
+        *permissoes_aceitas,
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "alterar o status do agendamento."
+            ),
+        )
+
+
 @router.put("/api/{tenant_slug}/admin/agendamentos/{agendamento_id}/status")
 def atualizar_status_agendamento_admin(
     tenant_slug: str,
@@ -919,35 +1068,21 @@ def atualizar_status_agendamento_admin(
             detail="Agendamento nao encontrado.",
         )
 
-    papel_operacional = str(
-        contexto_usuario.get("papel") or ""
-    ).strip().lower()
+    contexto_mutacao = (
+        obter_contexto_mutacao_agendamento_admin(
+            contexto_usuario
+        )
+    )
 
-    permissoes = contexto_usuario.get("permissoes") or []
-    acesso_total = "*" in permissoes or papel_operacional == "gestor"
+    validar_permissao_status_agendamento_admin(
+        contexto_mutacao,
+        novo_status,
+    )
 
-    profissional_vinculado = str(
-        contexto_usuario.get("profissional_nome") or ""
-    ).strip()
-
-    if novo_status == "concluido" and not acesso_total:
-        if papel_operacional != "prestador":
-            raise HTTPException(
-                status_code=403,
-                detail="Apenas gestor ou prestador podem concluir atendimento.",
-            )
-
-        if not profissional_vinculado:
-            raise HTTPException(
-                status_code=403,
-                detail="Prestador sem profissional vinculado.",
-            )
-
-        if agendamento.profissional != profissional_vinculado:
-            raise HTTPException(
-                status_code=403,
-                detail="Prestador so pode concluir atendimentos proprios.",
-            )
+    validar_escopo_mutacao_agendamento_admin(
+        contexto_mutacao,
+        agendamento,
+    )
 
     status_anterior = (
         agendamento.status or "confirmado"
@@ -974,7 +1109,14 @@ def atualizar_status_agendamento_admin(
 
     return {
         "mensagem": "Status atualizado com sucesso.",
-        "agendamento": serializar_agendamento_admin(agendamento),
+        "agendamento": serializar_agendamento_admin(
+            agendamento,
+            incluir_valor=(
+                contexto_mutacao[
+                    "pode_ver_financeiro"
+                ]
+            ),
+        ),
     }
 
 
@@ -984,7 +1126,12 @@ def cancelar_agendamento_admin(
     agendamento_id: int,
     dados: CancelarAgendamentoAdmin,
     db: Session = Depends(get_db),
-    _tenant_autorizado: str = Depends(validar_tenant_logado),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
     motivo = dados.motivo_cancelamento.strip()
 
@@ -1009,6 +1156,29 @@ def cancelar_agendamento_admin(
             detail="Agendamento não encontrado.",
         )
 
+    contexto_mutacao = (
+        obter_contexto_mutacao_agendamento_admin(
+            contexto_usuario
+        )
+    )
+
+    if not possui_permissao_mutacao_agendamento_admin(
+        contexto_mutacao,
+        "cancelar_agendamento",
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "cancelar agendamento."
+            ),
+        )
+
+    validar_escopo_mutacao_agendamento_admin(
+        contexto_mutacao,
+        agendamento,
+    )
+
     agendamento.status = "cancelado"
     agendamento.motivo_cancelamento = motivo
     agendamento.cancelado_por = "admin"
@@ -1019,7 +1189,14 @@ def cancelar_agendamento_admin(
 
     return {
         "mensagem": "Agendamento cancelado com sucesso.",
-        "agendamento": serializar_agendamento_admin(agendamento),
+        "agendamento": serializar_agendamento_admin(
+            agendamento,
+            incluir_valor=(
+                contexto_mutacao[
+                    "pode_ver_financeiro"
+                ]
+            ),
+        ),
     }
 
 
@@ -1029,7 +1206,12 @@ def atualizar_observacao_interna_agendamento(
     agendamento_id: int,
     dados: AtualizarObservacaoInternaAgendamento,
     db: Session = Depends(get_db),
-    _tenant_autorizado: str = Depends(validar_tenant_logado),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
     agendamento = (
         db.query(models.Agendamento)
@@ -1046,14 +1228,46 @@ def atualizar_observacao_interna_agendamento(
             detail="Agendamento não encontrado.",
         )
 
-    agendamento.observacao_interna = dados.observacao_interna.strip()
+    contexto_mutacao = (
+        obter_contexto_mutacao_agendamento_admin(
+            contexto_usuario
+        )
+    )
+
+    if not possui_permissao_mutacao_agendamento_admin(
+        contexto_mutacao,
+        "editar_agendamento",
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "editar agendamento."
+            ),
+        )
+
+    validar_escopo_mutacao_agendamento_admin(
+        contexto_mutacao,
+        agendamento,
+    )
+
+    agendamento.observacao_interna = (
+        dados.observacao_interna.strip()
+    )
 
     db.commit()
     db.refresh(agendamento)
 
     return {
         "mensagem": "Observação interna atualizada com sucesso.",
-        "agendamento": serializar_agendamento_admin(agendamento),
+        "agendamento": serializar_agendamento_admin(
+            agendamento,
+            incluir_valor=(
+                contexto_mutacao[
+                    "pode_ver_financeiro"
+                ]
+            ),
+        ),
     }
 
 

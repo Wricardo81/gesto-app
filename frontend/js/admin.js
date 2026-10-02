@@ -1800,6 +1800,29 @@ function aplicarPermissoesInterfaceAdmin() {
   if (secaoAtual && !usuarioPodeAcessarSecaoAdmin(secaoAtual)) {
     mostrarSecaoAdmin(obterPrimeiraSecaoPermitidaAdmin());
   }
+
+  const botaoEstoque = Array.from(
+    document.querySelectorAll(".admin-tab")
+  ).find(
+    (botao) =>
+      botao.dataset.secao === "secao-estoque"
+  );
+
+  if (botaoEstoque) {
+    const estoquePermitido =
+      usuarioPodeAcessarSecaoAdmin(
+        "secao-estoque"
+      );
+
+    botaoEstoque.hidden = !estoquePermitido;
+    botaoEstoque.disabled = !estoquePermitido;
+    botaoEstoque.setAttribute(
+      "aria-hidden",
+      String(!estoquePermitido)
+    );
+  }
+
+  aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin();
 }
 
 function avisarPermissaoNegadaAdmin(secaoId) {
@@ -4920,6 +4943,38 @@ function usuarioAdminEhRecepcao() {
 function usuarioAdminPodeVerFinanceiroGeral() {
   return usuarioAdminEhGestor();
 }
+
+function aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin() {
+  const podeVerFinanceiroGeral =
+    usuarioAdminPodeVerFinanceiroGeral();
+
+  const relatorio =
+    document.getElementById(
+      "relatorio-financeiro-periodo-admin"
+    );
+
+  if (relatorio) {
+    relatorio.hidden = !podeVerFinanceiroGeral;
+    relatorio.setAttribute(
+      "aria-hidden",
+      String(!podeVerFinanceiroGeral)
+    );
+  }
+
+  const comparativo =
+    document.getElementById(
+      "dashboard-comparativo-financeiro-admin"
+    );
+
+  if (comparativo) {
+    comparativo.hidden = !podeVerFinanceiroGeral;
+    comparativo.setAttribute(
+      "aria-hidden",
+      String(!podeVerFinanceiroGeral)
+    );
+  }
+}
+
 
 function usuarioAdminPodeVerFinanceiroProprio() {
   return (
@@ -16640,6 +16695,8 @@ function atualizarBotaoPrivacidadeFinanceiroAdmin() {
 
 
 function aplicarPrivacidadeFinanceiroAdmin() {
+  aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin();
+
     if (valoresFinanceirosEstaoOcultosAdmin()) {
         ocultarValoresFinanceirosAdmin();
     } else {
@@ -18605,6 +18662,32 @@ async function carregarRelatorioFinanceiroPeriodoAdmin() {
 
 function garantirRelatorioFinanceiroPeriodoAdmin() {
     if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        const blocoExistente =
+            document.getElementById(
+                "relatorio-financeiro-periodo-admin"
+            );
+
+        if (blocoExistente) {
+            blocoExistente.hidden = true;
+            blocoExistente.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+        }
+
+        const comparativoExistente =
+            document.getElementById(
+                "dashboard-comparativo-financeiro-admin"
+            );
+
+        if (comparativoExistente) {
+            comparativoExistente.hidden = true;
+            comparativoExistente.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+        }
+
         return;
     }
 
@@ -18795,6 +18878,8 @@ function garantirRelatorioFinanceiroPeriodoAdmin() {
     definirPeriodoPadraoRelatorioFinanceiroAdmin();
 
     preencherProfissionaisRelatorioFinanceiroAdmin();
+
+    aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin();
 }
 
 
@@ -20472,6 +20557,19 @@ function garantirDashboardComparativoFinanceiroAdmin() {
     if (
         !usuarioAdminPodeVerFinanceiroGeral()
     ) {
+        const comparativoExistente =
+            document.getElementById(
+                "dashboard-comparativo-financeiro-admin"
+            );
+
+        if (comparativoExistente) {
+            comparativoExistente.hidden = true;
+            comparativoExistente.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+        }
+
         return;
     }
 

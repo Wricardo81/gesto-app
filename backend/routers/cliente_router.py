@@ -510,6 +510,7 @@ def listar_clientes_admin(
                 "ticket_medio": 0.0,
                 "ultima_visita": None,
                 "proximo_agendamento": None,
+                "ultimo_agendamento_futuro_criado_em": None,
                 "ultimo_servico": None,
                 "ultimo_profissional": None,
             }
@@ -560,6 +561,23 @@ def listar_clientes_admin(
             ):
                 cliente["proximo_agendamento"] = agendamento.data
 
+            if (
+                agendamento.criado_em is not None
+                and (
+                    cliente[
+                        "ultimo_agendamento_futuro_criado_em"
+                    ]
+                    is None
+                    or agendamento.criado_em
+                    > cliente[
+                        "ultimo_agendamento_futuro_criado_em"
+                    ]
+                )
+            ):
+                cliente[
+                    "ultimo_agendamento_futuro_criado_em"
+                ] = agendamento.criado_em
+
     clientes = []
 
     for cliente in clientes_por_telefone.values():
@@ -574,6 +592,18 @@ def listar_clientes_admin(
 
         cliente["proximo_agendamento"] = serializar_data(
             cliente["proximo_agendamento"]
+        )
+
+        criado_em_agendamento_futuro = cliente[
+            "ultimo_agendamento_futuro_criado_em"
+        ]
+
+        cliente[
+            "ultimo_agendamento_futuro_criado_em"
+        ] = (
+            criado_em_agendamento_futuro.isoformat()
+            if criado_em_agendamento_futuro
+            else None
         )
 
         ultima_interacao = (

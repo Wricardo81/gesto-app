@@ -8991,19 +8991,19 @@ function obterResultadoReativacaoCRM(
         };
     }
 
-    const proximoAgendamento =
+    const criadoEmAgendamentoFuturo =
         normalizarDataCRMParaComparacao(
-            cliente?.proximo_agendamento
+            cliente?.ultimo_agendamento_futuro_criado_em
         );
 
     if (
-        proximoAgendamento
-        && proximoAgendamento.getTime()
-            >= dataReativacao.getTime()
+        criadoEmAgendamentoFuturo
+        && criadoEmAgendamentoFuturo.getTime()
+            > dataReativacao.getTime()
     ) {
         return {
             codigo: "agendado",
-            rotulo: "Agendamento futuro observado",
+            rotulo: "Agendamento criado ap\u00f3s reativa\u00e7\u00e3o",
             ordem: 2,
         };
     }

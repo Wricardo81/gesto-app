@@ -8968,6 +8968,10 @@ function atualizarPainelRetencaoCRM(
     let emCooldown = 0;
     let acaoAgora = 0;
 
+    let historicoEmRisco = 0;
+    let historicoAcionavel = 0;
+    let historicoEmCooldown = 0;
+
     const podeRegistrarReativacao =
         usuarioAdminPodeRegistrarInteracaoCRM();
 
@@ -8979,6 +8983,17 @@ function atualizarPainelRetencaoCRM(
             ["risco", "inativo"].includes(
                 segmentacao.codigo
             );
+
+        const faturamentoHistorico =
+            Number(
+                cliente?.faturamento_total_concluido
+                || 0
+            );
+
+        if (elegivelReativacao) {
+            historicoEmRisco +=
+                faturamentoHistorico;
+        }
 
         if (segmentacao.codigo === "risco") {
             emRisco += 1;
@@ -8999,10 +9014,17 @@ function atualizarPainelRetencaoCRM(
 
         if (cooldown.ativo) {
             emCooldown += 1;
+
+            historicoEmCooldown +=
+                faturamentoHistorico;
+
         } else if (
             podeRegistrarReativacao
         ) {
             acaoAgora += 1;
+
+            historicoAcionavel +=
+                faturamentoHistorico;
         }
     }
 
@@ -9025,6 +9047,31 @@ function atualizarPainelRetencaoCRM(
                 String(valor);
         }
     }
+
+    const valoresFinanceiros = {
+        "crm-retencao-historico-risco":
+            historicoEmRisco,
+        "crm-retencao-historico-acionavel":
+            historicoAcionavel,
+        "crm-retencao-historico-cooldown":
+            historicoEmCooldown,
+    };
+
+    for (
+        const [id, valor]
+        of Object.entries(
+            valoresFinanceiros
+        )
+    ) {
+        const elemento =
+            document.getElementById(id);
+
+        if (elemento) {
+            elemento.textContent =
+                formatarMoeda(valor);
+        }
+    }
+
 
     const painel =
         document.getElementById(

@@ -6,7 +6,11 @@ from sqlalchemy.orm import Session
 
 import models
 from database import SessaoLocal
-from security import gerar_hash_senha, validar_tenant_logado
+from security import (
+    gerar_hash_senha,
+    validar_tenant_logado,
+    obter_contexto_usuario_logado,
+)
 
 
 router = APIRouter()
@@ -69,6 +73,31 @@ class AtualizarUsuarioOperacional(BaseModel):
     permissoes: list[str] | None = None
     ativo: bool | None = None
 
+
+def validar_gestor_usuarios_operacionais(
+    contexto_usuario: dict,
+) -> None:
+    papel = str(
+        contexto_usuario.get("papel_operacional")
+        or contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = set(
+        contexto_usuario.get("permissoes")
+        or []
+    )
+
+    if papel == "gestor" or "*" in permissoes:
+        return
+
+    raise HTTPException(
+        status_code=403,
+        detail=(
+            "Apenas o gestor pode excluir "
+            "acessos operacionais."
+        ),
+    )
 
 def normalizar_papel(papel: str | None) -> str:
     papel_normalizado = str(papel or "prestador").strip().lower()
@@ -264,3 +293,75 @@ def atualizar_usuario_operacional(
     db.refresh(usuario)
 
     return serializar_usuario_operacional(usuario)
+
+
+@router.delete(
+    "/api/{tenant_slug}/admin/usuarios-operacionais/{usuario_id}"
+)
+def excluir_usuario_operacional(
+    tenant_slug: str,
+    usuario_id: int,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    """
+    Exclui somente o acesso/login operacional.
+
+    O profissional, agendamentos, comissoes e demais
+    registros do negocio nao sao excluidos.
+    """
+
+    validar_gestor_usuarios_operacionais(
+        contexto_usuario
+    )
+
+    usuario = (
+        db.query(models.UsuarioOperacional)
+        .filter(
+            models.UsuarioOperacional.id
+            == usuario_id,
+            models.UsuarioOperacional.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not usuario:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Usuario operacional nao encontrado."
+            ),
+        )
+
+    if usuario.ativo:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Desative o acesso antes "
+                "de exclui-lo definitivamente."
+            ),
+        )
+
+    usuario_excluido = {
+        "id": usuario.id,
+        "nome": usuario.nome,
+        "email": usuario.email,
+        "papel": usuario.papel,
+    }
+
+    db.delete(usuario)
+    db.commit()
+
+    return {
+        "mensagem": (
+            "Acesso operacional excluido "
+            "definitivamente."
+        ),
+        "usuario": usuario_excluido,
+    }

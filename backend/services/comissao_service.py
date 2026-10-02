@@ -493,3 +493,122 @@ def obter_repasse_profissional(
         "quantidade_comissoes": len(itens_comissoes),
         "comissoes": itens_comissoes,
     }
+
+
+def obter_meu_financeiro_profissional(
+    db: Session,
+    tenant_slug: str,
+    profissional_nome: str,
+) -> dict:
+    """
+    Extrato financeiro individual do profissional.
+
+    A identidade do profissional deve vir do contexto autenticado
+    da rota. O cliente nunca escolhe outro profissional por query.
+    """
+
+    nome = str(profissional_nome or "").strip()
+
+    if not nome:
+        raise ValueError(
+            "Profissional vinculado nao informado."
+        )
+
+    comissoes = (
+        db.query(models.ComissaoAtendimento)
+        .filter(
+            models.ComissaoAtendimento.barbearia_slug
+            == tenant_slug,
+            models.ComissaoAtendimento.profissional_nome
+            == nome,
+        )
+        .order_by(
+            models.ComissaoAtendimento.gerado_em.desc(),
+            models.ComissaoAtendimento.id.desc(),
+        )
+        .all()
+    )
+
+    producao_total = round(
+        sum(
+            float(item.valor_atendimento or 0)
+            for item in comissoes
+        ),
+        2,
+    )
+
+    comissao_total = round(
+        sum(
+            float(item.valor_comissao or 0)
+            for item in comissoes
+        ),
+        2,
+    )
+
+    comissoes_pendentes = [
+        item
+        for item in comissoes
+        if item.status == "pendente"
+    ]
+
+    comissao_pendente = round(
+        sum(
+            float(item.valor_comissao or 0)
+            for item in comissoes_pendentes
+        ),
+        2,
+    )
+
+    historico = listar_repasses_profissionais(
+        db=db,
+        tenant_slug=tenant_slug,
+        profissional_nome=nome,
+    )
+
+    repasses = historico.get("repasses", [])
+
+    ultimo_repasse = (
+        repasses[0]
+        if repasses
+        else None
+    )
+
+    itens_pendentes = [
+        {
+            "id": item.id,
+            "agendamento_id": item.agendamento_id,
+            "servico": item.servico,
+            "valor_atendimento": float(
+                item.valor_atendimento or 0
+            ),
+            "valor_comissao": float(
+                item.valor_comissao or 0
+            ),
+            "comissao_tipo": item.comissao_tipo,
+            "comissao_regra_valor": float(
+                item.comissao_regra_valor or 0
+            ),
+            "gerado_em": (
+                item.gerado_em.isoformat()
+                if item.gerado_em
+                else None
+            ),
+        }
+        for item in comissoes_pendentes
+    ]
+
+    return {
+        "tenant_slug": tenant_slug,
+        "profissional": nome,
+        "quantidade_atendimentos": len(comissoes),
+        "producao_total": producao_total,
+        "comissao_total": comissao_total,
+        "comissao_pendente": comissao_pendente,
+        "total_recebido": round(
+            float(historico.get("total_pago") or 0),
+            2,
+        ),
+        "ultimo_repasse": ultimo_repasse,
+        "comissoes_pendentes": itens_pendentes,
+        "repasses": repasses,
+    }

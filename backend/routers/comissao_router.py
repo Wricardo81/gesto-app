@@ -1,4 +1,4 @@
-﻿from typing import Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -26,6 +26,48 @@ def validar_acesso_financeiro_gestor(
             ),
         )
 
+
+def obter_profissional_financeiro_proprio(
+    contexto_usuario: dict,
+) -> str:
+    papel = str(
+        contexto_usuario.get("papel_operacional")
+        or contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = set(
+        contexto_usuario.get("permissoes")
+        or []
+    )
+
+    permitido = (
+        "*" in permissoes
+        or "ver_financeiro_proprio" in permissoes
+        or "ver_comissao_propria" in permissoes
+    )
+
+    if papel != "prestador" or not permitido:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Acesso permitido apenas ao profissional "
+                "para consulta do proprio financeiro."
+            ),
+        )
+
+    profissional_nome = str(
+        contexto_usuario.get("profissional_nome")
+        or ""
+    ).strip()
+
+    if not profissional_nome:
+        raise HTTPException(
+            status_code=403,
+            detail="Prestador sem profissional vinculado.",
+        )
+
+    return profissional_nome
 
 def get_db():
     db = SessaoLocal()
@@ -154,3 +196,30 @@ def obter_repasse_profissional(
         )
 
     return repasse
+
+
+@router.get("/api/{tenant_slug}/meu-financeiro")
+def obter_meu_financeiro(
+    tenant_slug: str,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    profissional_nome = (
+        obter_profissional_financeiro_proprio(
+            contexto_usuario
+        )
+    )
+
+    return (
+        comissao_service
+        .obter_meu_financeiro_profissional(
+            db=db,
+            tenant_slug=tenant_slug,
+            profissional_nome=profissional_nome,
+        )
+    )

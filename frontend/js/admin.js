@@ -4139,6 +4139,19 @@ function renderizarUsuariosOperacionaisAdmin(usuarios) {
     const textoBotaoStatus = usuario.ativo ? "Desativar" : "Reativar";
     const proximoStatus = usuario.ativo ? "false" : "true";
 
+    const botaoExcluir = usuario.ativo
+      ? ""
+      : `
+        <button
+          type="button"
+          class="btn-del-mini"
+          onclick="excluirUsuarioOperacionalAdmin(${usuario.id})"
+          title="Excluir definitivamente este acesso"
+        >
+          Excluir acesso
+        </button>
+      `;
+
     item.innerHTML = `
       <div>
         <strong>${usuario.nome || "-"}</strong>
@@ -4147,13 +4160,24 @@ function renderizarUsuariosOperacionaisAdmin(usuarios) {
         </small>
       </div>
 
-      <button
-        type="button"
-        class="btn-del-mini"
-        onclick="alternarStatusUsuarioOperacionalAdmin(${usuario.id}, ${proximoStatus})"
+      <div
+        style="
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+        "
       >
-        ${textoBotaoStatus}
-      </button>
+        <button
+          type="button"
+          class="btn-del-mini"
+          onclick="alternarStatusUsuarioOperacionalAdmin(${usuario.id}, ${proximoStatus})"
+        >
+          ${textoBotaoStatus}
+        </button>
+
+        ${botaoExcluir}
+      </div>
     `;
 
     area.appendChild(item);
@@ -4293,6 +4317,55 @@ async function alternarStatusUsuarioOperacionalAdmin(usuarioId, ativo) {
     tratarErro(erro);
   }
 }
+
+
+/* ==========================================================
+   EXCLUSAO_ACESSO_OPERACIONAL_V1
+   ========================================================== */
+
+async function excluirUsuarioOperacionalAdmin(
+  usuarioId
+) {
+  if (!adminProntoParaRequisicao()) {
+    return;
+  }
+
+  const confirmou = confirm(
+    "Excluir definitivamente este acesso?\n\n"
+    + "O login sera removido e nao podera mais "
+    + "ser reativado.\n\n"
+    + "O profissional, agendamentos, comissoes "
+    + "e historico nao serao excluidos."
+  );
+
+  if (!confirmou) {
+    return;
+  }
+
+  try {
+
+    await apiRequest(
+      `/api/${tenantSlugLogado}/admin/usuarios-operacionais/${usuarioId}`,
+      {
+        method: "DELETE",
+        auth: true,
+      }
+    );
+
+    await carregarUsuariosOperacionaisAdmin();
+
+    exibirMensagemPainel(
+      "Acesso operacional excluido com sucesso."
+    );
+
+  } catch (erro) {
+    tratarErro(erro);
+  }
+}
+
+
+window.excluirUsuarioOperacionalAdmin =
+  excluirUsuarioOperacionalAdmin;
 
 window.alternarStatusUsuarioOperacionalAdmin =
   alternarStatusUsuarioOperacionalAdmin;
@@ -11895,3 +11968,900 @@ window.criarEstruturaFilaEsperaAdmin = criarEstruturaFilaEsperaAdmin;
 iniciarFilaEsperaAdminQuandoDisponivel();
 
 window.alternarVisibilidadeSenhaLogin = alternarVisibilidadeSenhaLogin;
+
+
+/* ==========================================================
+   MEU_FINANCEIRO_PRESTADOR_V1
+   Extrato financeiro real do profissional autenticado
+   ========================================================== */
+
+function escaparHtmlMeuFinanceiroAdmin(valor) {
+    return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function formatarDataMeuFinanceiroAdmin(valor) {
+    if (!valor) {
+        return "-";
+    }
+
+    const data = new Date(valor);
+
+    if (Number.isNaN(data.getTime())) {
+        return String(valor);
+    }
+
+    return data.toLocaleDateString("pt-BR");
+}
+
+
+async function buscarMeuFinanceiroPrestadorAdmin() {
+    return apiRequest(
+        `/api/${tenantSlugLogado}/meu-financeiro`,
+        {
+            auth: true,
+        }
+    );
+}
+
+
+function removerMeuFinanceiroPrestadorAdmin() {
+    const card = document.getElementById(
+        "meu-financeiro-prestador-admin"
+    );
+
+    if (card) {
+        card.remove();
+    }
+}
+
+
+async function renderizarMeuFinanceiroPrestadorAdmin() {
+    if (
+        !usuarioAdminEhPrestador()
+        || !usuarioAdminPodeVerFinanceiroProprio()
+    ) {
+        removerMeuFinanceiroPrestadorAdmin();
+        return;
+    }
+
+    const resumoPrestador = document.getElementById(
+        "resumo-producao-prestador-admin"
+    );
+
+    const secaoDashboard = document.getElementById(
+        "secao-dashboard"
+    );
+
+    if (!secaoDashboard) {
+        return;
+    }
+
+    let card = document.getElementById(
+        "meu-financeiro-prestador-admin"
+    );
+
+    if (!card) {
+        card = document.createElement("section");
+        card.id = "meu-financeiro-prestador-admin";
+        card.className = "financeiro-resumo-card";
+
+        if (
+            resumoPrestador
+            && resumoPrestador.parentElement
+        ) {
+            resumoPrestador.insertAdjacentElement(
+                "afterend",
+                card
+            );
+        } else {
+            secaoDashboard.prepend(card);
+        }
+    }
+
+    card.innerHTML = `
+        <div class="financeiro-resumo-topo">
+            <div>
+                <span>Meu financeiro</span>
+                <h3>Carregando extrato...</h3>
+                <p>
+                    Consultando suas comissões e repasses.
+                </p>
+            </div>
+        </div>
+    `;
+
+    try {
+        const dados =
+            await buscarMeuFinanceiroPrestadorAdmin();
+
+        const pendentes = Array.isArray(
+            dados?.comissoes_pendentes
+        )
+            ? dados.comissoes_pendentes
+            : [];
+
+        const repasses = Array.isArray(
+            dados?.repasses
+        )
+            ? dados.repasses
+            : [];
+
+        const ultimoRepasse =
+            dados?.ultimo_repasse || null;
+
+        const pendentesHtml = pendentes
+            .slice(0, 5)
+            .map((item) => `
+                <li>
+                    <strong>
+                        ${escaparHtmlMeuFinanceiroAdmin(
+                            item?.servico
+                            || "Serviço"
+                        )}
+                    </strong>
+
+                    <span>
+                        Comissão:
+                        ${formatarMoeda(
+                            Number(
+                                item?.valor_comissao
+                                || 0
+                            )
+                        )}
+                        · Atendimento:
+                        ${formatarMoeda(
+                            Number(
+                                item?.valor_atendimento
+                                || 0
+                            )
+                        )}
+                    </span>
+                </li>
+            `)
+            .join("");
+
+        const repassesHtml = repasses
+            .slice(0, 5)
+            .map((repasse) => {
+                const inicio =
+                    repasse?.periodo_inicio || "";
+
+                const fim =
+                    repasse?.periodo_fim || "";
+
+                let periodo = "-";
+
+                if (inicio && fim) {
+                    periodo =
+                        `${inicio} a ${fim}`;
+                } else if (inicio) {
+                    periodo = inicio;
+                }
+
+                return `
+                    <li>
+                        <strong>
+                            ${formatarMoeda(
+                                Number(
+                                    repasse?.valor || 0
+                                )
+                            )}
+                        </strong>
+
+                        <span>
+                            Pago em
+                            ${formatarDataMeuFinanceiroAdmin(
+                                repasse?.pago_em
+                            )}
+                            ·
+                            ${Number(
+                                repasse
+                                    ?.quantidade_comissoes
+                                || 0
+                            )}
+                            atendimento(s)
+                            · Período ${escaparHtmlMeuFinanceiroAdmin(
+                                periodo
+                            )}
+                        </span>
+                    </li>
+                `;
+            })
+            .join("");
+
+        let ultimoRepasseHtml = `
+            <span>Nenhum repasse registrado.</span>
+        `;
+
+        if (ultimoRepasse) {
+            ultimoRepasseHtml = `
+                <strong>
+                    ${formatarMoeda(
+                        Number(
+                            ultimoRepasse?.valor || 0
+                        )
+                    )}
+                </strong>
+
+                <span>
+                    ${formatarDataMeuFinanceiroAdmin(
+                        ultimoRepasse?.pago_em
+                    )}
+                </span>
+            `;
+        }
+
+        card.innerHTML = `
+            <div class="financeiro-resumo-topo">
+                <div>
+                    <span>Meu financeiro</span>
+                    <h3>
+                        Extrato de
+                        ${escaparHtmlMeuFinanceiroAdmin(
+                            dados?.profissional
+                            || "profissional"
+                        )}
+                    </h3>
+                    <p>
+                        Valores calculados a partir das
+                        comissões registradas nos
+                        atendimentos concluídos.
+                    </p>
+                </div>
+            </div>
+
+            <div class="financeiro-resumo-grid">
+                <div>
+                    <span>Produção registrada</span>
+                    <strong>
+                        ${formatarMoeda(
+                            Number(
+                                dados?.producao_total
+                                || 0
+                            )
+                        )}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Comissão acumulada</span>
+                    <strong>
+                        ${formatarMoeda(
+                            Number(
+                                dados?.comissao_total
+                                || 0
+                            )
+                        )}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>A receber</span>
+                    <strong>
+                        ${formatarMoeda(
+                            Number(
+                                dados?.comissao_pendente
+                                || 0
+                            )
+                        )}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Já recebido</span>
+                    <strong>
+                        ${formatarMoeda(
+                            Number(
+                                dados?.total_recebido
+                                || 0
+                            )
+                        )}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Atendimentos financeiros</span>
+                    <strong>
+                        ${Number(
+                            dados?.quantidade_atendimentos
+                            || 0
+                        )}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Último repasse</span>
+                    ${ultimoRepasseHtml}
+                </div>
+            </div>
+
+            <div class="financeiro-resumo-detalhes">
+                <h4>Comissões a receber</h4>
+
+                <ul>
+                    ${
+                        pendentesHtml
+                        || "<li>Nenhuma comissão pendente.</li>"
+                    }
+                </ul>
+            </div>
+
+            <div class="financeiro-resumo-detalhes">
+                <h4>Histórico de repasses</h4>
+
+                <ul>
+                    ${
+                        repassesHtml
+                        || "<li>Nenhum repasse registrado ainda.</li>"
+                    }
+                </ul>
+            </div>
+        `;
+    }
+    catch (erro) {
+        console.error(
+            "Erro ao carregar Meu Financeiro:",
+            erro
+        );
+
+        card.innerHTML = `
+            <div class="financeiro-resumo-topo">
+                <div>
+                    <span>Meu financeiro</span>
+                    <h3>Extrato indisponível</h3>
+                    <p>
+                        Não foi possível carregar seus
+                        dados financeiros agora.
+                    </p>
+                </div>
+            </div>
+        `;
+    }
+}
+
+
+/*
+  Mantém o resumo atual do prestador e acrescenta,
+  logo abaixo, o extrato financeiro real.
+*/
+const renderizarResumoProducaoPrestadorAdminOriginal =
+    renderizarResumoProducaoPrestadorAdmin;
+
+renderizarResumoProducaoPrestadorAdmin =
+    async function (...args) {
+        await (
+            renderizarResumoProducaoPrestadorAdminOriginal(
+                ...args
+            )
+        );
+
+        await renderizarMeuFinanceiroPrestadorAdmin();
+    };
+
+/* ==========================================================
+   PAINEL_OPERACIONAL_PERSONALIZADO_V1
+   Personaliza textos e indicadores conforme o perfil logado.
+   ========================================================== */
+
+function obterNomeUsuarioPainelAdmin() {
+    return String(
+        contextoUsuarioAdmin?.usuario?.nome
+        || contextoUsuarioAdmin?.usuario?.profissional_nome
+        || ""
+    ).trim();
+}
+
+
+function obterElementosPorTextoAdmin(
+    seletor,
+    texto
+) {
+    const esperado = String(texto || "")
+        .trim()
+        .toLowerCase();
+
+    return Array.from(
+        document.querySelectorAll(seletor)
+    ).filter((elemento) =>
+        String(elemento.textContent || "")
+            .trim()
+            .toLowerCase()
+            === esperado
+    );
+}
+
+
+function substituirTextoExatoAdmin(
+    seletor,
+    atual,
+    novo
+) {
+    obterElementosPorTextoAdmin(
+        seletor,
+        atual
+    ).forEach((elemento) => {
+        elemento.textContent = novo;
+    });
+}
+
+
+function removerAReceberEstimadoPrestadorAdmin() {
+    if (!usuarioAdminEhPrestador()) {
+        return;
+    }
+
+    const card = document.getElementById(
+        "resumo-producao-prestador-admin"
+    );
+
+    if (!card) {
+        return;
+    }
+
+    const spans = Array.from(
+        card.querySelectorAll("span")
+    );
+
+    const rotulo = spans.find((span) =>
+        String(span.textContent || "")
+            .trim()
+            .toLowerCase()
+            === "a receber estimado"
+    );
+
+    if (!rotulo) {
+        return;
+    }
+
+    const bloco = rotulo.closest(
+        ".financeiro-resumo-grid > div"
+    );
+
+    if (bloco) {
+        bloco.remove();
+    }
+}
+
+
+function personalizarCabecalhoPainelAdmin() {
+    const nome = obterNomeUsuarioPainelAdmin();
+
+    const h1s = Array.from(
+        document.querySelectorAll("h1")
+    );
+
+    const tituloPrincipal = h1s.find((h1) =>
+        String(h1.textContent || "")
+            .trim()
+            .toLowerCase()
+            === "painel da empresa"
+    );
+
+    if (usuarioAdminEhPrestador()) {
+
+        if (tituloPrincipal) {
+            tituloPrincipal.textContent = nome
+                ? `Meu Painel — ${nome}`
+                : "Meu Painel";
+        }
+
+        substituirTextoExatoAdmin(
+            "h2, h3, h4, span",
+            "Operação do dia",
+            "Meu dia"
+        );
+
+        substituirTextoExatoAdmin(
+            "span",
+            "Receita prevista hoje",
+            "Produção prevista hoje"
+        );
+
+        substituirTextoExatoAdmin(
+            "h2, h3, h4",
+            "Resumo do prestador",
+            "Minha produção"
+        );
+
+        substituirTextoExatoAdmin(
+            "h2, h3, h4",
+            "Resumo do período",
+            "Meu desempenho no período"
+        );
+
+        removerAReceberEstimadoPrestadorAdmin();
+
+        document.title =
+            "Meu Painel | BitsAgenda OS";
+
+        return;
+    }
+
+
+    if (
+        typeof usuarioAdminEhRecepcao === "function"
+        && usuarioAdminEhRecepcao()
+    ) {
+
+        if (tituloPrincipal) {
+            tituloPrincipal.textContent =
+                "Painel de Atendimento";
+        }
+
+        substituirTextoExatoAdmin(
+            "h2, h3, h4, span",
+            "Operação do dia",
+            "Operação do dia"
+        );
+
+        document.title =
+            "Painel de Atendimento | BitsAgenda OS";
+
+        return;
+    }
+
+
+    if (tituloPrincipal) {
+        tituloPrincipal.textContent =
+            "Painel da Empresa";
+    }
+
+    document.title =
+        "Painel da Empresa | BitsAgenda OS";
+}
+
+
+function personalizarTextosFinanceirosPrestadorAdmin() {
+    if (!usuarioAdminEhPrestador()) {
+        return;
+    }
+
+    substituirTextoExatoAdmin(
+        "span",
+        "Receita prevista",
+        "Produção prevista"
+    );
+
+    substituirTextoExatoAdmin(
+        "span",
+        "Receita realizada",
+        "Produção realizada"
+    );
+
+    substituirTextoExatoAdmin(
+        "span",
+        "Receita prevista hoje",
+        "Produção prevista hoje"
+    );
+}
+
+
+function aplicarPersonalizacaoPainelOperacionalAdmin() {
+    personalizarCabecalhoPainelAdmin();
+    personalizarTextosFinanceirosPrestadorAdmin();
+    removerAReceberEstimadoPrestadorAdmin();
+}
+
+
+/*
+  Atualiza a personalização sempre que o sistema já tiver
+  carregado/atualizado o indicador de perfil.
+*/
+if (
+    typeof atualizarIndicadorPerfilAdmin === "function"
+) {
+    const atualizarIndicadorPerfilAdminOriginal =
+        atualizarIndicadorPerfilAdmin;
+
+    atualizarIndicadorPerfilAdmin =
+        function (...args) {
+
+            const resultado =
+                atualizarIndicadorPerfilAdminOriginal(
+                    ...args
+                );
+
+            aplicarPersonalizacaoPainelOperacionalAdmin();
+
+            return resultado;
+        };
+}
+
+
+/*
+  O resumo do prestador é renderizado dinamicamente.
+  Após cada render, removemos a estimativa antiga e
+  reaplicamos os rótulos pessoais.
+*/
+if (
+    typeof renderizarResumoProducaoPrestadorAdmin
+    === "function"
+) {
+    const renderizarResumoProducaoPerfilOriginal =
+        renderizarResumoProducaoPrestadorAdmin;
+
+    renderizarResumoProducaoPrestadorAdmin =
+        async function (...args) {
+
+            const resultado =
+                await renderizarResumoProducaoPerfilOriginal(
+                    ...args
+                );
+
+            aplicarPersonalizacaoPainelOperacionalAdmin();
+
+            return resultado;
+        };
+}
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        window.setTimeout(
+            aplicarPersonalizacaoPainelOperacionalAdmin,
+            150
+        );
+    }
+);
+
+/* ==========================================================
+   CABECALHO_PRESTADOR_FINAL_V1
+   Ajuste final do titulo e subtitulo do painel operacional.
+   ========================================================== */
+
+function encontrarElementoPorTextoAdmin(texto) {
+    const esperado = String(texto || "")
+        .trim()
+        .toLowerCase();
+
+    return Array.from(
+        document.querySelectorAll(
+            "h1, h2, h3, strong, span, div, p"
+        )
+    ).find((elemento) =>
+        String(elemento.textContent || "")
+            .trim()
+            .toLowerCase()
+            === esperado
+    );
+}
+
+
+function aplicarCabecalhoPrestadorFinalAdmin() {
+    if (!usuarioAdminEhPrestador()) {
+        return;
+    }
+
+    const nome = obterNomeUsuarioPainelAdmin();
+
+    const titulo =
+        encontrarElementoPorTextoAdmin(
+            "Painel da Empresa"
+        );
+
+    if (titulo) {
+        titulo.textContent = nome
+            ? `Meu Painel — ${nome}`
+            : "Meu Painel";
+    }
+
+    const subtitulo =
+        encontrarElementoPorTextoAdmin(
+            "Gerencie marca, agenda, serviços, profissionais e comunicação."
+        );
+
+    if (subtitulo) {
+        subtitulo.textContent =
+            "Acompanhe sua agenda, produção e financeiro.";
+    }
+}
+
+
+/*
+  Aplicamos depois do carregamento do contexto do usuário
+  e também em pequeno atraso para cobrir renderizações tardias.
+*/
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        window.setTimeout(
+            aplicarCabecalhoPrestadorFinalAdmin,
+            250
+        );
+    }
+);
+
+
+const aplicarPersonalizacaoPainelOperacionalAdminOriginalFinal =
+    aplicarPersonalizacaoPainelOperacionalAdmin;
+
+aplicarPersonalizacaoPainelOperacionalAdmin =
+    function (...args) {
+
+        const resultado =
+            aplicarPersonalizacaoPainelOperacionalAdminOriginalFinal(
+                ...args
+            );
+
+        aplicarCabecalhoPrestadorFinalAdmin();
+
+        return resultado;
+    };
+
+/* ==========================================================
+   CABECALHO_OPERACIONAL_ESTRUTURAL_V1
+
+   O H1 possui spans internos de tenant e perfil.
+   Por isso alteramos somente o primeiro TextNode,
+   preservando os elementos filhos.
+   ========================================================== */
+
+function definirTextoPrincipalTopbarAdmin(texto) {
+    const titulo = document.querySelector(
+        ".topbar h1"
+    );
+
+    if (!titulo) {
+        return;
+    }
+
+    const noTexto = Array.from(
+        titulo.childNodes
+    ).find((node) =>
+        node.nodeType === Node.TEXT_NODE
+        && String(node.textContent || "").trim()
+    );
+
+    if (noTexto) {
+        noTexto.textContent =
+            `\n                    ${texto}\n                    `;
+        return;
+    }
+
+    titulo.insertBefore(
+        document.createTextNode(
+            `\n                    ${texto}\n                    `
+        ),
+        titulo.firstChild
+    );
+}
+
+
+function definirSubtituloTopbarAdmin(texto) {
+    const subtitulo = document.querySelector(
+        ".topbar .subtitulo"
+    );
+
+    if (subtitulo) {
+        subtitulo.textContent = texto;
+    }
+}
+
+
+function definirTextoSidebarPerfilAdmin(texto) {
+    const elemento = document.querySelector(
+        ".admin-sidebar-brand div span"
+    );
+
+    if (elemento) {
+        elemento.textContent = texto;
+    }
+}
+
+
+function aplicarCabecalhoOperacionalEstruturalAdmin() {
+    const nome = String(
+        contextoUsuarioAdmin?.usuario?.nome
+        || contextoUsuarioAdmin?.usuario?.profissional_nome
+        || ""
+    ).trim();
+
+    if (usuarioAdminEhPrestador()) {
+
+        definirTextoPrincipalTopbarAdmin(
+            nome
+                ? `Meu Painel — ${nome}`
+                : "Meu Painel"
+        );
+
+        definirSubtituloTopbarAdmin(
+            "Acompanhe sua agenda, produção e financeiro."
+        );
+
+        definirTextoSidebarPerfilAdmin(
+            "Meu painel"
+        );
+
+        document.title =
+            "Meu Painel | BitsAgenda OS";
+
+        return;
+    }
+
+
+    if (
+        typeof usuarioAdminEhRecepcao === "function"
+        && usuarioAdminEhRecepcao()
+    ) {
+
+        definirTextoPrincipalTopbarAdmin(
+            "Painel de Atendimento"
+        );
+
+        definirSubtituloTopbarAdmin(
+            "Organize agenda, clientes e operação do dia."
+        );
+
+        definirTextoSidebarPerfilAdmin(
+            "Painel de atendimento"
+        );
+
+        document.title =
+            "Painel de Atendimento | BitsAgenda OS";
+
+        return;
+    }
+
+
+    definirTextoPrincipalTopbarAdmin(
+        "Painel da Empresa"
+    );
+
+    definirSubtituloTopbarAdmin(
+        "Gerencie marca, agenda, serviços, profissionais e comunicação."
+    );
+
+    definirTextoSidebarPerfilAdmin(
+        "Painel da empresa"
+    );
+
+    document.title =
+        "Painel da Empresa | BitsAgenda OS";
+}
+
+
+/*
+   Aplica depois que o contexto operacional já existe.
+*/
+const aplicarPersonalizacaoPainelOperacionalAdminAntesCabecalho =
+    aplicarPersonalizacaoPainelOperacionalAdmin;
+
+aplicarPersonalizacaoPainelOperacionalAdmin =
+    function (...args) {
+
+        const resultado =
+            aplicarPersonalizacaoPainelOperacionalAdminAntesCabecalho(
+                ...args
+            );
+
+        aplicarCabecalhoOperacionalEstruturalAdmin();
+
+        return resultado;
+    };
+
+
+/*
+   Segurança adicional para renderizações tardias.
+*/
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        window.setTimeout(
+            aplicarCabecalhoOperacionalEstruturalAdmin,
+            300
+        );
+
+        window.setTimeout(
+            aplicarCabecalhoOperacionalEstruturalAdmin,
+            800
+        );
+    }
+);

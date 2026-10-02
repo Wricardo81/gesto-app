@@ -7551,6 +7551,88 @@ function calcularDiasDesdeDataCRM(dataValor) {
 }
 
 
+
+function obterPrioridadeRetencaoCRM(cliente) {
+    const segmentacao =
+        classificarClienteCRM(cliente);
+
+    const elegivel =
+        ["risco", "inativo"].includes(
+            segmentacao.codigo
+        );
+
+    if (!elegivel) {
+        return {
+            codigo: "normal",
+            rotulo: "Normal",
+            ordem: 4,
+        };
+    }
+
+    const cooldown =
+        obterEstadoCooldownReativacaoCRM(
+            cliente
+        );
+
+    if (
+        cooldown.ativo
+        || !usuarioAdminPodeRegistrarInteracaoCRM()
+    ) {
+        return {
+            codigo: "aguardar",
+            rotulo: "Aguardar",
+            ordem: 3,
+        };
+    }
+
+    if (segmentacao.codigo === "inativo") {
+        return {
+            codigo: "alta",
+            rotulo: "Alta",
+            ordem: 1,
+        };
+    }
+
+    return {
+        codigo: "media",
+        rotulo: "M\u00e9dia",
+        ordem: 2,
+    };
+}
+
+
+function obterDiasSemVisitaCRM(cliente) {
+    const dias =
+        calcularDiasDesdeDataCRM(
+            cliente?.ultima_visita
+        );
+
+    return Number.isFinite(dias)
+        ? dias
+        : -1;
+}
+
+
+function montarBadgePrioridadeRetencaoCRM(
+    cliente
+) {
+    const prioridade =
+        obterPrioridadeRetencaoCRM(
+            cliente
+        );
+
+    return `
+        <span
+            class="crm-prioridade-badge crm-prioridade-${prioridade.codigo}"
+            data-prioridade-crm="${prioridade.codigo}"
+            title="Prioridade operacional de reten\u00e7\u00e3o"
+        >
+            ${prioridade.rotulo}
+        </span>
+    `;
+}
+
+
 function classificarClienteCRM(cliente) {
     const totalAgendamentos =
         Number(
@@ -8121,6 +8203,7 @@ function montarAcaoReativacaoClienteCRM(
 
 
 let filtroSegmentoCRMAtivo = "todos";
+let ordenarCRMPorPrioridade = false;
 
 
 function atualizarEstadoBotoesFiltroSegmentoCRM() {
@@ -8196,6 +8279,185 @@ function atualizarResumoFiltroSegmentoCRM(
         `${visiveis} de ${total} cliente`
         + `${total === 1 ? "" : "s"} `
         + `${rotulo}.`;
+}
+
+
+
+function ordenarLinhasCRMPorPrioridade() {
+    const tbody =
+        document.getElementById(
+            "lista-clientes-crm"
+        );
+
+    if (!tbody) {
+        return;
+    }
+
+    const linhas =
+        Array.from(
+            tbody.querySelectorAll(
+                "tr[data-prioridade-ordem-crm]"
+            )
+        );
+
+    linhas.sort((linhaA, linhaB) => {
+        const ordemA =
+            Number(
+                linhaA.dataset.prioridadeOrdemCrm
+                || 999
+            );
+
+        const ordemB =
+            Number(
+                linhaB.dataset.prioridadeOrdemCrm
+                || 999
+            );
+
+        if (ordemA !== ordemB) {
+            return ordemA - ordemB;
+        }
+
+        const diasA =
+            Number(
+                linhaA.dataset.diasSemVisitaCrm
+                || -1
+            );
+
+        const diasB =
+            Number(
+                linhaB.dataset.diasSemVisitaCrm
+                || -1
+            );
+
+        if (diasA !== diasB) {
+            return diasB - diasA;
+        }
+
+        const concluidosA =
+            Number(
+                linhaA.dataset.concluidosCrm
+                || 0
+            );
+
+        const concluidosB =
+            Number(
+                linhaB.dataset.concluidosCrm
+                || 0
+            );
+
+        if (concluidosA !== concluidosB) {
+            return concluidosB - concluidosA;
+        }
+
+        const faturamentoA =
+            Number(
+                linhaA.dataset.faturamentoCrm
+                || 0
+            );
+
+        const faturamentoB =
+            Number(
+                linhaB.dataset.faturamentoCrm
+                || 0
+            );
+
+        return faturamentoB - faturamentoA;
+    });
+
+    for (const linha of linhas) {
+        tbody.appendChild(linha);
+    }
+}
+
+
+function atualizarEstadoBotaoPrioridadeCRM() {
+    const botao =
+        document.getElementById(
+            "btn-priorizar-retencao-crm"
+        );
+
+    if (!botao) {
+        return;
+    }
+
+    botao.classList.toggle(
+        "ativo",
+        ordenarCRMPorPrioridade
+    );
+
+    botao.setAttribute(
+        "aria-pressed",
+        ordenarCRMPorPrioridade
+            ? "true"
+            : "false"
+    );
+}
+
+
+function alternarPrioridadeRetencaoCRM() {
+    ordenarCRMPorPrioridade =
+        !ordenarCRMPorPrioridade;
+
+    if (ordenarCRMPorPrioridade) {
+        ordenarLinhasCRMPorPrioridade();
+    }
+
+    atualizarEstadoBotaoPrioridadeCRM();
+
+    aplicarFiltroSegmentoCRM();
+}
+
+
+function garantirBotaoPrioridadeCRM() {
+    const area =
+        document.querySelector(
+            "#crm-filtros-segmento "
+            + ".crm-filtros-segmento-botoes"
+        );
+
+    if (!area) {
+        return;
+    }
+
+    const existente =
+        document.getElementById(
+            "btn-priorizar-retencao-crm"
+        );
+
+    if (existente) {
+        atualizarEstadoBotaoPrioridadeCRM();
+        return;
+    }
+
+    const botao =
+        document.createElement(
+            "button"
+        );
+
+    botao.type = "button";
+
+    botao.id =
+        "btn-priorizar-retencao-crm";
+
+    botao.className =
+        "crm-filtro-segmento";
+
+    botao.textContent =
+        "Priorizar reten\u00e7\u00e3o";
+
+    botao.setAttribute(
+        "aria-pressed",
+        "false"
+    );
+
+    botao.addEventListener(
+        "click",
+        alternarPrioridadeRetencaoCRM
+    );
+
+    area.appendChild(botao);
+
+    atualizarEstadoBotaoPrioridadeCRM();
 }
 
 
@@ -8653,6 +8915,7 @@ function registrarListenersCRM() {
     listenersCRMRegistrados = true;
 
     garantirFiltrosSegmentoCRM();
+    garantirBotaoPrioridadeCRM();
     observarAtualizacoesSegmentoCRM();
     registrarListenersPainelRetencaoCRM();
 
@@ -8829,7 +9092,7 @@ async function carregarClientesCRM(busca = "") {
         if (!dados.clientes || !dados.clientes.length) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="11" class="mensagem-tabela">
+                    <td colspan="12" class="mensagem-tabela">
                         Nenhum cliente encontrado.
                     </td>
                 </tr>
@@ -8879,6 +9142,40 @@ async function carregarClientesCRM(busca = "") {
                     ? "true"
                     : "false";
 
+            const prioridadeRetencao =
+                obterPrioridadeRetencaoCRM(
+                    cliente
+                );
+
+            tr.dataset.prioridadeOrdemCrm =
+                String(
+                    prioridadeRetencao.ordem
+                );
+
+            tr.dataset.diasSemVisitaCrm =
+                String(
+                    obterDiasSemVisitaCRM(
+                        cliente
+                    )
+                );
+
+            tr.dataset.concluidosCrm =
+                String(
+                    Number(
+                        cliente.total_concluidos
+                        || 0
+                    )
+                );
+
+            tr.dataset.faturamentoCrm =
+                String(
+                    Number(
+                        cliente
+                            .faturamento_total_concluido
+                        || 0
+                    )
+                );
+
             tr.innerHTML = `
                 <td>
                     <span class="cliente-nome-crm">
@@ -8911,6 +9208,11 @@ async function carregarClientesCRM(busca = "") {
                 <td>${formatarMoeda(cliente.ticket_medio || 0)}</td>
                 <td>${formatarDataBR(cliente.ultima_visita)}</td>
                 <td>${formatarDataBR(cliente.proximo_agendamento)}</td>
+                <td>
+                    ${montarBadgePrioridadeRetencaoCRM(
+                        cliente
+                    )}
+                </td>
                 <td>
                     <div class="crm-acoes-cliente">
                         <button
@@ -8946,6 +9248,13 @@ async function carregarClientesCRM(busca = "") {
 
             tbody.appendChild(tr);
         }
+
+        if (ordenarCRMPorPrioridade) {
+            ordenarLinhasCRMPorPrioridade();
+        }
+
+        aplicarFiltroSegmentoCRM();
+
 
     } catch (erro) {
         tratarErro(erro);

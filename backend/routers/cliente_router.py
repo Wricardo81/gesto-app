@@ -89,6 +89,66 @@ def usuario_pode_registrar_interacao_crm(
     )
 
 
+def obter_permissoes_contexto_crm(
+    contexto: dict,
+) -> set[str]:
+    return {
+        str(permissao).strip()
+        for permissao
+        in (
+            contexto.get("permissoes")
+            or []
+        )
+        if str(permissao).strip()
+    }
+
+
+def usuario_pode_ler_clientes_crm(
+    contexto: dict,
+) -> bool:
+    papel = str(
+        contexto.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        obter_permissoes_contexto_crm(
+            contexto
+        )
+    )
+
+    return (
+        papel == "gestor"
+        or "*" in permissoes
+        or "ver_clientes" in permissoes
+        or "gerenciar_clientes"
+        in permissoes
+        or "editar_cliente" in permissoes
+    )
+
+
+def usuario_pode_ver_financeiro_crm(
+    contexto: dict,
+) -> bool:
+    papel = str(
+        contexto.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        obter_permissoes_contexto_crm(
+            contexto
+        )
+    )
+
+    return (
+        papel == "gestor"
+        or "*" in permissoes
+        or "ver_financeiro_geral"
+        in permissoes
+    )
+
+
 def usuario_pode_ler_interacoes_crm(
     contexto: dict,
 ) -> bool:
@@ -340,8 +400,29 @@ def listar_clientes_admin(
     tenant_slug: str,
     busca: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
-    _tenant_autorizado: str = Depends(validar_tenant_logado),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
+    if not usuario_pode_ler_clientes_crm(
+        contexto
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Voce nao possui permissao "
+                "para visualizar clientes."
+            ),
+        )
+
+    pode_ver_financeiro = (
+        usuario_pode_ver_financeiro_crm(
+            contexto
+        )
+    )
     agendamentos = (
         db.query(models.Agendamento)
         .filter(
@@ -511,13 +592,25 @@ def listar_clientes_admin(
 
         clientes.append(cliente)
 
-    clientes.sort(
-        key=lambda item: (
-            item["faturamento_total_concluido"],
-            item["total_agendamentos"],
-        ),
-        reverse=True,
-    )
+    if pode_ver_financeiro:
+        clientes.sort(
+            key=lambda item: (
+                item[
+                    "faturamento_total_concluido"
+                ],
+                item["total_agendamentos"],
+            ),
+            reverse=True,
+        )
+    else:
+        clientes.sort(
+            key=lambda item: (
+                item["total_agendamentos"],
+                item["total_concluidos"],
+                str(item["nome"]).lower(),
+            ),
+            reverse=True,
+        )
 
     total_clientes = len(clientes)
 
@@ -542,11 +635,27 @@ def listar_clientes_admin(
         total_concluidos,
     )
 
+    if not pode_ver_financeiro:
+        for cliente in clientes:
+            cliente[
+                "faturamento_total_concluido"
+            ] = None
+
+            cliente["ticket_medio"] = None
+
     return {
         "total_clientes": total_clientes,
         "clientes_recorrentes": clientes_recorrentes,
-        "faturamento_total_concluido": faturamento_total,
-        "ticket_medio_geral": ticket_medio_geral,
+        "faturamento_total_concluido": (
+            faturamento_total
+            if pode_ver_financeiro
+            else None
+        ),
+        "ticket_medio_geral": (
+            ticket_medio_geral
+            if pode_ver_financeiro
+            else None
+        ),
         "clientes": clientes,
     }
 
@@ -556,9 +665,33 @@ def obter_cliente_admin(
     tenant_slug: str,
     telefone: str,
     db: Session = Depends(get_db),
-    _tenant_autorizado: str = Depends(validar_tenant_logado),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
-    telefone_normalizado = normalizar_telefone(telefone)
+    if not usuario_pode_ler_clientes_crm(
+        contexto
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Voce nao possui permissao "
+                "para visualizar clientes."
+            ),
+        )
+
+    pode_ver_financeiro = (
+        usuario_pode_ver_financeiro_crm(
+            contexto
+        )
+    )
+
+    telefone_normalizado = normalizar_telefone(
+        telefone
+    )
 
     agendamentos = (
         db.query(models.Agendamento)
@@ -591,7 +724,14 @@ def obter_cliente_admin(
                 "profissional": agendamento.profissional,
                 "data": serializar_data(agendamento.data),
                 "horario": agendamento.horario,
-                "valor": float(agendamento.valor or 0),
+                "valor": (
+                    float(
+                        agendamento.valor
+                        or 0
+                    )
+                    if pode_ver_financeiro
+                    else None
+                ),
                 "status": agendamento.status or "confirmado",
                 "motivo_cancelamento": agendamento.motivo_cancelamento,
                 "observacao_interna": agendamento.observacao_interna,

@@ -16879,3 +16879,1219 @@ document.addEventListener(
         );
     }
 );
+
+/* ==========================================================
+   DASHBOARD_FINANCEIRO_COMPARATIVO_V1
+
+   Compara o periodo escolhido no relatorio financeiro
+   com o periodo imediatamente anterior de mesma duracao.
+
+   Exemplos:
+   01/10 a 15/10 -> 16/09 a 30/09
+   01/10 a 31/10 -> 31/08 a 30/09
+   ========================================================== */
+
+
+function criarDataLocalComparativoFinanceiroAdmin(
+    valor
+) {
+    if (!valor) {
+        return null;
+    }
+
+    const partes =
+        String(valor)
+            .slice(0, 10)
+            .split("-")
+            .map(Number);
+
+    if (
+        partes.length !== 3
+        || partes.some(
+            (parte) =>
+                !Number.isFinite(parte)
+        )
+    ) {
+        return null;
+    }
+
+    const [ano, mes, dia] =
+        partes;
+
+    const data =
+        new Date(
+            ano,
+            mes - 1,
+            dia,
+            12,
+            0,
+            0,
+            0
+        );
+
+    if (
+        data.getFullYear() !== ano
+        || data.getMonth() !== mes - 1
+        || data.getDate() !== dia
+    ) {
+        return null;
+    }
+
+    return data;
+}
+
+
+function formatarDataInputComparativoFinanceiroAdmin(
+    data
+) {
+    const ano =
+        data.getFullYear();
+
+    const mes =
+        String(
+            data.getMonth() + 1
+        ).padStart(
+            2,
+            "0"
+        );
+
+    const dia =
+        String(
+            data.getDate()
+        ).padStart(
+            2,
+            "0"
+        );
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+
+function formatarDataCurtaComparativoFinanceiroAdmin(
+    valor
+) {
+    const data =
+        criarDataLocalComparativoFinanceiroAdmin(
+            valor
+        );
+
+    if (!data) {
+        return "-";
+    }
+
+    return new Intl.DateTimeFormat(
+        "pt-BR",
+        {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+        }
+    ).format(data);
+}
+
+
+function obterPeriodoAnteriorComparativoFinanceiroAdmin(
+    dataInicio,
+    dataFim
+) {
+    const inicio =
+        criarDataLocalComparativoFinanceiroAdmin(
+            dataInicio
+        );
+
+    const fim =
+        criarDataLocalComparativoFinanceiroAdmin(
+            dataFim
+        );
+
+    if (
+        !inicio
+        || !fim
+        || inicio > fim
+    ) {
+        throw new Error(
+            "Periodo atual invalido para comparacao."
+        );
+    }
+
+    const milissegundosDia =
+        24 * 60 * 60 * 1000;
+
+    const quantidadeDias =
+        Math.round(
+            (
+                fim.getTime()
+                - inicio.getTime()
+            )
+            / milissegundosDia
+        )
+        + 1;
+
+    const fimAnterior =
+        new Date(
+            inicio.getFullYear(),
+            inicio.getMonth(),
+            inicio.getDate() - 1,
+            12,
+            0,
+            0,
+            0
+        );
+
+    const inicioAnterior =
+        new Date(
+            fimAnterior.getFullYear(),
+            fimAnterior.getMonth(),
+            fimAnterior.getDate()
+                - quantidadeDias
+                + 1,
+            12,
+            0,
+            0,
+            0
+        );
+
+    return {
+        data_inicio:
+            formatarDataInputComparativoFinanceiroAdmin(
+                inicioAnterior
+            ),
+
+        data_fim:
+            formatarDataInputComparativoFinanceiroAdmin(
+                fimAnterior
+            ),
+
+        quantidade_dias:
+            quantidadeDias,
+    };
+}
+
+
+function calcularVariacaoComparativoFinanceiroAdmin(
+    atual,
+    anterior
+) {
+    const valorAtual =
+        Number(
+            atual || 0
+        );
+
+    const valorAnterior =
+        Number(
+            anterior || 0
+        );
+
+    if (
+        valorAnterior === 0
+        && valorAtual === 0
+    ) {
+        return {
+            percentual: 0,
+            tipo: "neutro",
+            simbolo: "—",
+            texto: "0,0%",
+        };
+    }
+
+    if (
+        valorAnterior === 0
+        && valorAtual > 0
+    ) {
+        return {
+            percentual: null,
+            tipo: "subida",
+            simbolo: "↑",
+            texto: "novo resultado",
+        };
+    }
+
+    const percentual =
+        (
+            (
+                valorAtual
+                - valorAnterior
+            )
+            / Math.abs(
+                valorAnterior
+            )
+        )
+        * 100;
+
+    if (
+        Math.abs(
+            percentual
+        ) < 0.05
+    ) {
+        return {
+            percentual: 0,
+            tipo: "neutro",
+            simbolo: "—",
+            texto: "0,0%",
+        };
+    }
+
+    return {
+        percentual,
+        tipo:
+            percentual > 0
+                ? "subida"
+                : "queda",
+
+        simbolo:
+            percentual > 0
+                ? "↑"
+                : "↓",
+
+        texto:
+            `${Math.abs(
+                percentual
+            ).toLocaleString(
+                "pt-BR",
+                {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                }
+            )}%`,
+    };
+}
+
+
+function calcularTicketMedioComparativoFinanceiroAdmin(
+    dados
+) {
+    const receita =
+        Number(
+            dados?.receita_realizada
+            || 0
+        );
+
+    const atendimentos =
+        Number(
+            dados?.quantidade_atendimentos
+            || 0
+        );
+
+    if (
+        atendimentos <= 0
+    ) {
+        return 0;
+    }
+
+    return (
+        receita
+        / atendimentos
+    );
+}
+
+
+async function buscarPeriodoComparativoFinanceiroAdmin(
+    dataInicio,
+    dataFim,
+    profissionalNome = ""
+) {
+    const parametros =
+        new URLSearchParams({
+            data_inicio:
+                dataInicio,
+
+            data_fim:
+                dataFim,
+        });
+
+    if (
+        profissionalNome
+    ) {
+        parametros.set(
+            "profissional_nome",
+            profissionalNome
+        );
+    }
+
+    return apiRequest(
+        `/api/${tenantSlugLogado}/relatorio-financeiro?${parametros.toString()}`,
+        {
+            auth: true,
+        }
+    );
+}
+
+
+function criarHtmlVariacaoComparativoFinanceiroAdmin(
+    variacao
+) {
+    return `
+        <span
+            class="
+                comparativo-financeiro-variacao-admin
+                ${variacao.tipo}
+            "
+        >
+            <b>
+                ${variacao.simbolo}
+            </b>
+
+            ${variacao.texto}
+            vs período anterior
+        </span>
+    `;
+}
+
+
+function atualizarCardComparativoFinanceiroAdmin(
+    nome,
+    atual,
+    anterior,
+    formatador
+) {
+    const valorAtual =
+        document.getElementById(
+            `comparativo-${nome}-atual-admin`
+        );
+
+    const valorAnterior =
+        document.getElementById(
+            `comparativo-${nome}-anterior-admin`
+        );
+
+    const variacaoContainer =
+        document.getElementById(
+            `comparativo-${nome}-variacao-admin`
+        );
+
+    if (
+        !valorAtual
+        || !valorAnterior
+        || !variacaoContainer
+    ) {
+        return;
+    }
+
+    valorAtual.textContent =
+        formatador(
+            atual
+        );
+
+    valorAnterior.textContent =
+        `Anterior: ${formatador(
+            anterior
+        )}`;
+
+    const variacao =
+        calcularVariacaoComparativoFinanceiroAdmin(
+            atual,
+            anterior
+        );
+
+    variacaoContainer.innerHTML =
+        criarHtmlVariacaoComparativoFinanceiroAdmin(
+            variacao
+        );
+}
+
+
+function renderizarDashboardComparativoFinanceiroAdmin(
+    atual,
+    anterior,
+    periodoAnterior
+) {
+    const subtitulo =
+        document.getElementById(
+            "comparativo-financeiro-periodo-anterior-admin"
+        );
+
+    if (subtitulo) {
+        subtitulo.textContent =
+            `Comparando com ${formatarDataCurtaComparativoFinanceiroAdmin(
+                periodoAnterior.data_inicio
+            )} a ${formatarDataCurtaComparativoFinanceiroAdmin(
+                periodoAnterior.data_fim
+            )}.`;
+    }
+
+    atualizarCardComparativoFinanceiroAdmin(
+        "receita",
+        Number(
+            atual?.receita_realizada
+            || 0
+        ),
+        Number(
+            anterior?.receita_realizada
+            || 0
+        ),
+        (valor) =>
+            formatarMoeda(
+                Number(
+                    valor || 0
+                )
+            )
+    );
+
+    atualizarCardComparativoFinanceiroAdmin(
+        "atendimentos",
+        Number(
+            atual?.quantidade_atendimentos
+            || 0
+        ),
+        Number(
+            anterior?.quantidade_atendimentos
+            || 0
+        ),
+        (valor) =>
+            String(
+                Number(
+                    valor || 0
+                )
+            )
+    );
+
+    const ticketAtual =
+        calcularTicketMedioComparativoFinanceiroAdmin(
+            atual
+        );
+
+    const ticketAnterior =
+        calcularTicketMedioComparativoFinanceiroAdmin(
+            anterior
+        );
+
+    atualizarCardComparativoFinanceiroAdmin(
+        "ticket",
+        ticketAtual,
+        ticketAnterior,
+        (valor) =>
+            formatarMoeda(
+                Number(
+                    valor || 0
+                )
+            )
+    );
+
+    atualizarCardComparativoFinanceiroAdmin(
+        "comissao",
+        Number(
+            atual?.comissao_gerada
+            || 0
+        ),
+        Number(
+            anterior?.comissao_gerada
+            || 0
+        ),
+        (valor) =>
+            formatarMoeda(
+                Number(
+                    valor || 0
+                )
+            )
+    );
+
+    /*
+       Reaplica a privacidade depois que os valores
+       comparativos foram atualizados.
+    */
+    if (
+        typeof atualizarPrivacidadeFinanceiroCompletaAdmin
+        === "function"
+    ) {
+        atualizarPrivacidadeFinanceiroCompletaAdmin();
+    }
+    else if (
+        typeof aplicarPrivacidadeFinanceiroAdmin
+        === "function"
+    ) {
+        aplicarPrivacidadeFinanceiroAdmin();
+    }
+}
+
+
+function renderizarErroDashboardComparativoFinanceiroAdmin(
+    mensagem
+) {
+    const status =
+        document.getElementById(
+            "comparativo-financeiro-status-admin"
+        );
+
+    if (!status) {
+        return;
+    }
+
+    status.textContent =
+        mensagem
+        || "Não foi possível carregar a comparação.";
+
+    status.hidden = false;
+}
+
+
+function limparErroDashboardComparativoFinanceiroAdmin() {
+    const status =
+        document.getElementById(
+            "comparativo-financeiro-status-admin"
+        );
+
+    if (!status) {
+        return;
+    }
+
+    status.hidden = true;
+    status.textContent = "";
+}
+
+
+async function carregarDashboardComparativoFinanceiroAdmin() {
+    if (
+        !usuarioAdminPodeVerFinanceiroGeral()
+    ) {
+        return;
+    }
+
+    const inicio =
+        document.getElementById(
+            "relatorio-financeiro-data-inicio-admin"
+        );
+
+    const fim =
+        document.getElementById(
+            "relatorio-financeiro-data-fim-admin"
+        );
+
+    const profissional =
+        document.getElementById(
+            "relatorio-financeiro-profissional-admin"
+        );
+
+    if (
+        !inicio
+        || !fim
+        || !profissional
+        || !inicio.value
+        || !fim.value
+    ) {
+        return;
+    }
+
+    if (
+        inicio.value
+        > fim.value
+    ) {
+        return;
+    }
+
+    limparErroDashboardComparativoFinanceiroAdmin();
+
+    const carregando =
+        document.getElementById(
+            "comparativo-financeiro-carregando-admin"
+        );
+
+    if (carregando) {
+        carregando.hidden =
+            false;
+    }
+
+    try {
+        const periodoAnterior =
+            obterPeriodoAnteriorComparativoFinanceiroAdmin(
+                inicio.value,
+                fim.value
+            );
+
+        /*
+           Buscamos os dois períodos diretamente na mesma API
+           para garantir consistência com o relatório principal.
+        */
+        const [
+            dadosAtual,
+            dadosAnterior,
+        ] =
+            await Promise.all([
+                buscarPeriodoComparativoFinanceiroAdmin(
+                    inicio.value,
+                    fim.value,
+                    profissional.value
+                ),
+
+                buscarPeriodoComparativoFinanceiroAdmin(
+                    periodoAnterior.data_inicio,
+                    periodoAnterior.data_fim,
+                    profissional.value
+                ),
+            ]);
+
+        renderizarDashboardComparativoFinanceiroAdmin(
+            dadosAtual,
+            dadosAnterior,
+            periodoAnterior
+        );
+
+    }
+    catch (erro) {
+        console.error(
+            "Erro ao carregar comparativo financeiro:",
+            erro
+        );
+
+        renderizarErroDashboardComparativoFinanceiroAdmin(
+            erro?.message
+            || "Não foi possível carregar a comparação financeira."
+        );
+    }
+    finally {
+        if (carregando) {
+            carregando.hidden =
+                true;
+        }
+    }
+}
+
+
+function garantirDashboardComparativoFinanceiroAdmin() {
+    if (
+        !usuarioAdminPodeVerFinanceiroGeral()
+    ) {
+        return;
+    }
+
+    const relatorio =
+        document.getElementById(
+            "relatorio-financeiro-periodo-admin"
+        );
+
+    if (!relatorio) {
+        return;
+    }
+
+    if (
+        document.getElementById(
+            "dashboard-comparativo-financeiro-admin"
+        )
+    ) {
+        return;
+    }
+
+    const metricas =
+        relatorio.querySelector(
+            ".relatorio-financeiro-metricas-admin"
+        );
+
+    if (!metricas) {
+        return;
+    }
+
+    const comparativo =
+        document.createElement(
+            "section"
+        );
+
+    comparativo.id =
+        "dashboard-comparativo-financeiro-admin";
+
+    comparativo.className =
+        "dashboard-comparativo-financeiro-admin";
+
+    comparativo.innerHTML = `
+        <div class="comparativo-financeiro-topo-admin">
+
+            <div>
+                <span>
+                    Desempenho comparativo
+                </span>
+
+                <h4>
+                    Atual x período anterior
+                </h4>
+
+                <small
+                    id="comparativo-financeiro-periodo-anterior-admin"
+                >
+                    Calculando período anterior...
+                </small>
+            </div>
+
+            <div
+                id="comparativo-financeiro-carregando-admin"
+                class="comparativo-financeiro-carregando-admin"
+                hidden
+            >
+                Atualizando...
+            </div>
+
+        </div>
+
+
+        <div
+            id="comparativo-financeiro-status-admin"
+            class="comparativo-financeiro-status-admin"
+            hidden
+        ></div>
+
+
+        <div class="comparativo-financeiro-grid-admin">
+
+            <article
+                class="comparativo-financeiro-card-admin"
+            >
+                <span>
+                    Receita realizada
+                </span>
+
+                <strong
+                    id="comparativo-receita-atual-admin"
+                >
+                    R$ 0,00
+                </strong>
+
+                <small
+                    id="comparativo-receita-anterior-admin"
+                >
+                    Anterior: R$ 0,00
+                </small>
+
+                <div
+                    id="comparativo-receita-variacao-admin"
+                ></div>
+            </article>
+
+
+            <article
+                class="comparativo-financeiro-card-admin"
+            >
+                <span>
+                    Atendimentos concluídos
+                </span>
+
+                <strong
+                    id="comparativo-atendimentos-atual-admin"
+                >
+                    0
+                </strong>
+
+                <small
+                    id="comparativo-atendimentos-anterior-admin"
+                >
+                    Anterior: 0
+                </small>
+
+                <div
+                    id="comparativo-atendimentos-variacao-admin"
+                ></div>
+            </article>
+
+
+            <article
+                class="comparativo-financeiro-card-admin"
+            >
+                <span>
+                    Ticket médio
+                </span>
+
+                <strong
+                    id="comparativo-ticket-atual-admin"
+                >
+                    R$ 0,00
+                </strong>
+
+                <small
+                    id="comparativo-ticket-anterior-admin"
+                >
+                    Anterior: R$ 0,00
+                </small>
+
+                <div
+                    id="comparativo-ticket-variacao-admin"
+                ></div>
+            </article>
+
+
+            <article
+                class="comparativo-financeiro-card-admin"
+            >
+                <span>
+                    Comissão gerada
+                </span>
+
+                <strong
+                    id="comparativo-comissao-atual-admin"
+                >
+                    R$ 0,00
+                </strong>
+
+                <small
+                    id="comparativo-comissao-anterior-admin"
+                >
+                    Anterior: R$ 0,00
+                </small>
+
+                <div
+                    id="comparativo-comissao-variacao-admin"
+                ></div>
+            </article>
+
+        </div>
+    `;
+
+    metricas.after(
+        comparativo
+    );
+}
+
+
+/*
+   Ao garantir o relatório principal,
+   garantimos também o comparativo.
+*/
+const garantirRelatorioFinanceiroComparativoOriginal =
+    garantirRelatorioFinanceiroPeriodoAdmin;
+
+garantirRelatorioFinanceiroPeriodoAdmin =
+    function (...args) {
+        const resultado =
+            garantirRelatorioFinanceiroComparativoOriginal(
+                ...args
+            );
+
+        garantirDashboardComparativoFinanceiroAdmin();
+
+        return resultado;
+    };
+
+
+/*
+   Quando o usuário atualiza o relatório,
+   atualizamos também a comparação.
+*/
+const carregarRelatorioFinanceiroComparativoOriginal =
+    carregarRelatorioFinanceiroPeriodoAdmin;
+
+carregarRelatorioFinanceiroPeriodoAdmin =
+    async function (...args) {
+        const resultado =
+            await carregarRelatorioFinanceiroComparativoOriginal(
+                ...args
+            );
+
+        garantirDashboardComparativoFinanceiroAdmin();
+
+        await carregarDashboardComparativoFinanceiroAdmin();
+
+        return resultado;
+    };
+
+
+window.garantirRelatorioFinanceiroPeriodoAdmin =
+    garantirRelatorioFinanceiroPeriodoAdmin;
+
+window.carregarRelatorioFinanceiroPeriodoAdmin =
+    carregarRelatorioFinanceiroPeriodoAdmin;
+
+window.garantirDashboardComparativoFinanceiroAdmin =
+    garantirDashboardComparativoFinanceiroAdmin;
+
+window.carregarDashboardComparativoFinanceiroAdmin =
+    carregarDashboardComparativoFinanceiroAdmin;
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        window.setTimeout(
+            async () => {
+                garantirDashboardComparativoFinanceiroAdmin();
+
+                await carregarDashboardComparativoFinanceiroAdmin();
+            },
+            1800
+        );
+    }
+);
+
+/* ==========================================================
+   COMPARATIVO_FINANCEIRO_PERIODO_V2
+
+   Adiciona filtros de periodo diretamente no comparativo
+   e mantem sincronizacao com o relatorio financeiro principal.
+   ========================================================== */
+
+
+function sincronizarPeriodoComparativoFinanceiroAdmin() {
+    const inicioPrincipal =
+        document.getElementById(
+            "relatorio-financeiro-data-inicio-admin"
+        );
+
+    const fimPrincipal =
+        document.getElementById(
+            "relatorio-financeiro-data-fim-admin"
+        );
+
+    const inicioComparativo =
+        document.getElementById(
+            "comparativo-financeiro-data-inicio-admin"
+        );
+
+    const fimComparativo =
+        document.getElementById(
+            "comparativo-financeiro-data-fim-admin"
+        );
+
+    if (
+        !inicioPrincipal
+        || !fimPrincipal
+        || !inicioComparativo
+        || !fimComparativo
+    ) {
+        return;
+    }
+
+    inicioComparativo.value =
+        inicioPrincipal.value || "";
+
+    fimComparativo.value =
+        fimPrincipal.value || "";
+}
+
+
+async function aplicarPeriodoComparativoFinanceiroAdmin() {
+    const inicioPrincipal =
+        document.getElementById(
+            "relatorio-financeiro-data-inicio-admin"
+        );
+
+    const fimPrincipal =
+        document.getElementById(
+            "relatorio-financeiro-data-fim-admin"
+        );
+
+    const inicioComparativo =
+        document.getElementById(
+            "comparativo-financeiro-data-inicio-admin"
+        );
+
+    const fimComparativo =
+        document.getElementById(
+            "comparativo-financeiro-data-fim-admin"
+        );
+
+    if (
+        !inicioPrincipal
+        || !fimPrincipal
+        || !inicioComparativo
+        || !fimComparativo
+    ) {
+        return;
+    }
+
+    if (
+        !inicioComparativo.value
+        || !fimComparativo.value
+    ) {
+        exibirMensagemAdmin(
+            "Informe a data inicial e a data final.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (
+        inicioComparativo.value
+        > fimComparativo.value
+    ) {
+        exibirMensagemAdmin(
+            "A data inicial nao pode ser posterior a data final.",
+            "erro"
+        );
+
+        return;
+    }
+
+    inicioPrincipal.value =
+        inicioComparativo.value;
+
+    fimPrincipal.value =
+        fimComparativo.value;
+
+    /*
+       O relatorio principal já atualiza também
+       o dashboard comparativo por meio do wrapper V1.
+    */
+    await carregarRelatorioFinanceiroPeriodoAdmin();
+}
+
+
+function garantirPeriodoComparativoFinanceiroAdmin() {
+    const comparativo =
+        document.getElementById(
+            "dashboard-comparativo-financeiro-admin"
+        );
+
+    if (!comparativo) {
+        return;
+    }
+
+    if (
+        document.getElementById(
+            "comparativo-financeiro-periodo-controles-admin"
+        )
+    ) {
+        sincronizarPeriodoComparativoFinanceiroAdmin();
+        return;
+    }
+
+    const topo =
+        comparativo.querySelector(
+            ".comparativo-financeiro-topo-admin"
+        );
+
+    if (!topo) {
+        return;
+    }
+
+    const controles =
+        document.createElement(
+            "div"
+        );
+
+    controles.id =
+        "comparativo-financeiro-periodo-controles-admin";
+
+    controles.className =
+        "comparativo-financeiro-periodo-controles-admin";
+
+    controles.innerHTML = `
+        <div class="comparativo-financeiro-periodo-titulo-admin">
+            <span>
+                Período atual
+            </span>
+
+            <small>
+                Escolha o intervalo que deseja comparar.
+            </small>
+        </div>
+
+        <div class="comparativo-financeiro-periodo-campos-admin">
+
+            <label>
+                <span>
+                    Data inicial
+                </span>
+
+                <input
+                    type="date"
+                    id="comparativo-financeiro-data-inicio-admin"
+                >
+            </label>
+
+            <label>
+                <span>
+                    Data final
+                </span>
+
+                <input
+                    type="date"
+                    id="comparativo-financeiro-data-fim-admin"
+                >
+            </label>
+
+            <button
+                type="button"
+                id="btn-aplicar-periodo-comparativo-financeiro-admin"
+                onclick="aplicarPeriodoComparativoFinanceiroAdmin()"
+            >
+                Aplicar período
+            </button>
+
+        </div>
+    `;
+
+    topo.after(
+        controles
+    );
+
+    sincronizarPeriodoComparativoFinanceiroAdmin();
+}
+
+
+/*
+   Quando o periodo do relatorio principal mudar,
+   refletimos no comparativo.
+*/
+function prepararSincronizacaoPeriodoComparativoFinanceiroAdmin() {
+    const inicio =
+        document.getElementById(
+            "relatorio-financeiro-data-inicio-admin"
+        );
+
+    const fim =
+        document.getElementById(
+            "relatorio-financeiro-data-fim-admin"
+        );
+
+    [inicio, fim].forEach(
+        (campo) => {
+            if (!campo) {
+                return;
+            }
+
+            campo.addEventListener(
+                "change",
+                sincronizarPeriodoComparativoFinanceiroAdmin
+            );
+
+            campo.addEventListener(
+                "input",
+                sincronizarPeriodoComparativoFinanceiroAdmin
+            );
+        }
+    );
+}
+
+
+/*
+   Acrescentamos os controles sempre que o comparativo existir.
+*/
+const garantirDashboardComparativoPeriodoOriginal =
+    garantirDashboardComparativoFinanceiroAdmin;
+
+garantirDashboardComparativoFinanceiroAdmin =
+    function (...args) {
+        const resultado =
+            garantirDashboardComparativoPeriodoOriginal(
+                ...args
+            );
+
+        garantirPeriodoComparativoFinanceiroAdmin();
+
+        return resultado;
+    };
+
+
+window.garantirDashboardComparativoFinanceiroAdmin =
+    garantirDashboardComparativoFinanceiroAdmin;
+
+window.garantirPeriodoComparativoFinanceiroAdmin =
+    garantirPeriodoComparativoFinanceiroAdmin;
+
+window.sincronizarPeriodoComparativoFinanceiroAdmin =
+    sincronizarPeriodoComparativoFinanceiroAdmin;
+
+window.aplicarPeriodoComparativoFinanceiroAdmin =
+    aplicarPeriodoComparativoFinanceiroAdmin;
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        window.setTimeout(
+            () => {
+                garantirPeriodoComparativoFinanceiroAdmin();
+                prepararSincronizacaoPeriodoComparativoFinanceiroAdmin();
+                sincronizarPeriodoComparativoFinanceiroAdmin();
+            },
+            2000
+        );
+
+    }
+);

@@ -2040,3 +2040,3006 @@ table {
         white-space: normal;
     }
 }
+
+/* =========================================================
+   SAAS V2 - FATIA 1
+   Primeira dobra + navegacao + dashboard executivo
+   ========================================================= */
+
+
+/* ---------- PRIMEIRA DOBRA ---------- */
+
+#secao-saas-dashboard {
+    position:
+        relative;
+}
+
+
+.saas-v2-dashboard-hero {
+    position:
+        relative;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        24px;
+
+    margin-bottom:
+        22px;
+
+    padding:
+        24px 26px;
+
+    overflow:
+        hidden;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.15);
+
+    border-radius:
+        22px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.98),
+            rgba(15, 23, 42, 0.96)
+        );
+
+    box-shadow:
+        0 20px 55px rgba(2, 8, 23, 0.30);
+}
+
+
+.saas-v2-dashboard-hero::before {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    top:
+        -80px;
+
+    right:
+        -50px;
+
+    width:
+        240px;
+
+    height:
+        240px;
+
+    border-radius:
+        999px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(100, 255, 218, 0.10),
+            transparent 68%
+        );
+
+    pointer-events:
+        none;
+}
+
+
+.saas-v2-dashboard-hero-conteudo {
+    position:
+        relative;
+
+    z-index:
+        1;
+
+    max-width:
+        680px;
+}
+
+
+.saas-v2-kicker {
+    display:
+        block;
+
+    margin-bottom:
+        8px;
+
+    color:
+        #64FFDA;
+
+    font-size:
+        10px;
+
+    font-weight:
+        850;
+
+    letter-spacing:
+        0.17em;
+}
+
+
+.saas-v2-dashboard-hero h2 {
+    margin:
+        0;
+
+    color:
+        #F8FAFC;
+
+    font-size:
+        clamp(22px, 3vw, 32px);
+
+    line-height:
+        1.08;
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+.saas-v2-dashboard-hero p {
+    max-width:
+        620px;
+
+    margin:
+        10px 0 0;
+
+    color:
+        rgba(203, 213, 225, 0.78);
+
+    font-size:
+        13px;
+
+    line-height:
+        1.55;
+}
+
+
+.saas-v2-dashboard-status {
+    position:
+        relative;
+
+    z-index:
+        1;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        11px;
+
+    flex:
+        0 0 auto;
+
+    min-width:
+        200px;
+
+    padding:
+        13px 15px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.13);
+
+    border-radius:
+        14px;
+
+    background:
+        rgba(15, 23, 42, 0.72);
+}
+
+
+.saas-v2-dashboard-status strong,
+.saas-v2-dashboard-status small {
+    display:
+        block;
+}
+
+
+.saas-v2-dashboard-status strong {
+    color:
+        #E2E8F0;
+
+    font-size:
+        11px;
+}
+
+
+.saas-v2-dashboard-status small {
+    margin-top:
+        3px;
+
+    color:
+        rgba(148, 163, 184, 0.78);
+
+    font-size:
+        9px;
+}
+
+
+.saas-v2-status-dot {
+    width:
+        9px;
+
+    height:
+        9px;
+
+    flex:
+        0 0 auto;
+
+    border-radius:
+        50%;
+
+    background:
+        #64FFDA;
+
+    box-shadow:
+        0 0 0 5px rgba(100, 255, 218, 0.08),
+        0 0 18px rgba(100, 255, 218, 0.34);
+}
+
+
+/* ---------- NAVEGACAO ---------- */
+
+.saas-tabs {
+    gap:
+        6px;
+
+    padding:
+        8px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius:
+        16px;
+
+    background:
+        rgba(5, 12, 25, 0.91);
+
+    box-shadow:
+        0 14px 36px rgba(2, 8, 23, 0.24);
+}
+
+
+.saas-tab {
+    min-height:
+        38px;
+
+    padding:
+        0 13px;
+
+    border:
+        1px solid transparent;
+
+    border-radius:
+        10px;
+
+    color:
+        #94A3B8;
+
+    font-size:
+        10px;
+
+    font-weight:
+        750;
+
+    transition:
+        background 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease,
+        transform 150ms ease;
+}
+
+
+.saas-tab:hover {
+    border-color:
+        rgba(148, 163, 184, 0.15);
+
+    background:
+        rgba(30, 41, 59, 0.62);
+
+    color:
+        #E2E8F0;
+}
+
+
+.saas-tab.ativa {
+    border-color:
+        rgba(100, 255, 218, 0.22);
+
+    background:
+        rgba(100, 255, 218, 0.09);
+
+    color:
+        #64FFDA;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(100, 255, 218, 0.025);
+}
+
+
+/* ---------- TITULOS DE BLOCO ---------- */
+
+.saas-v2-bloco-titulo {
+    display:
+        flex;
+
+    align-items:
+        flex-end;
+
+    justify-content:
+        space-between;
+
+    gap:
+        18px;
+
+    margin:
+        4px 0 12px;
+
+    padding:
+        0 2px;
+}
+
+
+.saas-v2-bloco-titulo-detalhes {
+    margin-top:
+        28px;
+}
+
+
+.saas-v2-bloco-titulo span {
+    display:
+        block;
+
+    margin-bottom:
+        4px;
+
+    color:
+        #64FFDA;
+
+    font-size:
+        8px;
+
+    font-weight:
+        850;
+
+    letter-spacing:
+        0.15em;
+}
+
+
+.saas-v2-bloco-titulo h3 {
+    margin:
+        0;
+
+    color:
+        #F1F5F9;
+
+    font-size:
+        15px;
+
+    line-height:
+        1.2;
+}
+
+
+.saas-v2-bloco-titulo > p {
+    max-width:
+        330px;
+
+    margin:
+        0;
+
+    color:
+        rgba(148, 163, 184, 0.76);
+
+    font-size:
+        10px;
+
+    line-height:
+        1.4;
+
+    text-align:
+        right;
+}
+
+
+/* ---------- RESUMO EXECUTIVO ---------- */
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo {
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap:
+        11px;
+
+    margin-bottom:
+        0;
+}
+
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+.card-metrica-saas {
+    position:
+        relative;
+
+    min-height:
+        116px;
+
+    padding:
+        17px;
+
+    overflow:
+        hidden;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.12);
+
+    border-radius:
+        16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 23, 42, 0.94),
+            rgba(17, 28, 48, 0.88)
+        );
+
+    box-shadow:
+        0 12px 28px rgba(2, 8, 23, 0.20);
+}
+
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+.card-metrica-saas::after {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    top:
+        0;
+
+    left:
+        17px;
+
+    right:
+        17px;
+
+    height:
+        1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(100, 255, 218, 0.30),
+            transparent
+        );
+}
+
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+.card-metrica-saas
+span {
+    color:
+        #A8B5C7;
+
+    font-size:
+        9px;
+
+    font-weight:
+        750;
+}
+
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+.card-metrica-saas
+strong {
+    display:
+        block;
+
+    margin:
+        8px 0 5px;
+
+    color:
+        #F8FAFC;
+
+    font-size:
+        clamp(22px, 2.8vw, 30px);
+
+    line-height:
+        1;
+}
+
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+.card-metrica-saas
+small {
+    color:
+        rgba(148, 163, 184, 0.72);
+
+    font-size:
+        9px;
+
+    line-height:
+        1.35;
+}
+
+
+/* ---------- ACOES DE RELATORIOS ---------- */
+
+#secao-saas-dashboard
+.acoes-relatorios-saas {
+    display:
+        flex;
+
+    flex-wrap:
+        wrap;
+
+    gap:
+        7px;
+
+    margin:
+        14px 0 0;
+
+    padding:
+        10px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius:
+        13px;
+
+    background:
+        rgba(15, 23, 42, 0.46);
+}
+
+
+#secao-saas-dashboard
+.acoes-relatorios-saas button {
+    min-height:
+        34px;
+
+    padding:
+        0 11px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.16);
+
+    border-radius:
+        9px;
+
+    background:
+        rgba(30, 41, 59, 0.65);
+
+    color:
+        #CBD5E1;
+
+    font-size:
+        9px;
+
+    font-weight:
+        750;
+}
+
+
+#secao-saas-dashboard
+.acoes-relatorios-saas button:hover {
+    border-color:
+        rgba(100, 255, 218, 0.24);
+
+    background:
+        rgba(100, 255, 218, 0.07);
+
+    color:
+        #E6FFFA;
+}
+
+
+/* ---------- METRICAS DETALHADAS ---------- */
+
+#secao-saas-dashboard
+.metricas-dashboard-saas {
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap:
+        10px;
+}
+
+
+#secao-saas-dashboard
+.metrica-saas-card {
+    min-height:
+        92px;
+
+    padding:
+        15px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius:
+        14px;
+
+    background:
+        rgba(15, 23, 42, 0.72);
+
+    box-shadow:
+        none;
+}
+
+
+#secao-saas-dashboard
+.metrica-saas-card.destaque {
+    border-color:
+        rgba(100, 255, 218, 0.19);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(13, 47, 51, 0.42),
+            rgba(15, 23, 42, 0.76)
+        );
+}
+
+
+#secao-saas-dashboard
+.metrica-saas-card span {
+    color:
+        #94A3B8;
+
+    font-size:
+        8px;
+
+    font-weight:
+        750;
+
+    letter-spacing:
+        0.02em;
+}
+
+
+#secao-saas-dashboard
+.metrica-saas-card strong {
+    display:
+        block;
+
+    margin-top:
+        7px;
+
+    color:
+        #F1F5F9;
+
+    font-size:
+        20px;
+}
+
+
+/* ---------- PAINEIS OPERACIONAIS ---------- */
+
+#secao-saas-dashboard
+.painel-tabela-saas,
+#secao-saas-dashboard
+.painel-operacional-saas {
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius:
+        16px;
+
+    background:
+        rgba(15, 23, 42, 0.62);
+
+    box-shadow:
+        0 14px 32px rgba(2, 8, 23, 0.16);
+}
+
+
+#secao-saas-dashboard
+.painel-tabela-topo-saas
+h3 {
+    color:
+        #F1F5F9;
+}
+
+
+#secao-saas-dashboard
+.painel-tabela-topo-saas
+p {
+    color:
+        rgba(148, 163, 184, 0.78);
+}
+
+
+/* ---------- RESPONSIVO ---------- */
+
+@media (max-width: 1050px) {
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo,
+    #secao-saas-dashboard
+    .metricas-dashboard-saas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 720px) {
+
+    .saas-v2-dashboard-hero {
+        align-items:
+            stretch;
+
+        flex-direction:
+            column;
+
+        padding:
+            20px;
+    }
+
+    .saas-v2-dashboard-status {
+        width:
+            auto;
+
+        min-width:
+            0;
+    }
+
+    .saas-v2-bloco-titulo {
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+        gap:
+            6px;
+    }
+
+    .saas-v2-bloco-titulo > p {
+        max-width:
+            none;
+
+        text-align:
+            left;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo,
+    #secao-saas-dashboard
+    .metricas-dashboard-saas {
+        grid-template-columns:
+            1fr;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    .card-metrica-saas {
+        min-height:
+            100px;
+    }
+
+    .saas-tabs {
+        flex-wrap:
+            nowrap;
+
+        overflow-x:
+            auto;
+
+        scrollbar-width:
+            none;
+    }
+
+    .saas-tabs::-webkit-scrollbar {
+        display:
+            none;
+    }
+
+    .saas-tab {
+        flex:
+            0 0 auto;
+    }
+}
+
+
+@media (max-width: 460px) {
+
+    .saas-v2-dashboard-hero {
+        padding:
+            17px;
+
+        border-radius:
+            18px;
+    }
+
+    .saas-v2-dashboard-hero h2 {
+        font-size:
+            22px;
+    }
+
+    #secao-saas-dashboard
+    .acoes-relatorios-saas {
+        display:
+            grid;
+
+        grid-template-columns:
+            1fr;
+    }
+
+    #secao-saas-dashboard
+    .acoes-relatorios-saas
+    button {
+        width:
+            100%;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .saas-tab {
+        transition:
+            none;
+    }
+}
+
+/* =========================================================
+   SAAS V2 - FATIA 1B
+   Refinamento visual, densidade e leitura operacional
+   ========================================================= */
+
+
+/* ---------- FUNDO / CONTAINER ---------- */
+
+body {
+    background:
+        radial-gradient(
+            circle at 12% 0%,
+            rgba(34, 211, 238, 0.055),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 20%,
+            rgba(100, 255, 218, 0.035),
+            transparent 32%
+        ),
+        #07111f;
+}
+
+
+#painel-saas.container {
+    width:
+        min(100%, 1440px);
+
+    margin-inline:
+        auto;
+}
+
+
+/* ---------- HEADER ---------- */
+
+#painel-saas > .header {
+    position:
+        relative;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        20px;
+
+    margin-bottom:
+        18px;
+
+    padding:
+        18px 20px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius:
+        18px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.80),
+            rgba(15, 23, 42, 0.58)
+        );
+
+    box-shadow:
+        0 16px 40px rgba(2, 8, 23, 0.16);
+}
+
+
+#painel-saas > .header h1 {
+    margin:
+        0;
+
+    font-size:
+        clamp(21px, 2.5vw, 30px);
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+#painel-saas > .header span {
+    display:
+        block;
+
+    margin-top:
+        4px;
+
+    color:
+        #94A3B8;
+
+    font-size:
+        11px;
+}
+
+
+.header-acoes-saas {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        8px;
+}
+
+
+.header-acoes-saas button {
+    min-height:
+        38px;
+
+    padding:
+        0 14px;
+
+    border-radius:
+        10px;
+
+    font-size:
+        10px;
+
+    font-weight:
+        800;
+}
+
+
+/* ---------- NAVEGACAO ---------- */
+
+.saas-tabs {
+    margin-bottom:
+        18px;
+
+    padding:
+        7px;
+
+    border-radius:
+        15px;
+}
+
+
+.saas-tab {
+    min-height:
+        36px;
+
+    padding-inline:
+        14px;
+}
+
+
+.saas-tab.ativa {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.15),
+            rgba(34, 211, 238, 0.08)
+        );
+
+    box-shadow:
+        inset 0 0 0 1px
+        rgba(100, 255, 218, 0.09);
+}
+
+
+/* ---------- CARDS PRINCIPAIS ---------- */
+
+#secao-saas-dashboard
+.dashboard-saas {
+    gap:
+        12px;
+}
+
+
+#secao-saas-dashboard
+.card-metrica-saas {
+    min-height:
+        106px;
+
+    padding:
+        16px 17px;
+
+    border-color:
+        rgba(148, 163, 184, 0.13);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(18, 38, 58, 0.90),
+            rgba(13, 29, 48, 0.94)
+        );
+
+    box-shadow:
+        0 12px 30px rgba(2, 8, 23, 0.18);
+}
+
+
+#secao-saas-dashboard
+.card-metrica-saas:hover {
+    border-color:
+        rgba(100, 255, 218, 0.24);
+
+    transform:
+        translateY(-1px);
+}
+
+
+#secao-saas-dashboard
+.card-metrica-saas strong {
+    letter-spacing:
+        -0.03em;
+}
+
+
+/* ---------- EXPORTACOES MAIS DISCRETAS ---------- */
+
+#secao-saas-dashboard
+.acoes-relatorios-saas {
+    gap:
+        6px;
+
+    margin-top:
+        12px;
+
+    padding:
+        7px;
+
+    background:
+        rgba(7, 17, 31, 0.48);
+}
+
+
+#secao-saas-dashboard
+.acoes-relatorios-saas button {
+    min-height:
+        31px;
+
+    padding-inline:
+        10px;
+
+    background:
+        rgba(30, 41, 59, 0.48);
+
+    color:
+        #AEBAC9;
+
+    font-size:
+        8px;
+}
+
+
+#secao-saas-dashboard
+.acoes-relatorios-saas button:hover {
+    color:
+        #64FFDA;
+}
+
+
+/* ---------- INDICADORES OPERACIONAIS ---------- */
+
+#secao-saas-dashboard
+.metricas-dashboard-saas {
+    margin-top:
+        6px;
+
+    gap:
+        9px;
+}
+
+
+#secao-saas-dashboard
+.metrica-saas-card {
+    min-height:
+        82px;
+
+    padding:
+        13px 14px;
+
+    border-color:
+        rgba(148, 163, 184, 0.09);
+
+    background:
+        rgba(12, 27, 45, 0.72);
+}
+
+
+#secao-saas-dashboard
+.metrica-saas-card strong {
+    margin-top:
+        5px;
+
+    font-size:
+        clamp(18px, 2vw, 23px);
+}
+
+
+/* ---------- RESUMO POR EMPRESA ---------- */
+
+#secao-saas-dashboard
+.painel-tabela-saas {
+    margin-top:
+        24px;
+
+    padding:
+        20px;
+
+    overflow:
+        hidden;
+
+    border-color:
+        rgba(148, 163, 184, 0.12);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(12, 29, 48, 0.95),
+            rgba(10, 24, 41, 0.93)
+        );
+}
+
+
+#secao-saas-dashboard
+.painel-tabela-topo-saas {
+    margin-bottom:
+        14px;
+}
+
+
+#secao-saas-dashboard
+.painel-tabela-topo-saas h3 {
+    font-size:
+        18px;
+
+    letter-spacing:
+        -0.015em;
+}
+
+
+#secao-saas-dashboard
+.painel-tabela-topo-saas p {
+    margin-top:
+        4px;
+
+    font-size:
+        11px;
+
+    line-height:
+        1.45;
+}
+
+
+#secao-saas-dashboard
+.tabela-scroll-saas {
+    width:
+        100%;
+
+    overflow-x:
+        auto;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.08);
+
+    border-radius:
+        12px;
+}
+
+
+#secao-saas-dashboard
+.tabela-dashboard-saas {
+    width:
+        100%;
+
+    min-width:
+        760px;
+
+    table-layout:
+        auto;
+}
+
+
+#secao-saas-dashboard
+.tabela-dashboard-saas th {
+    padding:
+        11px 13px;
+
+    color:
+        #94A3B8;
+
+    font-size:
+        8px;
+
+    letter-spacing:
+        0.07em;
+}
+
+
+#secao-saas-dashboard
+.tabela-dashboard-saas td {
+    padding:
+        12px 13px;
+
+    vertical-align:
+        middle;
+
+    font-size:
+        10px;
+}
+
+
+#secao-saas-dashboard
+.tabela-dashboard-saas td:first-child {
+    min-width:
+        220px;
+}
+
+
+/* ---------- ATENCAO + RANKING ---------- */
+
+#secao-saas-dashboard
+.grid-operacional-saas {
+    display:
+        grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap:
+        14px;
+
+    margin-top:
+        14px;
+}
+
+
+#secao-saas-dashboard
+.painel-operacional-saas {
+    min-width:
+        0;
+
+    padding:
+        18px;
+
+    border-color:
+        rgba(148, 163, 184, 0.11);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(12, 29, 48, 0.90),
+            rgba(10, 23, 40, 0.94)
+        );
+}
+
+
+/* alertas */
+
+#secao-saas-dashboard
+.lista-alertas-operacionais-saas {
+    display:
+        grid;
+
+    gap:
+        9px;
+}
+
+
+#secao-saas-dashboard
+.alerta-operacional-saas {
+    min-width:
+        0;
+
+    padding:
+        13px 14px;
+
+    border-radius:
+        12px;
+}
+
+
+/* ranking */
+
+#secao-saas-dashboard
+.ranking-agendamentos-saas {
+    display:
+        grid;
+
+    gap:
+        9px;
+}
+
+
+#secao-saas-dashboard
+.ranking-item-saas,
+#secao-saas-dashboard
+.ranking-agendamentos-saas > * {
+    min-width:
+        0;
+}
+
+
+#secao-saas-dashboard
+.ranking-agendamentos-saas strong,
+#secao-saas-dashboard
+.ranking-agendamentos-saas span,
+#secao-saas-dashboard
+.ranking-agendamentos-saas small {
+    overflow-wrap:
+        anywhere;
+
+    word-break:
+        normal;
+}
+
+
+/* ---------- MOBILE MENU ---------- */
+
+.btn-menu-saas {
+    border:
+        1px solid rgba(100, 255, 218, 0.22);
+
+    border-radius:
+        12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.13),
+            rgba(34, 211, 238, 0.10)
+        );
+
+    color:
+        #DDFCF6;
+
+    box-shadow:
+        none;
+}
+
+
+/* ---------- RESPONSIVO ---------- */
+
+@media (max-width: 980px) {
+
+    #secao-saas-dashboard
+    .grid-operacional-saas {
+        grid-template-columns:
+            1fr;
+    }
+}
+
+
+@media (max-width: 720px) {
+
+    #painel-saas > .header {
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+        padding:
+            16px;
+
+        border-radius:
+            15px;
+    }
+
+    .header-acoes-saas {
+        width:
+            100%;
+    }
+
+    .header-acoes-saas button {
+        flex:
+            0 0 auto;
+    }
+
+    .btn-menu-saas {
+        min-height:
+            44px;
+
+        margin-bottom:
+            10px;
+
+        font-size:
+            11px;
+    }
+
+    #secao-saas-dashboard
+    .card-metrica-saas {
+        min-height:
+            88px;
+
+        padding:
+            14px 15px;
+    }
+
+    #secao-saas-dashboard
+    .card-metrica-saas strong {
+        margin:
+            6px 0 4px;
+
+        font-size:
+            24px;
+    }
+
+    #secao-saas-dashboard
+    .card-metrica-saas small {
+        font-size:
+            9px;
+    }
+
+    #secao-saas-dashboard
+    .metrica-saas-card {
+        min-height:
+            74px;
+    }
+
+    #secao-saas-dashboard
+    .painel-tabela-saas,
+    #secao-saas-dashboard
+    .painel-operacional-saas {
+        padding:
+            15px;
+    }
+}
+
+
+@media (max-width: 520px) {
+
+    body {
+        padding-inline:
+            10px;
+    }
+
+    #painel-saas > .header h1 {
+        font-size:
+            24px;
+    }
+
+    .saas-tabs {
+        border-radius:
+            12px;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo {
+        gap:
+            8px;
+    }
+
+    #secao-saas-dashboard
+    .card-metrica-saas {
+        border-radius:
+            14px;
+    }
+
+    #secao-saas-dashboard
+    .acoes-relatorios-saas {
+        gap:
+            5px;
+    }
+
+    #secao-saas-dashboard
+    .painel-tabela-topo-saas h3 {
+        font-size:
+            16px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #secao-saas-dashboard
+    .card-metrica-saas {
+        transition:
+            none;
+    }
+}
+
+/* =========================================================
+   CTA INSTALAR APP
+   ========================================================= */
+
+.btn-pwa-install-saas {
+    position:
+        fixed !important;
+
+    right:
+        22px !important;
+
+    bottom:
+        22px !important;
+
+    top:
+        auto !important;
+
+    left:
+        auto !important;
+
+    z-index:
+        120;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    gap:
+        9px;
+
+    width:
+        auto;
+
+    min-width:
+        0;
+
+    min-height:
+        42px;
+
+    padding:
+        0 15px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.30) !important;
+
+    border-radius:
+        13px !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.97),
+            rgba(15, 34, 48, 0.96)
+        ) !important;
+
+    color:
+        #CFFEF1 !important;
+
+    box-shadow:
+        0 14px 40px rgba(2, 8, 23, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    backdrop-filter:
+        blur(12px);
+
+    font-size:
+        10px;
+
+    font-weight:
+        800;
+
+    letter-spacing:
+        0.01em;
+
+    transition:
+        transform 150ms ease,
+        border-color 150ms ease,
+        background 150ms ease,
+        box-shadow 150ms ease;
+}
+
+
+.btn-pwa-install-saas::before {
+    content:
+        "?";
+
+    display:
+        grid;
+
+    place-items:
+        center;
+
+    width:
+        24px;
+
+    height:
+        24px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.22);
+
+    border-radius:
+        8px;
+
+    background:
+        rgba(100, 255, 218, 0.09);
+
+    color:
+        #64FFDA;
+
+    font-size:
+        13px;
+
+    font-weight:
+        900;
+}
+
+
+.btn-pwa-install-saas:hover {
+    transform:
+        translateY(-2px);
+
+    border-color:
+        rgba(100, 255, 218, 0.48) !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(12, 35, 52, 0.99),
+            rgba(13, 45, 52, 0.98)
+        ) !important;
+
+    box-shadow:
+        0 18px 44px rgba(2, 8, 23, 0.46),
+        0 0 22px rgba(100, 255, 218, 0.07);
+}
+
+
+/* =========================================================
+   LAYOUT DESKTOP COM SIDEBAR
+   ========================================================= */
+
+@media (min-width: 901px) {
+
+    #painel-saas.container {
+        display:
+            grid;
+
+        grid-template-columns:
+            220px minmax(0, 1fr);
+
+        column-gap:
+            18px;
+
+        align-items:
+            start;
+
+        max-width:
+            1480px;
+    }
+
+
+    #painel-saas > .header {
+        grid-column:
+            1 / -1;
+    }
+
+
+    #painel-saas > .btn-menu-saas {
+        display:
+            none !important;
+    }
+
+
+    #painel-saas > .saas-tabs {
+        grid-column:
+            1;
+
+        grid-row:
+            2 / span 30;
+
+        position:
+            sticky;
+
+        top:
+            14px;
+
+        display:
+            flex;
+
+        flex-direction:
+            column;
+
+        flex-wrap:
+            nowrap;
+
+        align-items:
+            stretch;
+
+        gap:
+            5px;
+
+        width:
+            100%;
+
+        min-width:
+            0;
+
+        margin:
+            0;
+
+        padding:
+            12px;
+
+        overflow:
+            visible;
+
+        border:
+            1px solid rgba(148, 163, 184, 0.12);
+
+        border-radius:
+            18px;
+
+        background:
+            linear-gradient(
+                180deg,
+                rgba(7, 18, 32, 0.98),
+                rgba(8, 22, 38, 0.96)
+            );
+
+        box-shadow:
+            0 18px 45px rgba(2, 8, 23, 0.24);
+
+        backdrop-filter:
+            blur(14px);
+    }
+
+
+    #painel-saas > .banner-comercial-saas,
+    #painel-saas > .secao-saas,
+    #painel-saas > .bits-footer {
+        grid-column:
+            2;
+    }
+
+
+    #painel-saas > .banner-comercial-saas {
+        margin-top:
+            0;
+    }
+
+
+    .saas-sidebar-topo {
+        display:
+            block;
+
+        margin-bottom:
+            8px;
+
+        padding:
+            4px 3px 10px;
+
+        border-bottom:
+            1px solid rgba(148, 163, 184, 0.10);
+    }
+
+
+    .saas-sidebar-marca {
+        display:
+            flex;
+
+        align-items:
+            center;
+
+        gap:
+            10px;
+
+        margin-bottom:
+            13px;
+    }
+
+
+    .saas-sidebar-logo {
+        display:
+            grid;
+
+        place-items:
+            center;
+
+        width:
+            34px;
+
+        height:
+            34px;
+
+        flex:
+            0 0 auto;
+
+        border:
+            1px solid rgba(100, 255, 218, 0.24);
+
+        border-radius:
+            10px;
+
+        background:
+            linear-gradient(
+                145deg,
+                rgba(100, 255, 218, 0.12),
+                rgba(34, 211, 238, 0.06)
+            );
+
+        color:
+            #64FFDA;
+
+        font-size:
+            10px;
+
+        font-weight:
+            900;
+
+        letter-spacing:
+            -0.02em;
+    }
+
+
+    .saas-sidebar-marca strong,
+    .saas-sidebar-marca small {
+        display:
+            block;
+    }
+
+
+    .saas-sidebar-marca strong {
+        color:
+            #F1F5F9;
+
+        font-size:
+            11px;
+
+        line-height:
+            1.25;
+    }
+
+
+    .saas-sidebar-marca small {
+        margin-top:
+            2px;
+
+        color:
+            #718096;
+
+        font-size:
+            8px;
+    }
+
+
+    .saas-sidebar-label {
+        display:
+            block;
+
+        padding-left:
+            3px;
+
+        color:
+            #64748B;
+
+        font-size:
+            7px;
+
+        font-weight:
+            850;
+
+        letter-spacing:
+            0.15em;
+    }
+
+
+    .saas-tab {
+        position:
+            relative;
+
+        display:
+            flex;
+
+        align-items:
+            center;
+
+        justify-content:
+            flex-start;
+
+        width:
+            100%;
+
+        min-height:
+            40px;
+
+        padding:
+            0 12px;
+
+        border:
+            1px solid transparent;
+
+        border-radius:
+            10px;
+
+        background:
+            transparent;
+
+        color:
+            #94A3B8;
+
+        text-align:
+            left;
+
+        font-size:
+            10px;
+
+        font-weight:
+            750;
+
+        white-space:
+            nowrap;
+
+        box-shadow:
+            none;
+    }
+
+
+    .saas-tab::before {
+        content:
+            "";
+
+        width:
+            6px;
+
+        height:
+            6px;
+
+        margin-right:
+            9px;
+
+        flex:
+            0 0 auto;
+
+        border-radius:
+            50%;
+
+        background:
+            #475569;
+
+        transition:
+            background 150ms ease,
+            box-shadow 150ms ease;
+    }
+
+
+    .saas-tab:hover {
+        border-color:
+            rgba(148, 163, 184, 0.11);
+
+        background:
+            rgba(30, 41, 59, 0.48);
+
+        color:
+            #E2E8F0;
+
+        transform:
+            none;
+    }
+
+
+    .saas-tab.ativa {
+        border-color:
+            rgba(100, 255, 218, 0.18);
+
+        background:
+            linear-gradient(
+                90deg,
+                rgba(100, 255, 218, 0.11),
+                rgba(34, 211, 238, 0.035)
+            );
+
+        color:
+            #D9FFF5;
+
+        box-shadow:
+            inset 3px 0 0 #64FFDA;
+    }
+
+
+    .saas-tab.ativa::before {
+        background:
+            #64FFDA;
+
+        box-shadow:
+            0 0 0 4px rgba(100, 255, 218, 0.07),
+            0 0 12px rgba(100, 255, 218, 0.28);
+    }
+
+
+    #secao-saas-dashboard {
+        min-width:
+            0;
+    }
+
+
+    .saas-v2-dashboard-hero {
+        margin-top:
+            0;
+    }
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (min-width: 901px) and (max-width: 1120px) {
+
+    #painel-saas.container {
+        grid-template-columns:
+            190px minmax(0, 1fr);
+
+        column-gap:
+            14px;
+    }
+
+
+    #painel-saas > .saas-tabs {
+        padding:
+            10px;
+    }
+
+
+    .saas-tab {
+        padding-inline:
+            10px;
+
+        font-size:
+            9px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE / TABLET PEQUENO
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .saas-sidebar-topo {
+        display:
+            none;
+    }
+
+
+    #painel-saas.container {
+        display:
+            block;
+    }
+
+
+    #painel-saas > .saas-tabs {
+        position:
+            static;
+
+        display:
+            none;
+
+        width:
+            100%;
+
+        margin-bottom:
+            14px;
+
+        padding:
+            8px;
+
+        border-radius:
+            14px;
+    }
+
+
+    #painel-saas > .saas-tabs.aberta,
+    #painel-saas > .saas-tabs.ativo,
+    #painel-saas > .saas-tabs.menu-aberto {
+        display:
+            flex;
+    }
+
+
+    #painel-saas > .saas-tabs {
+        flex-direction:
+            column;
+
+        overflow:
+            visible;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab {
+        justify-content:
+            flex-start;
+
+        width:
+            100%;
+
+        min-height:
+            42px;
+
+        text-align:
+            left;
+    }
+
+
+    .btn-menu-saas {
+        position:
+            relative;
+
+        width:
+            100%;
+
+        min-height:
+            42px;
+
+        margin:
+            0 0 12px;
+
+        border:
+            1px solid rgba(100, 255, 218, 0.18);
+
+        border-radius:
+            11px;
+
+        background:
+            rgba(13, 31, 48, 0.86);
+
+        color:
+            #DDFCF6;
+
+        font-size:
+            10px;
+
+        font-weight:
+            800;
+
+        box-shadow:
+            none;
+    }
+
+
+    .btn-pwa-install-saas {
+        right:
+            12px !important;
+
+        bottom:
+            12px !important;
+
+        min-height:
+            38px;
+
+        padding:
+            0 12px;
+
+        border-radius:
+            11px !important;
+
+        font-size:
+            9px;
+    }
+
+
+    .btn-pwa-install-saas::before {
+        width:
+            21px;
+
+        height:
+            21px;
+
+        border-radius:
+            7px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE ESTREITO
+   ========================================================= */
+
+@media (max-width: 520px) {
+
+    .btn-pwa-install-saas {
+        right:
+            10px !important;
+
+        bottom:
+            10px !important;
+    }
+
+
+    #painel-saas > .header {
+        margin-top:
+            0;
+    }
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn-pwa-install-saas,
+    .saas-tab,
+    .saas-tab::before {
+        transition:
+            none;
+    }
+}
+
+/* =========================================================
+   DESKTOP MEDIO
+   ========================================================= */
+
+@media (min-width: 901px) and (max-width: 1160px) {
+
+    #painel-saas.container {
+        grid-template-columns:
+            235px minmax(0, 1fr);
+    }
+
+
+    #painel-saas > .saas-tabs {
+        padding-inline:
+            13px;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab {
+        grid-template-columns:
+            34px minmax(0, 1fr);
+
+        gap:
+            9px;
+
+        min-height:
+            54px;
+
+        padding-inline:
+            10px;
+    }
+
+
+    .saas-tab-icone {
+        width:
+            34px;
+
+        height:
+            34px;
+    }
+
+
+    .saas-tab-texto {
+        font-size:
+            11px;
+    }
+
+
+    .saas-sidebar-logo {
+        width:
+            44px;
+
+        height:
+            44px;
+
+        flex-basis:
+            44px;
+
+        font-size:
+            18px;
+    }
+
+
+    .saas-sidebar-identidade strong {
+        font-size:
+            14px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE - DRAWER COM MESMA LINGUAGEM
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    #painel-saas > .saas-tabs {
+        padding:
+            12px;
+
+        border:
+            1px solid rgba(100, 255, 218, 0.12);
+
+        border-radius:
+            18px;
+
+        background:
+            linear-gradient(
+                180deg,
+                rgba(7, 25, 42, 0.99),
+                rgba(8, 24, 41, 0.98)
+            );
+
+        box-shadow:
+            0 18px 46px rgba(2, 8, 23, 0.32);
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab {
+        display:
+            grid;
+
+        grid-template-columns:
+            38px minmax(0, 1fr);
+
+        align-items:
+            center;
+
+        gap:
+            11px;
+
+        min-height:
+            54px;
+
+        padding:
+            8px 11px;
+
+        border:
+            1px solid transparent;
+
+        border-radius:
+            14px;
+
+        color:
+            #E2E8F0;
+
+        text-align:
+            left;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab.ativa {
+        border-color:
+            rgba(100, 255, 218, 0.33);
+
+        background:
+            linear-gradient(
+                90deg,
+                rgba(44, 104, 119, 0.44),
+                rgba(17, 67, 85, 0.18)
+            );
+
+        box-shadow:
+            inset 3px 0 0 #64FFDA;
+    }
+
+
+    .saas-tab-icone {
+        display:
+            grid;
+
+        place-items:
+            center;
+
+        width:
+            36px;
+
+        height:
+            36px;
+
+        border-radius:
+            11px;
+
+        background:
+            rgba(45, 88, 110, 0.45);
+
+        color:
+            #E6FFFA;
+
+        font-size:
+            14px;
+
+        font-weight:
+            900;
+    }
+
+
+    .saas-tab-texto {
+        font-size:
+            12px;
+
+        font-weight:
+            800;
+    }
+}
+
+
+/* =========================================================
+   CTA PWA MAIS INTEGRADO
+   ========================================================= */
+
+.btn-pwa-install-saas {
+    min-height:
+        40px;
+
+    padding:
+        0 13px;
+
+    border-radius:
+        12px !important;
+
+    background:
+        rgba(8, 27, 43, 0.96) !important;
+
+    color:
+        #E5FFF8 !important;
+
+    box-shadow:
+        0 12px 32px rgba(2, 8, 23, 0.34);
+}
+
+
+.btn-pwa-install-saas::before {
+    content:
+        "?";
+
+    border-color:
+        rgba(100, 255, 218, 0.18);
+
+    background:
+        rgba(100, 255, 218, 0.08);
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #painel-saas > .saas-tabs .saas-tab,
+    .saas-tab-icone {
+        transition:
+            none;
+    }
+}
+
+
+/* =========================================================
+   SAAS V2 - PWA CTA
+   Instalacao discreta e integrada ao painel
+   ========================================================= */
+
+.btn-pwa-install-saas {
+    position: fixed !important;
+
+    right: 20px !important;
+    bottom: 20px !important;
+    top: auto !important;
+    left: auto !important;
+
+    z-index: 120;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    width: auto;
+    min-width: 0;
+    min-height: 40px;
+
+    padding: 0 14px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.26) !important;
+
+    border-radius:
+        12px !important;
+
+    background:
+        rgba(8, 27, 43, 0.96) !important;
+
+    color:
+        #E5FFF8 !important;
+
+    box-shadow:
+        0 12px 32px rgba(2, 8, 23, 0.34);
+
+    backdrop-filter:
+        blur(12px);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    transition:
+        transform 150ms ease,
+        border-color 150ms ease,
+        background 150ms ease;
+}
+
+
+.btn-pwa-install-saas::before {
+    content: "+";
+
+    display: grid;
+    place-items: center;
+
+    width: 22px;
+    height: 22px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.18);
+
+    border-radius: 7px;
+
+    background:
+        rgba(100, 255, 218, 0.08);
+
+    color: #64FFDA;
+
+    font-size: 13px;
+    font-weight: 900;
+}
+
+
+.btn-pwa-install-saas:hover {
+    transform:
+        translateY(-2px);
+
+    border-color:
+        rgba(100, 255, 218, 0.45) !important;
+
+    background:
+        rgba(11, 38, 52, 0.98) !important;
+}
+
+
+@media (max-width: 720px) {
+
+    .btn-pwa-install-saas {
+        right: 12px !important;
+        bottom: 12px !important;
+
+        min-height: 38px;
+
+        padding:
+            0 12px;
+
+        font-size: 9px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn-pwa-install-saas {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   SAAS V2 - NAV HORIZONTAL FINAL
+   Desktop compacto + mobile recolhivel
+   ========================================================= */
+
+
+/* ---------- DESKTOP ---------- */
+
+@media (min-width: 641px) {
+
+    #painel-saas.container {
+        display:
+            block !important;
+
+        width:
+            min(100%, 1440px) !important;
+
+        max-width:
+            1440px !important;
+
+        margin-inline:
+            auto !important;
+    }
+
+
+    #painel-saas > .btn-menu-saas {
+        display:
+            none !important;
+    }
+
+
+    #painel-saas > .saas-tabs {
+        position:
+            sticky !important;
+
+        top:
+            10px !important;
+
+        z-index:
+            50;
+
+        display:
+            flex !important;
+
+        flex-direction:
+            row !important;
+
+        flex-wrap:
+            nowrap !important;
+
+        align-items:
+            center !important;
+
+        justify-content:
+            flex-start !important;
+
+        gap:
+            6px !important;
+
+        width:
+            100% !important;
+
+        min-height:
+            0 !important;
+
+        margin:
+            0 0 18px !important;
+
+        padding:
+            7px !important;
+
+        overflow-x:
+            auto !important;
+
+        overflow-y:
+            hidden !important;
+
+        border:
+            1px solid rgba(148, 163, 184, 0.13) !important;
+
+        border-radius:
+            14px !important;
+
+        background:
+            rgba(5, 14, 27, 0.94) !important;
+
+        box-shadow:
+            0 10px 28px rgba(2, 8, 23, 0.20) !important;
+
+        backdrop-filter:
+            blur(12px);
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab {
+        display:
+            inline-flex !important;
+
+        align-items:
+            center !important;
+
+        justify-content:
+            center !important;
+
+        flex:
+            0 0 auto !important;
+
+        width:
+            auto !important;
+
+        min-width:
+            0 !important;
+
+        min-height:
+            36px !important;
+
+        margin:
+            0 !important;
+
+        padding:
+            0 14px !important;
+
+        border:
+            1px solid transparent !important;
+
+        border-radius:
+            9px !important;
+
+        background:
+            transparent !important;
+
+        color:
+            #94A3B8 !important;
+
+        font-size:
+            10px !important;
+
+        font-weight:
+            750 !important;
+
+        line-height:
+            1 !important;
+
+        text-align:
+            center !important;
+
+        white-space:
+            nowrap !important;
+
+        box-shadow:
+            none !important;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab::before {
+        display:
+            none !important;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab:hover {
+        border-color:
+            rgba(148, 163, 184, 0.14) !important;
+
+        background:
+            rgba(30, 41, 59, 0.58) !important;
+
+        color:
+            #E2E8F0 !important;
+
+        transform:
+            none !important;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab.ativa {
+        border-color:
+            rgba(100, 255, 218, 0.20) !important;
+
+        background:
+            rgba(100, 255, 218, 0.09) !important;
+
+        color:
+            #64FFDA !important;
+
+        box-shadow:
+            inset 0 0 0 1px
+            rgba(100, 255, 218, 0.025) !important;
+    }
+}
+
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 640px) {
+
+    #painel-saas.container {
+        display:
+            block !important;
+
+        width:
+            100% !important;
+    }
+
+
+    #painel-saas > .btn-menu-saas {
+        display:
+            flex !important;
+
+        align-items:
+            center !important;
+
+        justify-content:
+            center !important;
+
+        width:
+            100% !important;
+
+        min-height:
+            42px !important;
+
+        margin:
+            0 0 10px !important;
+
+        padding:
+            0 14px !important;
+
+        border:
+            1px solid rgba(100, 255, 218, 0.20) !important;
+
+        border-radius:
+            11px !important;
+
+        background:
+            rgba(10, 31, 48, 0.90) !important;
+
+        color:
+            #E6FFF9 !important;
+
+        font-size:
+            10px !important;
+
+        font-weight:
+            800 !important;
+
+        box-shadow:
+            none !important;
+    }
+
+
+    #painel-saas > .btn-menu-saas::before {
+        content:
+            "?";
+
+        margin-right:
+            8px;
+
+        color:
+            #64FFDA;
+
+        font-size:
+            14px;
+    }
+
+
+    #painel-saas > .saas-tabs {
+        position:
+            static !important;
+
+        display:
+            none !important;
+
+        grid-template-columns:
+            1fr !important;
+
+        gap:
+            6px !important;
+
+        width:
+            100% !important;
+
+        margin:
+            0 0 14px !important;
+
+        padding:
+            8px !important;
+
+        border:
+            1px solid rgba(148, 163, 184, 0.12) !important;
+
+        border-radius:
+            12px !important;
+
+        background:
+            rgba(5, 14, 27, 0.96) !important;
+
+        box-shadow:
+            0 12px 30px rgba(2, 8, 23, 0.24) !important;
+    }
+
+
+    #painel-saas > .saas-tabs.aberto {
+        display:
+            grid !important;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab {
+        display:
+            flex !important;
+
+        align-items:
+            center !important;
+
+        justify-content:
+            flex-start !important;
+
+        width:
+            100% !important;
+
+        min-height:
+            42px !important;
+
+        margin:
+            0 !important;
+
+        padding:
+            0 12px !important;
+
+        border:
+            1px solid transparent !important;
+
+        border-radius:
+            9px !important;
+
+        background:
+            transparent !important;
+
+        color:
+            #CBD5E1 !important;
+
+        font-size:
+            10px !important;
+
+        font-weight:
+            750 !important;
+
+        text-align:
+            left !important;
+
+        box-shadow:
+            none !important;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab::before {
+        display:
+            none !important;
+    }
+
+
+    #painel-saas > .saas-tabs .saas-tab.ativa {
+        border-color:
+            rgba(100, 255, 218, 0.20) !important;
+
+        background:
+            rgba(100, 255, 218, 0.09) !important;
+
+        color:
+            #64FFDA !important;
+    }
+}

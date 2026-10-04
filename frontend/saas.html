@@ -14,7 +14,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
         rel="stylesheet"
     >
-   <link rel="stylesheet" href="./css/saas.css?v=97">
+   <link rel="stylesheet" href="./css/saas.css?v=103">
 <link rel="stylesheet" href="./css/pwa.css?v=1">
 
 <link rel="manifest" href="./manifest-saas.webmanifest?v=1">
@@ -41,7 +41,7 @@ href="./icons/bitsagenda-icon-192.png"
 <body>
     <button
         type="button"
-        class="btn-pwa-install"
+        class="btn-pwa-install btn-pwa-install-saas"
         data-pwa-install
     >
         Instalar app
@@ -133,21 +133,21 @@ onclick="alternarMenuSaas()"
 </button>
 
 <nav class="saas-tabs" id="saas-tabs">
-    <button
+                <button
     type="button"
     class="saas-tab ativa"
     data-secao="secao-saas-dashboard"
     >
-    Visão geral
-</button>
+                Vis?o geral
+            </button>
 
 <button
 type="button"
 class="saas-tab"
 data-secao="secao-saas-empresas"
 >
-Empresas
-</button>
+                Empresas
+            </button>
 
 <button
 type="button"
@@ -227,7 +227,47 @@ data-secao="secao-saas-criar"
             class="secao-saas ativa"
             id="secao-saas-dashboard"
         >
-            <div class="dashboard-saas">
+            <div class="saas-v2-dashboard-hero">
+                <div class="saas-v2-dashboard-hero-conteudo">
+                    <span class="saas-v2-kicker">
+                        SAAS MASTER
+                    </span>
+
+                    <h2>
+                        Vis?o geral da plataforma
+                    </h2>
+
+                    <p>
+                        Acompanhe empresas, receita, pagamentos
+                        e pontos que precisam de aten??o em uma
+                        ?nica vis?o operacional.
+                    </p>
+                </div>
+
+                <div class="saas-v2-dashboard-status">
+                    <span class="saas-v2-status-dot"></span>
+
+                    <div>
+                        <strong>Opera??o central</strong>
+                        <small>
+                            Dados consolidados do BitsAgenda OS
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="saas-v2-bloco-titulo">
+                    <div>
+                        <span>RESUMO EXECUTIVO</span>
+                        <h3>Sa?de da opera??o</h3>
+                    </div>
+
+                    <p>
+                        Indicadores r?pidos da base de clientes.
+                    </p>
+                </div>
+
+                <div class="dashboard-saas dashboard-saas-v2-resumo">
                 <div class="card-metrica-saas">
                     <span>Total de empresas</span>
                     <strong id="visor-saas-total">0</strong>
@@ -280,6 +320,18 @@ data-secao="secao-saas-criar"
                     >
                         Exportar alertas CSV
                     </button>
+                </div>
+
+                <div class="saas-v2-bloco-titulo saas-v2-bloco-titulo-detalhes">
+                    <div>
+                        <span>INDICADORES OPERACIONAIS</span>
+                        <h3>Desempenho da plataforma</h3>
+                    </div>
+
+                    <p>
+                        Receita, pagamentos, agendamentos e
+                        distribui??o dos planos.
+                    </p>
                 </div>
 
                 <div

@@ -12211,3 +12211,680 @@ body.admin-sidebar-retraida
         display: none !important;
     }
 }
+
+/* =========================================================
+   ADMIN HEADER ACTIONS V2
+   ========================================================= */
+
+.header-botoes {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+
+/* ---------------------------------------------------------
+   Acoes utilitarias
+   --------------------------------------------------------- */
+
+.header-botoes .btn-recarregar,
+.header-botoes .btn-secundario {
+    min-height: 44px;
+
+    padding:
+        9px
+        16px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border:
+        1px solid
+        rgba(148, 163, 184, 0.20);
+
+    border-radius:
+        14px;
+
+    color:
+        #E2E8F0;
+
+    background:
+        rgba(15, 23, 42, 0.66);
+
+    box-shadow:
+        inset 0 1px 0
+        rgba(255, 255, 255, 0.025);
+
+    font-weight:
+        800;
+
+    transition:
+        color 160ms ease,
+        background-color 160ms ease,
+        border-color 160ms ease,
+        transform 160ms ease;
+}
+
+
+.header-botoes .btn-recarregar:hover,
+.header-botoes .btn-secundario:hover {
+    color:
+        #FFFFFF;
+
+    background:
+        rgba(30, 41, 59, 0.92);
+
+    border-color:
+        rgba(148, 163, 184, 0.36);
+
+    transform:
+        translateY(-1px);
+}
+
+
+.header-botoes .btn-recarregar:focus-visible,
+.header-botoes .btn-secundario:focus-visible {
+    outline:
+        3px solid
+        rgba(100, 255, 218, 0.24);
+
+    outline-offset:
+        2px;
+}
+
+
+/* ---------------------------------------------------------
+   Instalar app - CTA principal
+   --------------------------------------------------------- */
+
+.header-botoes .btn-pwa-install {
+    position: relative;
+
+    min-width: 278px;
+    min-height: 76px;
+
+    display: grid !important;
+
+    grid-template-columns:
+        44px
+        minmax(0, 1fr)
+        24px;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding:
+        11px
+        14px !important;
+
+    overflow: hidden;
+
+    text-align: left;
+
+    white-space: normal;
+
+    color:
+        #F8FAFC !important;
+
+    background:
+        radial-gradient(
+            circle at 8% 0%,
+            rgba(100, 255, 218, 0.24),
+            transparent 44%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(12, 47, 55, 0.98),
+            rgba(7, 20, 36, 0.98)
+        ) !important;
+
+    border:
+        1px solid
+        rgba(100, 255, 218, 0.44) !important;
+
+    border-radius:
+        19px !important;
+
+    box-shadow:
+        0 14px 34px
+        rgba(2, 8, 23, 0.32),
+        inset 0 1px 0
+        rgba(255, 255, 255, 0.045);
+
+    cursor: pointer;
+
+    transition:
+        transform 170ms ease,
+        border-color 170ms ease,
+        box-shadow 170ms ease;
+}
+
+
+.header-botoes .btn-pwa-install::after {
+    content: "";
+
+    position: absolute;
+
+    top: -42px;
+    right: -34px;
+
+    width: 100px;
+    height: 100px;
+
+    border-radius:
+        50%;
+
+    background:
+        rgba(100, 255, 218, 0.10);
+
+    filter:
+        blur(12px);
+
+    pointer-events:
+        none;
+}
+
+
+.header-botoes .btn-pwa-install:hover {
+    transform:
+        translateY(-2px);
+
+    border-color:
+        rgba(100, 255, 218, 0.72) !important;
+
+    box-shadow:
+        0 18px 42px
+        rgba(2, 8, 23, 0.40),
+        0 0 28px
+        rgba(100, 255, 218, 0.11);
+}
+
+
+.header-botoes .btn-pwa-install:focus-visible {
+    outline:
+        3px solid
+        rgba(100, 255, 218, 0.34);
+
+    outline-offset:
+        3px;
+}
+
+
+/* ---------------------------------------------------------
+   Icone
+   --------------------------------------------------------- */
+
+.admin-pwa-icone {
+    width: 44px;
+    height: 44px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius:
+        14px;
+
+    color:
+        #07111F;
+
+    background:
+        linear-gradient(
+            145deg,
+            #64FFDA,
+            #42D9C0
+        );
+
+    font-size:
+        22px;
+
+    font-weight:
+        950;
+
+    box-shadow:
+        0 9px 22px
+        rgba(100, 255, 218, 0.18);
+}
+
+
+/* ---------------------------------------------------------
+   Copy
+   --------------------------------------------------------- */
+
+.admin-pwa-copy {
+    min-width: 0;
+
+    display: grid;
+
+    gap: 2px;
+}
+
+
+.admin-pwa-kicker {
+    color:
+        #64FFDA;
+
+    font-size:
+        9px;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        0.13em;
+
+    text-transform:
+        uppercase;
+}
+
+
+.admin-pwa-copy strong {
+    color:
+        #FFFFFF;
+
+    font-size:
+        14px;
+
+    line-height:
+        1.2;
+
+    font-weight:
+        900;
+}
+
+
+.admin-pwa-copy small {
+    color:
+        #A3B3C7;
+
+    font-size:
+        10px;
+
+    line-height:
+        1.35;
+
+    font-weight:
+        600;
+}
+
+
+/* ---------------------------------------------------------
+   Seta
+   --------------------------------------------------------- */
+
+.admin-pwa-seta {
+    position: relative;
+
+    z-index: 1;
+
+    display: grid;
+
+    place-items: center;
+
+    color:
+        #64FFDA;
+
+    font-size:
+        20px;
+
+    transition:
+        transform 170ms ease;
+}
+
+
+.header-botoes
+.btn-pwa-install:hover
+.admin-pwa-seta {
+    transform:
+        translateX(3px);
+}
+
+
+/* ---------------------------------------------------------
+   Responsividade
+   --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+
+    .header-botoes {
+        width: 100%;
+
+        justify-content:
+            flex-start;
+    }
+}
+
+
+@media (max-width: 620px) {
+
+    .header-botoes {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 8px;
+    }
+
+    .header-botoes
+    .btn-pwa-install {
+        width: 100%;
+
+        min-width: 0;
+
+        grid-column:
+            1 / -1;
+    }
+
+    .header-botoes
+    .btn-recarregar {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 420px) {
+
+    .header-botoes {
+        grid-template-columns:
+            1fr;
+    }
+
+    .header-botoes
+    .btn-pwa-install {
+        grid-column:
+            1;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .header-botoes
+    .btn-pwa-install,
+
+    .header-botoes
+    .btn-recarregar,
+
+    .admin-pwa-seta {
+        transition:
+            none !important;
+    }
+
+    .header-botoes
+    .btn-pwa-install:hover,
+
+    .header-botoes
+    .btn-recarregar:hover {
+        transform:
+            none;
+    }
+}
+
+/* =========================================================
+   ADMIN HEADER ACTIONS V3 - COMPACT
+   ========================================================= */
+
+/*
+   Desktop:
+   todas as acoes em uma unica linha compacta.
+*/
+
+.header-botoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+
+/*
+   Botoes secundarios compactos.
+*/
+
+.header-botoes .btn-recarregar,
+.header-botoes .btn-secundario {
+    min-height: 40px;
+    height: 40px;
+
+    padding:
+        0 14px;
+
+    border-radius:
+        13px;
+
+    font-size:
+        13px;
+
+    line-height:
+        1;
+
+    white-space:
+        nowrap;
+}
+
+
+/*
+   PWA deixa de ser um card grande
+   e passa a ser uma acao destacada compacta.
+*/
+
+.header-botoes .btn-pwa-install {
+    min-width: 0;
+    width: auto;
+
+    min-height: 40px;
+    height: 40px;
+
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding:
+        0 14px !important;
+
+    border-radius:
+        13px !important;
+
+    white-space:
+        nowrap;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(23, 91, 84, 0.92),
+            rgba(11, 44, 55, 0.96)
+        ) !important;
+
+    border:
+        1px solid
+        rgba(100, 255, 218, 0.38) !important;
+
+    box-shadow:
+        0 8px 20px
+        rgba(2, 8, 23, 0.20);
+
+    transform:
+        none;
+}
+
+
+/*
+   Remove o glow grande do CTA anterior.
+*/
+
+.header-botoes .btn-pwa-install::after {
+    display:
+        none;
+}
+
+
+/*
+   Icone menor.
+*/
+
+.admin-pwa-icone {
+    width: 24px;
+    height: 24px;
+
+    flex:
+        0 0 24px;
+
+    border-radius:
+        8px;
+
+    font-size:
+        14px;
+
+    box-shadow:
+        none;
+}
+
+
+/*
+   Conteudo do PWA vira uma unica linha visual.
+*/
+
+.admin-pwa-copy {
+    display: flex;
+    align-items: center;
+    gap: 0;
+
+    min-width: 0;
+}
+
+
+.admin-pwa-kicker,
+.admin-pwa-copy small {
+    display:
+        none;
+}
+
+
+.admin-pwa-copy strong {
+    font-size:
+        13px;
+
+    line-height:
+        1;
+
+    font-weight:
+        850;
+
+    white-space:
+        nowrap;
+}
+
+
+/*
+   Seta menor e discreta.
+*/
+
+.admin-pwa-seta {
+    font-size:
+        15px;
+
+    line-height:
+        1;
+}
+
+
+/*
+   Hover sem exagero.
+*/
+
+.header-botoes .btn-pwa-install:hover {
+    transform:
+        translateY(-1px);
+
+    border-color:
+        rgba(100, 255, 218, 0.58) !important;
+
+    box-shadow:
+        0 10px 24px
+        rgba(2, 8, 23, 0.26);
+}
+
+
+/*
+   Tablet:
+   permite quebrar em duas linhas.
+*/
+
+@media (max-width: 900px) {
+
+    .header-botoes {
+        justify-content:
+            flex-start;
+
+        flex-wrap:
+            wrap;
+    }
+
+    .header-botoes .btn-recarregar,
+    .header-botoes .btn-secundario,
+    .header-botoes .btn-pwa-install {
+        min-height:
+            40px;
+
+        height:
+            40px;
+    }
+}
+
+
+/*
+   Mobile:
+   duas colunas equilibradas.
+*/
+
+@media (max-width: 620px) {
+
+    .header-botoes {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap:
+            8px;
+    }
+
+    .header-botoes .btn-recarregar,
+    .header-botoes .btn-secundario,
+    .header-botoes .btn-pwa-install {
+        width:
+            100%;
+
+        min-width:
+            0;
+
+        justify-content:
+            center;
+    }
+
+    .header-botoes .btn-pwa-install {
+        grid-column:
+            auto;
+    }
+}
+
+
+/*
+   Celulares estreitos:
+   uma coluna.
+*/
+
+@media (max-width: 420px) {
+
+    .header-botoes {
+        grid-template-columns:
+            1fr;
+    }
+}

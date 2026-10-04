@@ -178,20 +178,17 @@ def payload_agendamento(
         "cliente_nome":
             "Cliente Booking",
 
-        "servico":
-            "Corte",
+        "servico_id":
+            1,
+
+        "profissional_id":
+            1,
 
         "data":
             data_alvo.isoformat(),
 
         "horario":
             horario,
-
-        "valor":
-            999,
-
-        "profissional":
-            "Ana",
 
         "telefone_cliente":
             "81999999999",
@@ -1608,6 +1605,164 @@ def test_reagendamento_publico_recusa_mesma_data_e_horario(
     finally:
         db.close()
 
+
+
+def test_booking_publico_respeita_servico_id_com_nome_duplicado(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    db = Session()
+
+    try:
+        servico_original = (
+            db.query(models.ServicoBarbearia)
+            .filter(
+                models.ServicoBarbearia.barbearia_slug
+                == "tenant-booking",
+                models.ServicoBarbearia.nome
+                == "Corte",
+            )
+            .first()
+        )
+
+        profissional = (
+            db.query(models.Profissional)
+            .filter(
+                models.Profissional.barbearia_slug
+                == "tenant-booking",
+                models.Profissional.nome
+                == "Ana",
+            )
+            .first()
+        )
+
+        servico_duplicado = models.ServicoBarbearia(
+            barbearia_slug="tenant-booking",
+            nome="Corte",
+            preco=125,
+            duracao=60,
+        )
+
+        db.add(servico_duplicado)
+        db.flush()
+
+        db.add(
+            models.ServicoProfissional(
+                barbearia_slug="tenant-booking",
+                servico_id=servico_duplicado.id,
+                profissional_id=profissional.id,
+            )
+        )
+
+        db.commit()
+
+        servico_duplicado_id = servico_duplicado.id
+        profissional_id = profissional.id
+
+        assert (
+            servico_original.id
+            != servico_duplicado_id
+        )
+    finally:
+        db.close()
+
+    payload = {
+        "cliente_nome": "Cliente Estrutural",
+        "servico_id": servico_duplicado_id,
+        "profissional_id": profissional_id,
+        "data": data_alvo.isoformat(),
+        "horario": "11:00",
+        "telefone_cliente": "81999999999",
+        "aceita_lembrete_whatsapp": True,
+        "aceita_promocoes_whatsapp": False,
+    }
+
+    resposta = client.post(
+        "/api/tenant-booking/agendar",
+        json=payload,
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    assert dados["servico_id"] == servico_duplicado_id
+    assert dados["servico"] == "Corte"
+    assert dados["valor"] == 125
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(models.Agendamento)
+            .filter(
+                models.Agendamento.id
+                == dados["id"]
+            )
+            .one()
+        )
+
+        assert (
+            agendamento.servico_id
+            == servico_duplicado_id
+        )
+        assert agendamento.valor == 125
+    finally:
+        db.close()
+
+
+def test_booking_publico_ignora_dados_comerciais_extras(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    payload = payload_agendamento(
+        data_alvo,
+        "11:00",
+    )
+
+    payload.update({
+        "servico": "Servico Manipulado",
+        "profissional": "Profissional Manipulado",
+        "valor": 999999,
+    })
+
+    resposta = client.post(
+        "/api/tenant-booking/agendar",
+        json=payload,
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    assert dados["servico"] == "Corte"
+    assert dados["profissional"] == "Ana"
+    assert dados["valor"] == 50
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(models.Agendamento)
+            .filter(
+                models.Agendamento.id
+                == dados["id"]
+            )
+            .one()
+        )
+
+        assert agendamento.servico == "Corte"
+        assert agendamento.profissional == "Ana"
+        assert agendamento.valor == 50
+        assert agendamento.servico_id == 1
+    finally:
+        db.close()
 
 
 def test_booking_publico_persiste_servico_id(

@@ -1511,11 +1511,10 @@ async function confirmarAgendamento() {
                 method: "POST",
                 body: {
                     cliente_nome: clienteNome,
-                    servico: reserva.servico.nome,
+                    servico_id: reserva.servico.id,
+                    profissional_id: reserva.profissional.id,
                     data: reserva.data,
                     horario: reserva.horario,
-                    valor: reserva.servico.preco,
-                    profissional: reserva.profissional.nome,
                     telefone_cliente: telefoneCliente,
                     aceita_lembrete_whatsapp: checkboxMarcado(
                         "aceita-lembrete-whatsapp"

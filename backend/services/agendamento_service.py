@@ -18,8 +18,92 @@ class FichaAgendamento(BaseModel):
     valor: float
     profissional: str
     telefone_cliente: str
+    servico_id: int | None = None
+    profissional_id: int | None = None
     aceita_lembrete_whatsapp: bool = True
     aceita_promocoes_whatsapp: bool = False
+
+
+class FichaAgendamentoPublico(BaseModel):
+    cliente_nome: str
+    servico_id: int
+    profissional_id: int
+    data: str
+    horario: str
+    telefone_cliente: str
+    aceita_lembrete_whatsapp: bool = True
+    aceita_promocoes_whatsapp: bool = False
+
+
+
+def criar_novo_agendamento_publico(
+    db: Session,
+    tenant_slug: str,
+    dados: FichaAgendamentoPublico,
+):
+    servico = (
+        db.query(models.ServicoBarbearia)
+        .filter(
+            models.ServicoBarbearia.id
+            == dados.servico_id,
+            models.ServicoBarbearia.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not servico:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Servico nao encontrado neste "
+                "estabelecimento."
+            ),
+        )
+
+    profissional = (
+        db.query(models.Profissional)
+        .filter(
+            models.Profissional.id
+            == dados.profissional_id,
+            models.Profissional.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not profissional:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Profissional nao encontrado neste "
+                "estabelecimento."
+            ),
+        )
+
+    ficha_interna = FichaAgendamento(
+        cliente_nome=dados.cliente_nome,
+        servico=servico.nome,
+        data=dados.data,
+        horario=dados.horario,
+        valor=float(servico.preco or 0),
+        profissional=profissional.nome,
+        telefone_cliente=dados.telefone_cliente,
+        servico_id=servico.id,
+        profissional_id=profissional.id,
+        aceita_lembrete_whatsapp=(
+            dados.aceita_lembrete_whatsapp
+        ),
+        aceita_promocoes_whatsapp=(
+            dados.aceita_promocoes_whatsapp
+        ),
+    )
+
+    return criar_novo_agendamento(
+        db=db,
+        tenant_slug=tenant_slug,
+        dados=ficha_interna,
+    )
 
 
 def criar_novo_agendamento(
@@ -95,14 +179,26 @@ def criar_novo_agendamento(
             detail="Horário inválido. Utilize o formato HH:MM.",
         )
 
-    servico = (
+    consulta_servico = (
         db.query(models.ServicoBarbearia)
         .filter(
-            models.ServicoBarbearia.barbearia_slug == tenant_slug,
-            models.ServicoBarbearia.nome == dados.servico,
+            models.ServicoBarbearia.barbearia_slug
+            == tenant_slug
         )
-        .first()
     )
+
+    if dados.servico_id is not None:
+        consulta_servico = consulta_servico.filter(
+            models.ServicoBarbearia.id
+            == dados.servico_id
+        )
+    else:
+        consulta_servico = consulta_servico.filter(
+            models.ServicoBarbearia.nome
+            == dados.servico
+        )
+
+    servico = consulta_servico.first()
 
     if not servico:
         raise HTTPException(
@@ -115,14 +211,30 @@ def criar_novo_agendamento(
             tenant_slug,
         )
 
-    profissional = (
+    consulta_profissional = (
         db.query(models.Profissional)
         .filter(
-            models.Profissional.barbearia_slug == tenant_slug,
-            models.Profissional.nome == dados.profissional,
+            models.Profissional.barbearia_slug
+            == tenant_slug
         )
-        .first()
     )
+
+    if dados.profissional_id is not None:
+        consulta_profissional = (
+            consulta_profissional.filter(
+                models.Profissional.id
+                == dados.profissional_id
+            )
+        )
+    else:
+        consulta_profissional = (
+            consulta_profissional.filter(
+                models.Profissional.nome
+                == dados.profissional
+            )
+        )
+
+    profissional = consulta_profissional.first()
 
     if not profissional:
         raise HTTPException(

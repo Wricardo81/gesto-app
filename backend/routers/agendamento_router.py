@@ -145,7 +145,7 @@ def consultar_horarios_livres_por_ids(
 @router.post("/api/{tenant_slug}/agendar")
 def confirmar_agendamento(
     tenant_slug: str,
-    dados: agendamento_service.FichaAgendamento,
+    dados: agendamento_service.FichaAgendamentoPublico,
     db: Session = Depends(get_db),
 ):
     empresa = (
@@ -165,10 +165,13 @@ def confirmar_agendamento(
         empresa=empresa,
     )
 
-    return agendamento_service.criar_novo_agendamento(
-        db=db,
-        tenant_slug=tenant_slug,
-        dados=dados,
+    return (
+        agendamento_service
+        .criar_novo_agendamento_publico(
+            db=db,
+            tenant_slug=tenant_slug,
+            dados=dados,
+        )
     )
 
 

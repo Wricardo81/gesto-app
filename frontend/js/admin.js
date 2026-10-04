@@ -2119,27 +2119,63 @@ function abrirAtalhoDashboardAdmin(secaoId, campoId = null, mensagem = null) {
     }, 180);
 }
 
-function mostrarSecaoAdmin(secaoId) {
-    const secoes = document.querySelectorAll(".secao-admin");
+function atualizarSemanticaNavegacaoAdmin(secaoId) {
     const botoes = document.querySelectorAll(".admin-tab");
 
+    botoes.forEach((botao) => {
+        const ativa = botao.dataset.secao === secaoId;
+
+        botao.classList.toggle("ativa", ativa);
+
+        if (ativa) {
+            botao.setAttribute("aria-current", "page");
+        } else {
+            botao.removeAttribute("aria-current");
+        }
+
+        const destinoId = botao.dataset.secao;
+
+        if (destinoId) {
+            botao.setAttribute(
+                "aria-controls",
+                destinoId
+            );
+        }
+    });
+}
+
+
+function mostrarSecaoAdmin(secaoId) {
+    const secoes = document.querySelectorAll(".secao-admin");
+
     secoes.forEach((secao) => {
+        const ativa = secao.id === secaoId;
+
         secao.classList.toggle(
             "ativa",
-            secao.id === secaoId
+            ativa
+        );
+
+        secao.setAttribute(
+            "aria-hidden",
+            String(!ativa)
         );
     });
 
-    if (window.innerWidth <= 900) {
-      document.body.classList.remove("admin-menu-aberto");
+    atualizarSemanticaNavegacaoAdmin(secaoId);
+
+    if (window.innerWidth <= 1100) {
+        document.body.classList.add(
+            "admin-sidebar-retraida"
+        );
+
+        if (
+            typeof window.fecharSidebarAdmin
+            === "function"
+        ) {
+            window.fecharSidebarAdmin();
+        }
     }
-
-    botoes.forEach((botao) => {
-        botao.classList.toggle(
-            "ativa",
-            botao.dataset.secao === secaoId
-        );
-    });
 
     localStorage.setItem(
         "gesto_admin_secao_ativa",
@@ -2158,12 +2194,82 @@ function mostrarSecaoAdmin(secaoId) {
     });
 
     carregarDadosDaSecaoAdmin(secaoId);
+}
 
+
+function obterBotoesNavegacaoAdminVisiveis() {
+    return Array.from(
+        document.querySelectorAll(".admin-tab")
+    ).filter((botao) => (
+        !botao.hidden
+        && !botao.disabled
+        && botao.offsetParent !== null
+    ));
+}
+
+
+function tratarTecladoNavegacaoAdmin(evento) {
+    const teclasPermitidas = [
+        "ArrowDown",
+        "ArrowUp",
+        "Home",
+        "End",
+    ];
+
+    if (!teclasPermitidas.includes(evento.key)) {
+        return;
+    }
+
+    const botaoAtual = evento.target.closest(
+        ".admin-tab"
+    );
+
+    if (!botaoAtual) {
+        return;
+    }
+
+    const botoes = obterBotoesNavegacaoAdminVisiveis();
+
+    if (!botoes.length) {
+        return;
+    }
+
+    const indiceAtual = botoes.indexOf(botaoAtual);
+
+    if (indiceAtual < 0) {
+        return;
+    }
+
+    evento.preventDefault();
+
+    let proximoIndice = indiceAtual;
+
+    if (evento.key === "ArrowDown") {
+        proximoIndice =
+            (indiceAtual + 1) % botoes.length;
+    }
+
+    if (evento.key === "ArrowUp") {
+        proximoIndice =
+            (indiceAtual - 1 + botoes.length)
+            % botoes.length;
+    }
+
+    if (evento.key === "Home") {
+        proximoIndice = 0;
+    }
+
+    if (evento.key === "End") {
+        proximoIndice = botoes.length - 1;
+    }
+
+    botoes[proximoIndice].focus();
 }
 
 
 function inicializarNavegacaoAdmin() {
     const botoes = document.querySelectorAll(".admin-tab");
+    const menu = document.getElementById("admin-tabs");
 
     if (!listenersNavegacaoAdminRegistrados) {
         botoes.forEach((botao) => {
@@ -2171,6 +2277,13 @@ function inicializarNavegacaoAdmin() {
                 mostrarSecaoAdmin(botao.dataset.secao);
             });
         });
+
+        if (menu) {
+            menu.addEventListener(
+                "keydown",
+                tratarTecladoNavegacaoAdmin
+            );
+        }
 
         listenersNavegacaoAdminRegistrados = true;
     }
@@ -14844,6 +14957,10 @@ function criarEstruturaFilaEsperaAdmin() {
         botao.type = "button";
         botao.className = "admin-tab admin-nav-item";
         botao.dataset.secao = "secao-fila-espera";
+        botao.setAttribute(
+            "aria-controls",
+            "secao-fila-espera"
+        );
         botao.innerHTML = `
             <span class="admin-nav-icon">⏳</span>
             <span>Fila de espera</span>

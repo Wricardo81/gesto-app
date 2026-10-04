@@ -13132,3 +13132,605 @@ button:focus-visible {
         transform: none;
     }
 }
+
+/* =========================================================
+   ADMIN DASHBOARD V2 - PRIMEIRA DOBRA
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   HERO
+   --------------------------------------------------------- */
+
+#secao-dashboard .dashboard-pro-hero {
+    position: relative;
+
+    padding:
+        15px 17px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.15);
+
+    border-radius:
+        17px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(15, 23, 42, 0.94),
+            rgba(10, 25, 47, 0.78)
+        );
+
+    box-shadow:
+        0 12px 30px
+        rgba(2, 8, 23, 0.16);
+
+    overflow:
+        hidden;
+}
+
+
+#secao-dashboard .dashboard-pro-hero::before {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    width:
+        150px;
+
+    height:
+        150px;
+
+    top:
+        -105px;
+
+    left:
+        -60px;
+
+    border-radius:
+        50%;
+
+    background:
+        rgba(100, 255, 218, 0.08);
+
+    filter:
+        blur(4px);
+
+    pointer-events:
+        none;
+}
+
+
+#secao-dashboard .dashboard-pro-hero > * {
+    position:
+        relative;
+
+    z-index:
+        1;
+}
+
+
+#secao-dashboard .dashboard-pro-kicker {
+    margin-bottom:
+        4px;
+
+    font-size:
+        9px;
+
+    letter-spacing:
+        0.12em;
+
+    opacity:
+        0.86;
+}
+
+
+#secao-dashboard .dashboard-pro-hero h2 {
+    margin:
+        0 0 3px;
+
+    font-size:
+        clamp(19px, 1.8vw, 24px);
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+#secao-dashboard .dashboard-pro-hero p {
+    max-width:
+        560px;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.4;
+
+    color:
+        #94A3B8;
+}
+
+
+/* ---------------------------------------------------------
+   ACOES DO HERO
+   --------------------------------------------------------- */
+
+#secao-dashboard .dashboard-pro-actions {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        7px;
+
+    flex-wrap:
+        nowrap;
+}
+
+
+#secao-dashboard .dashboard-pro-actions button {
+    min-height:
+        34px;
+
+    height:
+        34px;
+
+    padding:
+        0 12px;
+
+    border-radius:
+        11px;
+
+    font-size:
+        11px;
+
+    box-shadow:
+        none;
+}
+
+
+#secao-dashboard
+.dashboard-pro-actions
+button:not(.secundario) {
+    border:
+        1px solid rgba(100, 255, 218, 0.28);
+
+    background:
+        rgba(100, 255, 218, 0.13);
+
+    color:
+        #64FFDA;
+}
+
+
+#secao-dashboard
+.dashboard-pro-actions
+button.secundario {
+    border:
+        1px solid rgba(148, 163, 184, 0.16);
+
+    background:
+        rgba(148, 163, 184, 0.055);
+
+    color:
+        #CBD5E1;
+}
+
+
+/* ---------------------------------------------------------
+   OPERACAO DO DIA
+   --------------------------------------------------------- */
+
+#secao-dashboard .dashboard-hoje-card {
+    padding:
+        14px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius:
+        17px;
+
+    background:
+        rgba(15, 23, 42, 0.72);
+
+    box-shadow:
+        0 10px 26px
+        rgba(2, 8, 23, 0.12);
+}
+
+
+#secao-dashboard .dashboard-hoje-topo {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        12px;
+
+    margin-bottom:
+        9px;
+}
+
+
+#secao-dashboard
+.dashboard-hoje-topo
+> div
+> span {
+    font-size:
+        9px;
+
+    font-weight:
+        850;
+
+    letter-spacing:
+        0.1em;
+
+    text-transform:
+        uppercase;
+
+    color:
+        #64FFDA;
+}
+
+
+#secao-dashboard .dashboard-hoje-topo h3 {
+    margin:
+        2px 0 0;
+
+    font-size:
+        15px;
+
+    line-height:
+        1.2;
+}
+
+
+#secao-dashboard .dashboard-hoje-topo small {
+    font-size:
+        10px;
+
+    color:
+        #64748B;
+}
+
+
+/* ---------------------------------------------------------
+   METRICAS DO DIA
+   --------------------------------------------------------- */
+
+#secao-dashboard .dashboard-hoje-grid {
+    gap:
+        7px;
+}
+
+
+#secao-dashboard .dashboard-hoje-grid > div {
+    position:
+        relative;
+
+    min-height:
+        72px;
+
+    padding:
+        10px 11px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius:
+        12px;
+
+    background:
+        rgba(2, 8, 23, 0.26);
+
+    overflow:
+        hidden;
+}
+
+
+#secao-dashboard
+.dashboard-hoje-grid
+> div::after {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    left:
+        0;
+
+    right:
+        0;
+
+    bottom:
+        0;
+
+    height:
+        2px;
+
+    opacity:
+        0.55;
+
+    background:
+        linear-gradient(
+            90deg,
+            #64FFDA,
+            transparent 72%
+        );
+}
+
+
+#secao-dashboard .dashboard-hoje-grid span {
+    display:
+        block;
+
+    font-size:
+        10px;
+
+    line-height:
+        1.25;
+
+    color:
+        #94A3B8;
+}
+
+
+#secao-dashboard .dashboard-hoje-grid strong {
+    display:
+        block;
+
+    margin-top:
+        5px;
+
+    font-size:
+        clamp(18px, 1.8vw, 23px);
+
+    line-height:
+        1.05;
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+/* ---------------------------------------------------------
+   ATALHOS OPERACIONAIS
+   --------------------------------------------------------- */
+
+#secao-dashboard .dashboard-acoes-card {
+    padding:
+        13px 14px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius:
+        16px;
+
+    background:
+        rgba(15, 23, 42, 0.58);
+}
+
+
+#secao-dashboard .dashboard-acoes-topo {
+    margin-bottom:
+        8px;
+}
+
+
+#secao-dashboard .dashboard-acoes-topo h3 {
+    font-size:
+        14px;
+}
+
+
+#secao-dashboard .dashboard-acoes-grid {
+    gap:
+        7px;
+}
+
+
+#secao-dashboard .dashboard-acoes-grid button {
+    min-height:
+        52px;
+
+    padding:
+        9px 11px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius:
+        11px;
+
+    background:
+        rgba(2, 8, 23, 0.25);
+
+    transition:
+        border-color 160ms ease,
+        background-color 160ms ease,
+        transform 160ms ease;
+}
+
+
+#secao-dashboard
+.dashboard-acoes-grid
+button:hover {
+    border-color:
+        rgba(100, 255, 218, 0.30);
+
+    background:
+        rgba(100, 255, 218, 0.055);
+
+    transform:
+        translateY(-1px);
+}
+
+
+#secao-dashboard
+.dashboard-acoes-grid
+button span {
+    font-size:
+        9px;
+
+    letter-spacing:
+        0.06em;
+
+    text-transform:
+        uppercase;
+}
+
+
+#secao-dashboard
+.dashboard-acoes-grid
+button strong {
+    margin-top:
+        3px;
+
+    font-size:
+        11px;
+}
+
+
+/* ---------------------------------------------------------
+   INSIGHT
+   --------------------------------------------------------- */
+
+#secao-dashboard .dashboard-insight-card {
+    padding:
+        10px 13px;
+
+    border-radius:
+        13px;
+}
+
+
+/* ---------------------------------------------------------
+   METRICAS SECUNDARIAS
+   --------------------------------------------------------- */
+
+#secao-dashboard
+.dashboard-grid-pro
+.metric-card {
+    min-height:
+        94px;
+
+    padding:
+        11px 12px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius:
+        13px;
+
+    background:
+        rgba(15, 23, 42, 0.60);
+}
+
+
+#secao-dashboard .metric-card p {
+    font-size:
+        10px;
+}
+
+
+#secao-dashboard .metric-card strong {
+    margin:
+        5px 0 2px;
+
+    font-size:
+        clamp(18px, 1.8vw, 23px);
+}
+
+
+#secao-dashboard .metric-card small {
+    font-size:
+        9px;
+
+    line-height:
+        1.3;
+}
+
+
+/* ---------------------------------------------------------
+   RESPONSIVIDADE
+   --------------------------------------------------------- */
+
+@media (max-width: 980px) {
+
+    #secao-dashboard .dashboard-pro-hero {
+        gap:
+            12px;
+    }
+
+    #secao-dashboard .dashboard-pro-actions {
+        flex-wrap:
+            wrap;
+    }
+}
+
+
+@media (max-width: 640px) {
+
+    #secao-dashboard .dashboard-pro-hero {
+        padding:
+            13px;
+    }
+
+    #secao-dashboard .dashboard-pro-actions {
+        width:
+            100%;
+    }
+
+    #secao-dashboard .dashboard-pro-actions button {
+        flex:
+            1 1 auto;
+    }
+
+    #secao-dashboard .dashboard-hoje-topo {
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+        gap:
+            3px;
+    }
+
+    #secao-dashboard .dashboard-hoje-grid > div {
+        min-height:
+            66px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #secao-dashboard
+    .dashboard-acoes-grid
+    button {
+        transition:
+            none !important;
+    }
+
+    #secao-dashboard
+    .dashboard-acoes-grid
+    button:hover {
+        transform:
+            none;
+    }
+}

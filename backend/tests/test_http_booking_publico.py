@@ -157,6 +157,19 @@ def url_horarios(data_alvo):
     )
 
 
+def url_horarios_por_ids(
+    data_alvo,
+    servico_id=1,
+    profissional_id=1,
+):
+    return (
+        "/api/tenant-booking/horarios/"
+        f"{data_alvo.isoformat()}/"
+        f"servicos/{servico_id}/"
+        f"profissionais/{profissional_id}"
+    )
+
+
 def payload_agendamento(
     data_alvo,
     horario,
@@ -189,6 +202,215 @@ def payload_agendamento(
         "aceita_promocoes_whatsapp":
             False,
     }
+
+
+def test_horarios_por_ids_usam_dados_reais_do_banco(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    db = Session()
+
+    try:
+        servico = (
+            db.query(models.ServicoBarbearia)
+            .filter(
+                models.ServicoBarbearia.barbearia_slug
+                == "tenant-booking",
+                models.ServicoBarbearia.nome
+                == "Corte",
+            )
+            .first()
+        )
+
+        profissional = (
+            db.query(models.Profissional)
+            .filter(
+                models.Profissional.barbearia_slug
+                == "tenant-booking",
+                models.Profissional.nome
+                == "Ana",
+            )
+            .first()
+        )
+
+        servico.duracao = 60
+        db.commit()
+
+        servico_id = servico.id
+        profissional_id = profissional.id
+    finally:
+        db.close()
+
+    resposta = client.get(
+        url_horarios_por_ids(
+            data_alvo,
+            servico_id,
+            profissional_id,
+        )
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    assert dados["servico_id"] == servico_id
+    assert dados["profissional_id"] == profissional_id
+
+    horarios = dados["horarios_disponiveis"]
+
+    assert "09:00" in horarios
+
+
+def test_horarios_por_ids_recusam_servico_inexistente(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    resposta = client.get(
+        url_horarios_por_ids(
+            data_alvo,
+            servico_id=999999,
+            profissional_id=1,
+        )
+    )
+
+    assert resposta.status_code == 404
+
+
+def test_horarios_por_ids_recusam_profissional_inexistente(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    db = Session()
+
+    try:
+        servico = (
+            db.query(models.ServicoBarbearia)
+            .filter(
+                models.ServicoBarbearia.barbearia_slug
+                == "tenant-booking"
+            )
+            .first()
+        )
+
+        servico_id = servico.id
+    finally:
+        db.close()
+
+    resposta = client.get(
+        url_horarios_por_ids(
+            data_alvo,
+            servico_id=servico_id,
+            profissional_id=999999,
+        )
+    )
+
+    assert resposta.status_code == 404
+
+
+def test_horarios_por_ids_recusam_profissional_nao_apto(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    db = Session()
+
+    try:
+        servico = (
+            db.query(models.ServicoBarbearia)
+            .filter(
+                models.ServicoBarbearia.barbearia_slug
+                == "tenant-booking"
+            )
+            .first()
+        )
+
+        outro = models.Profissional(
+            barbearia_slug="tenant-booking",
+            nome="Bruno",
+        )
+
+        db.add(outro)
+        db.commit()
+        db.refresh(outro)
+
+        servico_id = servico.id
+        profissional_id = outro.id
+    finally:
+        db.close()
+
+    resposta = client.get(
+        url_horarios_por_ids(
+            data_alvo,
+            servico_id,
+            profissional_id,
+        )
+    )
+
+    assert resposta.status_code == 409
+
+
+def test_disponibilidade_prefere_servico_id_do_agendamento(
+    ambiente_booking_publico,
+):
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    db = Session()
+
+    try:
+        servico_longo = models.ServicoBarbearia(
+            barbearia_slug="tenant-booking",
+            nome="Servico Longo",
+            preco=100,
+            duracao=60,
+        )
+
+        db.add(servico_longo)
+        db.flush()
+
+        db.add(
+            models.Agendamento(
+                barbearia_slug="tenant-booking",
+                cliente_nome="Cliente Estrutural",
+                telefone_cliente="81977777777",
+                servico="Corte",
+                servico_id=servico_longo.id,
+                profissional="Ana",
+                data=data_alvo,
+                horario="09:00",
+                valor=100,
+                status="confirmado",
+            )
+        )
+
+        db.commit()
+
+        resultado = (
+            agendamento_service
+            .obter_horarios_disponiveis(
+                db=db,
+                tenant_slug="tenant-booking",
+                data_agendamento=data_alvo.isoformat(),
+                duracao_minutos=30,
+                profissional_nome="Ana",
+            )
+        )
+    finally:
+        db.close()
+
+    assert "09:00" not in resultado["horarios_disponiveis"]
+    assert "09:30" not in resultado["horarios_disponiveis"]
+    assert "10:00" in resultado["horarios_disponiveis"]
 
 
 def test_horario_livre_aparece_na_disponibilidade(

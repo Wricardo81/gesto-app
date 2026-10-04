@@ -441,6 +441,80 @@ def reagendar_agendamento_existente(
     return agendamento
 
 
+
+def obter_horarios_disponiveis_por_ids(
+    db: Session,
+    tenant_slug: str,
+    data_agendamento: str,
+    servico_id: int,
+    profissional_id: int,
+):
+    servico = (
+        db.query(models.ServicoBarbearia)
+        .filter(
+            models.ServicoBarbearia.id == servico_id,
+            models.ServicoBarbearia.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not servico:
+        raise HTTPException(
+            status_code=404,
+            detail="Servico nao encontrado.",
+        )
+
+    profissional = (
+        db.query(models.Profissional)
+        .filter(
+            models.Profissional.id == profissional_id,
+            models.Profissional.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not profissional:
+        raise HTTPException(
+            status_code=404,
+            detail="Profissional nao encontrado.",
+        )
+
+    profissional_apto = (
+        servico_profissional_service
+        .profissional_pode_executar_servico(
+            db=db,
+            tenant_slug=tenant_slug,
+            servico_id=servico.id,
+            profissional_id=profissional.id,
+        )
+    )
+
+    if not profissional_apto:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Este profissional nao executa "
+                "o servico selecionado."
+            ),
+        )
+
+    resultado = obter_horarios_disponiveis(
+        db=db,
+        tenant_slug=tenant_slug,
+        data_agendamento=data_agendamento,
+        duracao_minutos=servico.duracao,
+        profissional_nome=profissional.nome,
+    )
+
+    return {
+        **resultado,
+        "servico_id": servico.id,
+        "profissional_id": profissional.id,
+    }
+
+
 def obter_horarios_disponiveis(
     db: Session,
     tenant_slug: str,
@@ -528,16 +602,37 @@ def obter_horarios_disponiveis(
     intervalos_ocupados = []
 
     for agendamento in agendamentos:
-        servico = (
-            db.query(models.ServicoBarbearia)
-            .filter(
-                models.ServicoBarbearia.barbearia_slug == tenant_slug,
-                models.ServicoBarbearia.nome == agendamento.servico,
-            )
-            .first()
-        )
+        servico = None
 
-        duracao_ocupada = servico.duracao if servico else 30
+        if agendamento.servico_id is not None:
+            servico = (
+                db.query(models.ServicoBarbearia)
+                .filter(
+                    models.ServicoBarbearia.id
+                    == agendamento.servico_id,
+                    models.ServicoBarbearia.barbearia_slug
+                    == tenant_slug,
+                )
+                .first()
+            )
+
+        if servico is None:
+            servico = (
+                db.query(models.ServicoBarbearia)
+                .filter(
+                    models.ServicoBarbearia.barbearia_slug
+                    == tenant_slug,
+                    models.ServicoBarbearia.nome
+                    == agendamento.servico,
+                )
+                .first()
+            )
+
+        duracao_ocupada = (
+            servico.duracao
+            if servico
+            else 30
+        )
 
         inicio_existente = datetime.strptime(
             agendamento.horario,

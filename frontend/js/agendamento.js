@@ -1297,8 +1297,8 @@ async function buscarHorariosLivres() {
             const url =
                 `/api/${encodeURIComponent(tenantSlug)}`
                 + `/horarios/${encodeURIComponent(reserva.data)}`
-                + `/${encodeURIComponent(reserva.servico.duracao)}`
-                + `/${encodeURIComponent(reserva.profissional.nome)}`;
+                + `/servicos/${encodeURIComponent(reserva.servico.id)}`
+                + `/profissionais/${encodeURIComponent(reserva.profissional.id)}`;
     
             const dados = await apiRequest(url);
 

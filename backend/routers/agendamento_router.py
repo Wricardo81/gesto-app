@@ -95,6 +95,49 @@ def consultar_horarios_livres(
         profissional_nome=profissional,
     )
 
+@router.get(
+    "/api/{tenant_slug}/horarios/{data}/"
+    "servicos/{servico_id}/"
+    "profissionais/{profissional_id}"
+)
+def consultar_horarios_livres_por_ids(
+    tenant_slug: str,
+    data: str,
+    servico_id: int,
+    profissional_id: int,
+    db: Session = Depends(get_db),
+):
+    empresa = (
+        db.query(models.Barbearia)
+        .filter(
+            models.Barbearia.slug == tenant_slug
+        )
+        .first()
+    )
+
+    if not empresa:
+        raise HTTPException(
+            status_code=404,
+            detail="Estabelecimento nao encontrado.",
+        )
+
+    validar_empresa_pode_operar(
+        db=db,
+        empresa=empresa,
+    )
+
+    return (
+        agendamento_service
+        .obter_horarios_disponiveis_por_ids(
+            db=db,
+            tenant_slug=tenant_slug,
+            data_agendamento=data,
+            servico_id=servico_id,
+            profissional_id=profissional_id,
+        )
+    )
+
+
 # ==========================================
 # 2. ROTA PÚBLICA: CRIAR AGENDAMENTO
 # ==========================================

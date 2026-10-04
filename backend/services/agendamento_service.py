@@ -174,6 +174,7 @@ def criar_novo_agendamento(
         barbearia_slug=tenant_slug,
         cliente_nome=dados.cliente_nome,
         servico=servico.nome,
+        servico_id=servico.id,
         data=data_formatada,
         horario=dados.horario,
         valor=servico.preco,
@@ -199,6 +200,7 @@ def criar_novo_agendamento(
         "cliente_nome": novo_agendamento.cliente_nome,
         "telefone_cliente": novo_agendamento.telefone_cliente,
         "servico": novo_agendamento.servico,
+        "servico_id": novo_agendamento.servico_id,
         "profissional": novo_agendamento.profissional,
         "data": (
             novo_agendamento.data.isoformat()

@@ -10942,3 +10942,488 @@ input {
         margin-inline: 0;
     }
 }
+
+
+/* Gestao comercial do cardapio de servicos */
+
+.card-servico-admin {
+    position: relative;
+    overflow: hidden;
+    padding: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 22px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 23, 42, 0.94),
+            rgba(15, 23, 42, 0.72)
+        );
+    box-shadow:
+        0 18px 45px rgba(2, 6, 23, 0.18);
+}
+
+.topo-card-servico-admin {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.rotulo-card-servico-admin {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+.nome-card-servico-admin {
+    display: block;
+    font-size: 1.15rem;
+    line-height: 1.3;
+}
+
+.acoes-card-servico-admin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.btn-perigo-servico-admin {
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    background: rgba(127, 29, 29, 0.18);
+    color: #fecaca;
+}
+
+.btn-perigo-servico-admin:hover {
+    border-color: rgba(248, 113, 113, 0.52);
+    background: rgba(127, 29, 29, 0.32);
+}
+
+.metricas-card-servico-admin {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(120px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.metricas-card-servico-admin > div {
+    padding: 12px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 16px;
+    background: rgba(2, 6, 23, 0.22);
+}
+
+.metricas-card-servico-admin span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.76rem;
+    opacity: 0.66;
+}
+
+.metricas-card-servico-admin strong {
+    font-size: 1rem;
+}
+
+.editor-servico-admin {
+    margin: 14px 0;
+    padding: 14px;
+    border: 1px solid rgba(100, 255, 218, 0.2);
+    border-radius: 16px;
+    background: rgba(2, 6, 23, 0.34);
+}
+
+.editor-servico-admin[hidden] {
+    display: none;
+}
+
+.editor-servico-grid-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(180px, 2fr)
+        minmax(120px, 1fr)
+        minmax(120px, 1fr);
+    gap: 10px;
+}
+
+.editor-servico-grid-admin label {
+    display: grid;
+    gap: 6px;
+}
+
+.editor-servico-grid-admin label > span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    opacity: 0.72;
+}
+
+.editor-servico-admin small {
+    display: block;
+    margin-top: 10px;
+    opacity: 0.68;
+}
+
+.acoes-editor-servico-admin {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.profissional-servico-linha-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(150px, 1fr)
+        minmax(170px, 1fr);
+    gap: 8px;
+    align-items: stretch;
+}
+
+.profissional-servico-linha-admin
+.opcao-vinculo-servico-admin {
+    margin: 0;
+}
+
+.comissao-profissional-servico-admin {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    padding: 9px 10px;
+    border: 1px solid rgba(100, 255, 218, 0.14);
+    border-radius: 12px;
+    background: rgba(10, 25, 47, 0.34);
+}
+
+.comissao-profissional-servico-admin > span {
+    font-size: 0.7rem;
+    opacity: 0.62;
+}
+
+.comissao-profissional-servico-admin > strong {
+    font-size: 0.82rem;
+}
+
+.btn-link-servico-admin {
+    width: fit-content;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.76rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .topo-card-servico-admin {
+        flex-direction: column;
+    }
+
+    .acoes-card-servico-admin {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .acoes-card-servico-admin button {
+        flex: 1;
+    }
+
+    .editor-servico-grid-admin {
+        grid-template-columns: 1fr;
+    }
+
+    .profissional-servico-linha-admin {
+        grid-template-columns: 1fr;
+    }
+
+    .acoes-editor-servico-admin {
+        flex-direction: column-reverse;
+    }
+
+    .acoes-editor-servico-admin button {
+        width: 100%;
+    }
+}
+
+
+/* Refinamento visual do cardapio de servicos */
+
+.card-servico-admin,
+.card-servico-admin * {
+    box-sizing: border-box;
+}
+
+.card-servico-admin {
+    overflow: hidden;
+    min-width: 0;
+}
+
+.topo-card-servico-admin {
+    min-width: 0;
+}
+
+.topo-card-servico-admin > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.nome-card-servico-admin {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.rotulo-card-servico-admin,
+.metricas-card-servico-admin span,
+.editor-servico-grid-admin label > span {
+    color: rgba(226, 232, 240, 0.78);
+    opacity: 1;
+}
+
+.metricas-card-servico-admin strong {
+    color: #f8fafc;
+}
+
+.servico-profissionais-admin {
+    overflow: hidden;
+    min-width: 0;
+    color: #e2e8f0;
+}
+
+.cabecalho-vinculo-servico-admin {
+    min-width: 0;
+}
+
+.cabecalho-vinculo-servico-admin small {
+    min-width: 0;
+    color: #e2e8f0;
+    overflow-wrap: anywhere;
+}
+
+.ajuda-vinculo-servico-admin {
+    color: rgba(226, 232, 240, 0.82);
+    opacity: 1;
+    line-height: 1.45;
+}
+
+.grid-vinculos-servico-admin {
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(
+                min(230px, 100%),
+                1fr
+            )
+        );
+    width: 100%;
+    min-width: 0;
+}
+
+.profissional-servico-linha-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 15px;
+    background: rgba(2, 6, 23, 0.3);
+}
+
+.cabecalho-profissional-servico-admin {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.cabecalho-profissional-servico-admin input {
+    flex: 0 0 auto;
+}
+
+.nome-profissional-servico-admin {
+    min-width: 0;
+    color: #f8fafc;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.comissao-profissional-servico-admin {
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid rgba(100, 255, 218, 0.18);
+    border-radius: 12px;
+    background: rgba(10, 25, 47, 0.55);
+}
+
+.comissao-profissional-servico-admin > span {
+    color: rgba(226, 232, 240, 0.72);
+    opacity: 1;
+}
+
+.comissao-profissional-servico-admin > strong {
+    color: #f8fafc;
+    overflow-wrap: anywhere;
+}
+
+.btn-link-servico-admin {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 4px;
+    color: #64ffda;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.btn-link-servico-admin:hover {
+    color: #ffffff;
+}
+
+.acoes-card-servico-admin {
+    flex: 0 0 auto;
+}
+
+.acoes-card-servico-admin .btn-secundario {
+    color: #e2e8f0;
+    border-color: rgba(148, 163, 184, 0.32);
+    background: rgba(15, 23, 42, 0.7);
+}
+
+.btn-perigo-servico-admin {
+    color: #fecaca;
+    font-weight: 700;
+}
+
+.editor-servico-admin {
+    color: #e2e8f0;
+}
+
+.editor-servico-admin input {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .topo-card-servico-admin {
+        flex-direction: column;
+    }
+
+    .acoes-card-servico-admin {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .metricas-card-servico-admin {
+        grid-template-columns: 1fr;
+    }
+
+    .grid-vinculos-servico-admin {
+        grid-template-columns: 1fr;
+    }
+
+    .acoes-card-servico-admin {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .acoes-card-servico-admin button {
+        width: 100%;
+    }
+}
+
+
+/* Correcao final do seletor de profissionais */
+
+.cabecalho-profissional-servico-admin {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 4px 0;
+}
+
+.cabecalho-profissional-servico-admin input[
+    type="checkbox"
+] {
+    appearance: auto;
+    -webkit-appearance: checkbox;
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    max-height: 18px !important;
+    flex: 0 0 18px;
+    margin: 0;
+    padding: 0;
+    border-radius: 3px;
+    box-shadow: none;
+    cursor: pointer;
+    accent-color: #64ffda;
+}
+
+.nome-profissional-servico-admin {
+    display: block;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    color: #f8fafc;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+}
+
+.profissional-servico-linha-admin {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+}
+
+.grid-vinculos-servico-admin {
+    align-items: start;
+}
+
+/* Duracao de servicos com unidade */
+.duracao-com-unidade-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(118px, 0.55fr);
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.duracao-com-unidade-admin input,
+.duracao-com-unidade-admin select {
+    width: 100%;
+    min-width: 0;
+}
+
+.duracao-com-unidade-admin select {
+    min-height: 44px;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .duracao-com-unidade-admin {
+        grid-template-columns: 1fr;
+    }
+}

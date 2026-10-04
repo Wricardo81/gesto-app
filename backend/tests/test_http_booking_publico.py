@@ -1385,3 +1385,55 @@ def test_reagendamento_publico_recusa_mesma_data_e_horario(
 
     finally:
         db.close()
+
+
+
+def test_booking_publico_persiste_servico_id(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    resposta = client.post(
+        "/api/tenant-booking/agendar",
+        json=payload_agendamento(
+            data_alvo,
+            "11:00",
+        ),
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()
+
+    assert dados["servico_id"] is not None
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(models.Agendamento)
+            .filter(
+                models.Agendamento.id
+                == dados["id"]
+            )
+            .one()
+        )
+
+        servico = (
+            db.query(models.ServicoBarbearia)
+            .filter(
+                models.ServicoBarbearia.barbearia_slug
+                == "tenant-booking",
+                models.ServicoBarbearia.nome
+                == "Corte",
+            )
+            .one()
+        )
+
+        assert agendamento.servico == "Corte"
+        assert agendamento.servico_id == servico.id
+        assert dados["servico_id"] == servico.id
+    finally:
+        db.close()

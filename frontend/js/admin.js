@@ -38,6 +38,8 @@ let carregandoConfiguracaoAdmin = false;
 let carregandoAvisosAdmin = false;
 let carregandoAgendamentosAdmin = false;
 let carregandoServicosAdmin = false;
+let servicosAdminGestaoCache = [];
+let profissionaisAdminGestaoCache = [];
 let carregandoProfissionaisAdmin = false;
 
 let onboardingAdminCarregando = false;
@@ -4643,15 +4645,44 @@ async function salvarProfissionaisServicoAdmin(servicoId) {
     }
 }
 
-function renderizarProfissionaisServicoAdmin(servico, profissionais, profissionaisAptos) {
+function formatarComissaoServicoAdmin(profissional) {
+    const tipo = String(
+        profissional?.comissao_tipo || "nenhuma"
+    ).trim().toLowerCase();
+
+    const valor = Number(
+        profissional?.comissao_valor || 0
+    );
+
+    if (tipo === "percentual") {
+        return `${valor}%`;
+    }
+
+    if (tipo === "valor_fixo") {
+        return `${formatarMoeda(valor)} / atendimento`;
+    }
+
+    return "Sem comiss\u00e3o";
+}
+
+
+function renderizarProfissionaisServicoAdmin(
+    servico,
+    profissionais,
+    profissionaisAptos
+) {
     const aptosIds = new Set(
-        (profissionaisAptos || []).map((profissional) => Number(profissional.id))
+        (profissionaisAptos || []).map(
+            (profissional) => Number(profissional.id)
+        )
     );
 
     if (!profissionais.length) {
         return `
             <div class="servico-profissionais-admin">
-                <small>Nenhum profissional cadastrado ainda.</small>
+                <small>
+                    Nenhum profissional cadastrado ainda.
+                </small>
             </div>
         `;
     }
@@ -4664,37 +4695,74 @@ function renderizarProfissionaisServicoAdmin(servico, profissionais, profissiona
 
     const resumoAptos = servicoRestrito
         ? nomesAptos.join(", ")
-        : "Todos os profissionais cadastrados podem executar este servico.";
+        : "Todos os profissionais cadastrados podem executar este servi\u00e7o.";
 
     const selo = servicoRestrito
         ? '<span class="selo-vinculo-servico-admin restrito">Restrito</span>'
         : '<span class="selo-vinculo-servico-admin livre">Todos executam</span>';
 
     const ajuda = servicoRestrito
-        ? "Somente os profissionais marcados aparecem na agenda publica para este servico."
-        : "Nenhum profissional especifico foi marcado. Por isso, todos aparecem na agenda publica para este servico.";
+        ? "Somente os profissionais marcados aparecem na agenda p\u00fablica para este servi\u00e7o."
+        : "Sem restri\u00e7\u00e3o espec\u00edfica: todos os profissionais aparecem para este servi\u00e7o.";
 
-    const opcoes = profissionais.map((profissional) => {
-        const checked = aptosIds.has(Number(profissional.id)) ? "checked" : "";
+    const opcoes = profissionais.map(
+        (profissional) => {
+            const checked = aptosIds.has(
+                Number(profissional.id)
+            )
+                ? "checked"
+                : "";
 
-        return `
-            <label class="opcao-vinculo-servico-admin">
-                <input
-                    type="checkbox"
-                    value="${profissional.id}"
-                    data-servico-profissional="${servico.id}"
-                    ${checked}
-                >
-                <span>${profissional.nome}</span>
-            </label>
-        `;
-    }).join("");
+            return `
+                <article class="profissional-servico-linha-admin">
+                    <label class="cabecalho-profissional-servico-admin">
+                        <input
+                            type="checkbox"
+                            value="${profissional.id}"
+                            data-servico-profissional="${servico.id}"
+                            ${checked}
+                        >
+
+                        <span class="nome-profissional-servico-admin">
+                            ${escaparHtmlAdmin(
+                                profissional.nome
+                            )}
+                        </span>
+                    </label>
+
+                    <div class="comissao-profissional-servico-admin">
+                        <span>
+                            Comiss\u00e3o do profissional
+                        </span>
+
+                        <strong>
+                            ${formatarComissaoServicoAdmin(
+                                profissional
+                            )}
+                        </strong>
+
+                        <button
+                            type="button"
+                            class="btn-link-servico-admin"
+                            onclick="abrirComissaoProfissionalServicoAdmin(${profissional.id})"
+                        >
+                            Editar comiss\u00e3o
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+    ).join("");
 
     return `
         <div class="servico-profissionais-admin">
             <div class="cabecalho-vinculo-servico-admin">
                 ${selo}
-                <small><strong>Aptos:</strong> ${resumoAptos}</small>
+
+                <small>
+                    <strong>Aptos:</strong>
+                    ${resumoAptos}
+                </small>
             </div>
 
             <small class="ajuda-vinculo-servico-admin">
@@ -4714,6 +4782,125 @@ function renderizarProfissionaisServicoAdmin(servico, profissionais, profissiona
             </button>
         </div>
     `;
+}
+
+
+function abrirComissaoProfissionalServicoAdmin(
+    profissionalId
+) {
+    const profissional = profissionaisAdminGestaoCache.find(
+        (item) => Number(item.id) === Number(profissionalId)
+    );
+
+    if (!profissional) {
+        exibirMensagemAdmin(
+            "Profissional n\u00e3o encontrado."
+        );
+        return;
+    }
+
+    const tipoAtual = String(
+        profissional.comissao_tipo || "nenhuma"
+    );
+
+    const tipoInformado = prompt(
+        [
+            `Comiss\u00e3o global de ${profissional.nome}.`,
+            "",
+            "Informe:",
+            "- nenhuma",
+            "- percentual",
+            "- valor_fixo",
+        ].join("\n"),
+        tipoAtual
+    );
+
+    if (tipoInformado === null) {
+        return;
+    }
+
+    const tipo = String(tipoInformado)
+        .trim()
+        .toLowerCase();
+
+    if (
+        ![
+            "nenhuma",
+            "percentual",
+            "valor_fixo",
+        ].includes(tipo)
+    ) {
+        exibirMensagemAdmin(
+            "Use nenhuma, percentual ou valor_fixo."
+        );
+        return;
+    }
+
+    let valor = 0;
+
+    if (tipo !== "nenhuma") {
+        const valorInformado = prompt(
+            tipo === "percentual"
+                ? "Informe o percentual da comiss\u00e3o:"
+                : "Informe o valor fixo por atendimento:",
+            String(profissional.comissao_valor || 0)
+        );
+
+        if (valorInformado === null) {
+            return;
+        }
+
+        valor = Number(
+            String(valorInformado)
+                .replace(",", ".")
+        );
+
+        if (!Number.isFinite(valor) || valor < 0) {
+            exibirMensagemAdmin(
+                "Informe um valor de comiss\u00e3o v\u00e1lido."
+            );
+            return;
+        }
+    }
+
+    salvarComissaoProfissionalServicoAdmin(
+        profissional.id,
+        tipo,
+        valor
+    );
+}
+
+
+async function salvarComissaoProfissionalServicoAdmin(
+    profissionalId,
+    tipo,
+    valor
+) {
+    try {
+        await apiRequest(
+            `/api/${tenantSlugLogado}/profissionais/${profissionalId}/comissao`,
+            {
+                method: "PUT",
+                auth: true,
+                body: {
+                    comissao_tipo: tipo,
+                    comissao_valor: valor,
+                },
+            }
+        );
+
+        ultimoCarregamentoServicosAdmin = 0;
+
+        await carregarServicos({
+            forcar: true,
+        });
+
+        exibirMensagemPainel(
+            "Comiss\u00e3o do profissional atualizada."
+        );
+    } catch (erro) {
+        tratarErro(erro);
+    }
 }
 
 
@@ -4769,6 +4956,9 @@ async function carregarServicos(opcoes = {}) {
             ? profissionaisResposta
             : profissionaisResposta?.profissionais || [];
 
+        servicosAdminGestaoCache = servicos;
+        profissionaisAdminGestaoCache = profissionais;
+
         if (!servicos.length) {
             area.innerHTML = criarEstadoVazioAdmin({
                 icone: "\u23F3",
@@ -4801,14 +4991,129 @@ async function carregarServicos(opcoes = {}) {
         for (const servico of servicos) {
             const profissionaisAptos = mapaAptos.get(Number(servico.id)) || [];
 
+            const nomeServicoSeguro = escaparHtmlAdmin(
+                servico.nome
+            );
+
             const item = document.createElement("div");
             item.className = "card-servico-admin";
             item.innerHTML = `
-                <div>
-                    <strong>${servico.nome}</strong>
-                    <p>
-                        ${formatarMoeda(servico.preco)} - ${servico.duracao} min
-                    </p>
+                <div class="topo-card-servico-admin">
+                    <div>
+                        <span class="rotulo-card-servico-admin">
+                            Servi\u00e7o
+                        </span>
+
+                        <strong class="nome-card-servico-admin">
+                            ${nomeServicoSeguro}
+                        </strong>
+                    </div>
+
+                    <div class="acoes-card-servico-admin">
+                        <button
+                            type="button"
+                            class="btn-secundario"
+                            onclick="abrirEdicaoServicoAdmin(${servico.id})"
+                        >
+                            Editar servi\u00e7o
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-perigo-servico-admin"
+                            onclick="deletarServico(${servico.id})"
+                        >
+                            Excluir
+                        </button>
+                    </div>
+                </div>
+
+                <div class="metricas-card-servico-admin">
+                    <div>
+                        <span>Pre\u00e7o</span>
+                        <strong>
+                            ${formatarMoeda(servico.preco)}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Dura\u00e7\u00e3o</span>
+                        <strong>
+                            ${formatarDuracaoServicoAdmin(
+                                servico.duracao
+                            )}
+                        </strong>
+                    </div>
+                </div>
+
+                <div
+                    class="editor-servico-admin"
+                    id="editor-servico-${servico.id}"
+                    hidden
+                >
+                    <div class="editor-servico-grid-admin">
+                        <label>
+                            <span>Nome</span>
+                            <input
+                                id="editar-servico-nome-${servico.id}"
+                                type="text"
+                            >
+                        </label>
+
+                        <label>
+                            <span>Pre\u00e7o</span>
+                            <input
+                                id="editar-servico-preco-${servico.id}"
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                            >
+                        </label>
+
+                        <label>
+                            <span>Dura\u00e7\u00e3o</span>
+                            <div class="duracao-com-unidade-admin">
+                                <input
+                                    id="editar-servico-duracao-${servico.id}"
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    inputmode="decimal"
+                                >
+
+                                <select
+                                    id="editar-servico-unidade-${servico.id}"
+                                    onchange="atualizarUnidadeEdicaoServicoAdmin(${servico.id})"
+                                >
+                                    <option value="minutos">Minutos</option>
+                                    <option value="horas">Horas</option>
+                                </select>
+                            </div>
+                        </label>
+                    </div>
+
+                    <small>
+                        Nome e dura\u00e7\u00e3o ficam protegidos enquanto
+                        existirem agendamentos confirmados.
+                        O pre\u00e7o pode ser atualizado normalmente.
+                    </small>
+
+                    <div class="acoes-editor-servico-admin">
+                        <button
+                            type="button"
+                            class="btn-secundario"
+                            onclick="fecharEdicaoServicoAdmin(${servico.id})"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="salvarEdicaoServicoAdmin(${servico.id})"
+                        >
+                            Salvar altera\u00e7\u00f5es
+                        </button>
+                    </div>
                 </div>
 
                 ${renderizarProfissionaisServicoAdmin(
@@ -4816,13 +5121,6 @@ async function carregarServicos(opcoes = {}) {
                     profissionais,
                     profissionaisAptos
                 )}
-
-                <button
-                    type="button"
-                    onclick="deletarServico(${servico.id})"
-                >
-                    Remover
-                </button>
             `;
 
             area.appendChild(item);
@@ -4837,10 +5135,275 @@ async function carregarServicos(opcoes = {}) {
 }
 
 
+
+function formatarDuracaoServicoAdmin(duracaoMinutos) {
+    const total = Number(duracaoMinutos);
+
+    if (!Number.isFinite(total) || total <= 0) {
+        return "-";
+    }
+
+    const minutosTotais = Math.round(total);
+
+    if (minutosTotais < 60) {
+        return `${minutosTotais} min`;
+    }
+
+    const horas = Math.floor(
+        minutosTotais / 60
+    );
+
+    const minutos = minutosTotais % 60;
+
+    if (minutos === 0) {
+        return `${horas}h`;
+    }
+
+    return `${horas}h ${minutos}min`;
+}
+
+
+function converterDuracaoServicoParaMinutosAdmin(
+    valorInformado,
+    unidade
+) {
+    const valor = Number(
+        String(valorInformado ?? "")
+            .trim()
+            .replace(",", ".")
+    );
+
+    if (!Number.isFinite(valor) || valor <= 0) {
+        return null;
+    }
+
+    const minutos = unidade === "horas"
+        ? valor * 60
+        : valor;
+
+    const minutosInteiros = Math.round(minutos);
+
+    if (
+        !Number.isFinite(minutosInteiros)
+        || minutosInteiros <= 0
+    ) {
+        return null;
+    }
+
+    return minutosInteiros;
+}
+
+
+function configurarCampoDuracaoServicoAdmin(
+    input,
+    unidade
+) {
+    if (!input || !unidade) {
+        return;
+    }
+
+    if (unidade.value === "horas") {
+        input.min = "0.01";
+        input.step = "0.01";
+        input.placeholder = "Ex: 1.5";
+        return;
+    }
+
+    input.min = "1";
+    input.step = "1";
+    input.placeholder = "Ex: 30";
+}
+
+
+function atualizarUnidadeNovoServicoAdmin() {
+    configurarCampoDuracaoServicoAdmin(
+        document.getElementById(
+            "novo-servico-duracao"
+        ),
+        document.getElementById(
+            "novo-servico-unidade"
+        )
+    );
+}
+
+
+function atualizarUnidadeEdicaoServicoAdmin(servicoId) {
+    configurarCampoDuracaoServicoAdmin(
+        document.getElementById(
+            `editar-servico-duracao-${servicoId}`
+        ),
+        document.getElementById(
+            `editar-servico-unidade-${servicoId}`
+        )
+    );
+}
+
+
+function abrirEdicaoServicoAdmin(servicoId) {
+    const servico = servicosAdminGestaoCache.find(
+        (item) => Number(item.id) === Number(servicoId)
+    );
+
+    if (!servico) {
+        exibirMensagemAdmin(
+            "Servi\u00e7o n\u00e3o encontrado."
+        );
+        return;
+    }
+
+    const editor = document.getElementById(
+        `editor-servico-${servico.id}`
+    );
+
+    const nome = document.getElementById(
+        `editar-servico-nome-${servico.id}`
+    );
+
+    const preco = document.getElementById(
+        `editar-servico-preco-${servico.id}`
+    );
+
+    const duracao = document.getElementById(
+        `editar-servico-duracao-${servico.id}`
+    );
+
+    const unidadeDuracao = document.getElementById(
+        `editar-servico-unidade-${servico.id}`
+    );
+
+    if (
+        !editor
+        || !nome
+        || !preco
+        || !duracao
+        || !unidadeDuracao
+    ) {
+        return;
+    }
+
+    nome.value = servico.nome || "";
+    preco.value = Number(servico.preco || 0);
+
+    const duracaoMinutos = Number(
+        servico.duracao || 0
+    );
+
+    if (
+        duracaoMinutos >= 60
+        && duracaoMinutos % 15 === 0
+    ) {
+        unidadeDuracao.value = "horas";
+        duracao.value = Number(
+            (duracaoMinutos / 60).toFixed(2)
+        );
+    } else {
+        unidadeDuracao.value = "minutos";
+        duracao.value = duracaoMinutos;
+    }
+
+    configurarCampoDuracaoServicoAdmin(
+        duracao,
+        unidadeDuracao
+    );
+
+    editor.hidden = false;
+    nome.focus();
+}
+
+
+function fecharEdicaoServicoAdmin(servicoId) {
+    const editor = document.getElementById(
+        `editor-servico-${servicoId}`
+    );
+
+    if (editor) {
+        editor.hidden = true;
+    }
+}
+
+
+async function salvarEdicaoServicoAdmin(servicoId) {
+    const nome = String(
+        document.getElementById(
+            `editar-servico-nome-${servicoId}`
+        )?.value || ""
+    ).trim();
+
+    const preco = Number(
+        document.getElementById(
+            `editar-servico-preco-${servicoId}`
+        )?.value || 0
+    );
+
+    const inputDuracao = document.getElementById(
+        `editar-servico-duracao-${servicoId}`
+    );
+
+    const unidadeDuracao = document.getElementById(
+        `editar-servico-unidade-${servicoId}`
+    );
+
+    const duracao = converterDuracaoServicoParaMinutosAdmin(
+        inputDuracao?.value,
+        unidadeDuracao?.value
+    );
+
+    if (
+        !nome
+        || !Number.isFinite(preco)
+        || preco <= 0
+        || !Number.isInteger(duracao)
+        || duracao <= 0
+    ) {
+        exibirMensagemAdmin(
+            "Informe nome, pre\u00e7o positivo e dura\u00e7\u00e3o v\u00e1lida."
+        );
+        return;
+    }
+
+    try {
+        await apiRequest(
+            `/api/${tenantSlugLogado}/servicos/${servicoId}`,
+            {
+                method: "PUT",
+                auth: true,
+                body: {
+                    nome,
+                    preco,
+                    duracao,
+                },
+            }
+        );
+
+        ultimoCarregamentoServicosAdmin = 0;
+
+        await carregarServicos({
+            forcar: true,
+        });
+
+        invalidarSecoesAdmin([
+            "secao-dashboard",
+            "secao-configuracoes",
+            "secao-agenda",
+            "secao-bloqueios-agenda",
+        ]);
+
+        exibirMensagemPainel(
+            "Servi\u00e7o atualizado com sucesso."
+        );
+    } catch (erro) {
+        tratarErro(erro);
+    }
+}
+
+
 async function salvarServico() {
     const inputNome = document.getElementById("novo-servico-nome");
     const inputPreco = document.getElementById("novo-servico-preco");
     const inputDuracao = document.getElementById("novo-servico-duracao");
+    const inputUnidadeDuracao = document.getElementById(
+        "novo-servico-unidade"
+    );
 
     const nome = inputNome.value.trim();
 
@@ -4848,11 +5411,18 @@ async function salvarServico() {
         inputPreco.value.replace(",", ".")
     );
 
-    const duracao = Number(
-        inputDuracao.value
+    const duracao = converterDuracaoServicoParaMinutosAdmin(
+        inputDuracao.value,
+        inputUnidadeDuracao?.value
     );
 
-    if (!nome || preco <= 0 || duracao <= 0) {
+    if (
+        !nome
+        || !Number.isFinite(preco)
+        || preco <= 0
+        || !Number.isInteger(duracao)
+        || duracao <= 0
+    ) {
         exibirMensagemAdmin(
             "Informe um serviço, um preço positivo e uma duração válida."
         );
@@ -4878,6 +5448,15 @@ async function salvarServico() {
         inputPreco.value = "";
         inputDuracao.value = "";
 
+        if (inputUnidadeDuracao) {
+            inputUnidadeDuracao.value = "minutos";
+
+            configurarCampoDuracaoServicoAdmin(
+                inputDuracao,
+                inputUnidadeDuracao
+            );
+        }
+
         await carregarServicos();
         await atualizarResumoAdminAposMudanca();
 
@@ -4899,7 +5478,23 @@ async function salvarServico() {
 
 
 async function deletarServico(id) {
-    if (!confirm("Deseja remover este serviço?")) {
+    const servico = servicosAdminGestaoCache.find(
+        (item) => Number(item.id) === Number(id)
+    );
+
+    const nome = servico?.nome || "este servi\u00e7o";
+
+    const confirmado = confirm(
+        [
+            `Excluir "${nome}" do card\u00e1pio?`,
+            "",
+            "Os atendimentos hist\u00f3ricos ser\u00e3o preservados.",
+            "A exclus\u00e3o ser\u00e1 bloqueada se houver",
+            "agendamentos confirmados para este servi\u00e7o.",
+        ].join("\n")
+    );
+
+    if (!confirmado) {
         return;
     }
 
@@ -4908,18 +5503,28 @@ async function deletarServico(id) {
             `/api/${tenantSlugLogado}/servicos/${id}`,
             {
                 method: "DELETE",
-                auth: true
+                auth: true,
             }
         );
 
-        await carregarServicos();
+        ultimoCarregamentoServicosAdmin = 0;
+
+        await carregarServicos({
+            forcar: true,
+        });
+
         await atualizarResumoAdminAposMudanca();
 
+        invalidarSecoesAdmin([
+            "secao-dashboard",
+            "secao-configuracoes",
+            "secao-agenda",
+            "secao-bloqueios-agenda",
+        ]);
 
         exibirMensagemPainel(
-            "Serviço removido com sucesso."
+            "Servi\u00e7o exclu\u00eddo do card\u00e1pio."
         );
-
     } catch (erro) {
         tratarErro(erro);
     }

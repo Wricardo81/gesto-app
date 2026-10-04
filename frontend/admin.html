@@ -1113,7 +1113,24 @@
 
                         <div class="campo">
                             <label>Duração</label>
-                            <input type="number" id="novo-servico-duracao" placeholder="30" min="1">
+                            <div class="duracao-com-unidade-admin">
+                                <input
+                                    type="number"
+                                    id="novo-servico-duracao"
+                                    placeholder="30"
+                                    min="1"
+                                    step="1"
+                                    inputmode="decimal"
+                                >
+
+                                <select
+                                    id="novo-servico-unidade"
+                                    onchange="atualizarUnidadeNovoServicoAdmin()"
+                                >
+                                    <option value="minutos">Minutos</option>
+                                    <option value="horas">Horas</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 

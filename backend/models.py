@@ -111,6 +111,17 @@ class Agendamento(Base):
     barbearia_slug = Column(String, index=True)
     cliente_nome = Column(String)
     servico = Column(String)
+
+    servico_id = Column(
+        Integer,
+        ForeignKey(
+            "servicos.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
     horario = Column(String)
     data = Column(Date)
     valor = Column(Float)

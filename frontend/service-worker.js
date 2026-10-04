@@ -1,4 +1,4 @@
-const CACHE_NAME = "bitsagenda-os-pwa-v61"; // Atualize a versão do cache conforme necessário
+const CACHE_NAME = "bitsagenda-os-pwa-v62"; // Atualize a versão do cache conforme necessário
 
 const APP_SHELL = [
   "./",
@@ -119,7 +119,7 @@ self.addEventListener("fetch", function (event) {
           return caches.match("./offline.html");
         }
 
-        return caches.match("./offline.html");
+        return Response.error();
       });
     }),
   );

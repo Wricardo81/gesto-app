@@ -100,6 +100,10 @@ class Agendamento(Base):
             "horario",
             name="uq_agendamentos_slot_exato",
         ),
+        UniqueConstraint(
+            "agendamento_origem_id",
+            name="uq_agendamentos_agendamento_origem_id",
+        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)
@@ -126,6 +130,16 @@ class Agendamento(Base):
         DateTime,
         default=lambda: datetime.now(UTC).replace(
             tzinfo=None
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    agendamento_origem_id = Column(
+        Integer,
+        ForeignKey(
+            "agendamentos.id",
+            ondelete="SET NULL",
         ),
         nullable=True,
         index=True,

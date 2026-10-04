@@ -90,6 +90,7 @@ def test_recovery_cria_novo_agendamento(
         db,
         tenant_slug,
         dados,
+        agendamento_origem_id=None,
     ):
         recebido["tenant_slug"] = (
             tenant_slug
@@ -109,6 +110,9 @@ def test_recovery_cria_novo_agendamento(
         recebido["data"] = dados.data
         recebido["horario"] = (
             dados.horario
+        )
+        recebido["agendamento_origem_id"] = (
+            agendamento_origem_id
         )
 
         return {
@@ -177,6 +181,8 @@ def test_recovery_cria_novo_agendamento(
             "2026-09-25",
         "horario":
             "14:30",
+        "agendamento_origem_id":
+            origem.id,
     }
 
     db_session.refresh(origem)
@@ -400,6 +406,124 @@ def test_recovery_rejeita_mesmo_slot(
 
     assert erro.value.status_code == 409
     assert chamado["executado"] is False
+
+
+def test_recovery_rejeita_origem_ja_recuperada(
+    db_session,
+    monkeypatch,
+):
+    origem = criar_origem(
+        db_session,
+        status="cancelado",
+    )
+
+    recovery = models.Agendamento(
+        codigo_publico="recovery-existente",
+        barbearia_slug="tenant-a",
+        cliente_nome="Cliente Recovery",
+        telefone_cliente="81999999999",
+        servico="Corte",
+        profissional="Ana",
+        data=date(2026, 9, 25),
+        horario="14:30",
+        valor=80,
+        status="confirmado",
+        agendamento_origem_id=origem.id,
+    )
+
+    db_session.add(recovery)
+    db_session.commit()
+
+    chamado = {
+        "executado": False,
+    }
+
+    def criar_fake(*args, **kwargs):
+        chamado["executado"] = True
+        return {}
+
+    monkeypatch.setattr(
+        agendamento_router
+        .agendamento_service,
+        "criar_novo_agendamento",
+        criar_fake,
+    )
+
+    with pytest.raises(
+        HTTPException
+    ) as erro:
+        (
+            agendamento_router
+            .criar_agendamento_revenue_recovery_admin(
+                tenant_slug="tenant-a",
+                agendamento_id=origem.id,
+                dados=(
+                    agendamento_router
+                    .CriarAgendamentoRevenueRecoveryAdmin(
+                        data="2026-09-26",
+                        horario="15:00",
+                    )
+                ),
+                db=db_session,
+                _tenant_autorizado="tenant-a",
+                contexto_usuario={
+                    "papel": "gestor",
+                    "permissoes": ["*"],
+                },
+            )
+        )
+
+    assert erro.value.status_code == 409
+    assert chamado["executado"] is False
+
+
+def test_agendamento_origem_id_e_unico(
+    db_session,
+):
+    from sqlalchemy.exc import IntegrityError
+
+    origem = criar_origem(
+        db_session,
+        status="faltou",
+    )
+
+    primeiro = models.Agendamento(
+        codigo_publico="recovery-unique-1",
+        barbearia_slug="tenant-a",
+        cliente_nome="Cliente Recovery",
+        telefone_cliente="81999999999",
+        servico="Corte",
+        profissional="Ana",
+        data=date(2026, 9, 25),
+        horario="14:30",
+        valor=80,
+        status="confirmado",
+        agendamento_origem_id=origem.id,
+    )
+
+    segundo = models.Agendamento(
+        codigo_publico="recovery-unique-2",
+        barbearia_slug="tenant-a",
+        cliente_nome="Cliente Recovery",
+        telefone_cliente="81999999999",
+        servico="Corte",
+        profissional="Ana",
+        data=date(2026, 9, 26),
+        horario="15:00",
+        valor=80,
+        status="confirmado",
+        agendamento_origem_id=origem.id,
+    )
+
+    db_session.add(primeiro)
+    db_session.commit()
+
+    db_session.add(segundo)
+
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+
+    db_session.rollback()
 
 
 def test_rota_recovery_admin_registrada():

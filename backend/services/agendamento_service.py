@@ -26,6 +26,7 @@ def criar_novo_agendamento(
     db: Session,
     tenant_slug: str,
     dados: FichaAgendamento,
+    agendamento_origem_id: int | None = None,
 ):
     empresa = (
         db.query(models.Barbearia)
@@ -181,6 +182,7 @@ def criar_novo_agendamento(
         aceita_lembrete_whatsapp=dados.aceita_lembrete_whatsapp,
         aceita_promocoes_whatsapp=dados.aceita_promocoes_whatsapp,
         status="confirmado",
+        agendamento_origem_id=agendamento_origem_id,
     )
 
     agendamento_salvo = agendamento_repository.salvar_agendamento(

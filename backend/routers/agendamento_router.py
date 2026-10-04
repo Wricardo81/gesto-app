@@ -790,6 +790,26 @@ def criar_agendamento_revenue_recovery_admin(
             ),
         )
 
+    recovery_existente = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+            models.Agendamento.agendamento_origem_id
+            == agendamento_origem.id,
+        )
+        .first()
+    )
+
+    if recovery_existente:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Esta oportunidade ja possui "
+                "um agendamento de recuperacao."
+            ),
+        )
+
     status_origem = str(
         agendamento_origem.status
         or "confirmado"
@@ -871,6 +891,9 @@ def criar_agendamento_revenue_recovery_admin(
             db=db,
             tenant_slug=tenant_slug,
             dados=ficha,
+            agendamento_origem_id=(
+                agendamento_origem.id
+            ),
         )
     )
 

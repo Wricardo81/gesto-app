@@ -13734,3 +13734,388 @@ button strong {
             none;
     }
 }
+
+/* =========================================================
+   ADMIN FINANCE SUMMARY V2
+   Resumo financeiro principal do dashboard
+   ========================================================= */
+
+
+/*
+   Escopo intencionalmente restrito.
+   Nao afeta Revenue Recovery nem Comissoes/Repasses.
+*/
+
+#resumo-financeiro-dashboard {
+    position:
+        relative;
+
+    padding:
+        14px 15px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius:
+        16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(15, 23, 42, 0.72),
+            rgba(10, 25, 47, 0.58)
+        );
+
+    box-shadow:
+        0 10px 26px
+        rgba(2, 8, 23, 0.11);
+
+    overflow:
+        hidden;
+}
+
+
+#resumo-financeiro-dashboard::before {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    top:
+        0;
+
+    left:
+        0;
+
+    width:
+        100%;
+
+    height:
+        1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(100, 255, 218, 0.38),
+            rgba(56, 189, 248, 0.12),
+            transparent
+        );
+
+    pointer-events:
+        none;
+}
+
+
+/* ---------------------------------------------------------
+   CABECALHO
+   --------------------------------------------------------- */
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-topo {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        12px;
+
+    margin-bottom:
+        9px;
+}
+
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-topo
+> div
+> span {
+    display:
+        block;
+
+    margin-bottom:
+        2px;
+
+    color:
+        #64FFDA;
+
+    font-size:
+        9px;
+
+    font-weight:
+        850;
+
+    letter-spacing:
+        0.11em;
+
+    text-transform:
+        uppercase;
+}
+
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-topo h3 {
+    margin:
+        0;
+
+    font-size:
+        14px;
+
+    line-height:
+        1.2;
+
+    letter-spacing:
+        -0.015em;
+}
+
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-topo
+> small {
+    max-width:
+        260px;
+
+    color:
+        #64748B;
+
+    font-size:
+        10px;
+
+    line-height:
+        1.3;
+
+    text-align:
+        right;
+}
+
+
+/* ---------------------------------------------------------
+   GRID
+   --------------------------------------------------------- */
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-grid {
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap:
+        7px;
+}
+
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-grid
+> div {
+    position:
+        relative;
+
+    min-width:
+        0;
+
+    min-height:
+        66px;
+
+    padding:
+        9px 10px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.09);
+
+    border-radius:
+        11px;
+
+    background:
+        rgba(2, 8, 23, 0.24);
+
+    overflow:
+        hidden;
+}
+
+
+/*
+   Separador inferior sutil.
+*/
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-grid
+> div::after {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    left:
+        10px;
+
+    right:
+        10px;
+
+    bottom:
+        0;
+
+    height:
+        2px;
+
+    border-radius:
+        99px;
+
+    opacity:
+        0.42;
+
+    background:
+        linear-gradient(
+            90deg,
+            #64FFDA,
+            transparent
+        );
+}
+
+
+/* ---------------------------------------------------------
+   TIPOGRAFIA DAS METRICAS
+   --------------------------------------------------------- */
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-grid span {
+    display:
+        block;
+
+    color:
+        #94A3B8;
+
+    font-size:
+        9px;
+
+    line-height:
+        1.2;
+}
+
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-grid strong {
+    display:
+        block;
+
+    margin-top:
+        5px;
+
+    color:
+        #F8FAFC;
+
+    font-size:
+        clamp(17px, 1.7vw, 22px);
+
+    line-height:
+        1;
+
+    letter-spacing:
+        -0.02em;
+}
+
+
+/* ---------------------------------------------------------
+   SEMANTICA LEVE
+   --------------------------------------------------------- */
+
+/*
+   Terceiro item atualmente representa cancelados.
+   Mantemos apenas um indicativo visual discreto.
+*/
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-grid
+> div:nth-child(3)::after {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(251, 113, 133, 0.85),
+            transparent
+        );
+}
+
+
+/*
+   Quarto item recebe tom neutro-azulado,
+   sem presumir regra de negocio.
+*/
+
+#resumo-financeiro-dashboard
+.financeiro-resumo-grid
+> div:nth-child(4)::after {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(56, 189, 248, 0.8),
+            transparent
+        );
+}
+
+
+/* ---------------------------------------------------------
+   RESPONSIVIDADE
+   --------------------------------------------------------- */
+
+@media (max-width: 980px) {
+
+    #resumo-financeiro-dashboard
+    .financeiro-resumo-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 640px) {
+
+    #resumo-financeiro-dashboard {
+        padding:
+            12px;
+    }
+
+    #resumo-financeiro-dashboard
+    .financeiro-resumo-topo {
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+        gap:
+            4px;
+    }
+
+    #resumo-financeiro-dashboard
+    .financeiro-resumo-topo
+    > small {
+        max-width:
+            none;
+
+        text-align:
+            left;
+    }
+}
+
+
+@media (max-width: 420px) {
+
+    #resumo-financeiro-dashboard
+    .financeiro-resumo-grid {
+        grid-template-columns:
+            1fr;
+    }
+
+    #resumo-financeiro-dashboard
+    .financeiro-resumo-grid
+    > div {
+        min-height:
+            58px;
+    }
+}

@@ -1174,93 +1174,147 @@
             </aside>
         </section>
 
-        <section id="secao-estoque" class="secao-admin">
-            <div class="admin-card">
-                <div style="display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
-                    <div>
-                        <span style="display: inline-block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72;">
-                            Opera&ccedil;&atilde;o
-                        </span>
+        <section id="secao-estoque" class="secao-admin estoque-admin-section">
 
-                        <h2 style="margin: 0 0 8px;">
-                            Estoque
-                        </h2>
-
-                        <p style="margin: 0; max-width: 680px;">
-                            Controle produtos, entradas, sa&iacute;das e n&iacute;veis m&iacute;nimos
-                            de estoque da empresa.
-                        </p>
-                    </div>
-
-                    <span
-                        style="display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(100, 255, 218, 0.22); font-size: 12px; font-weight: 700;"
-                    >
-                        Sprint 4
+            <section class="estoque-admin-hero admin-card">
+                <div class="estoque-admin-hero-conteudo">
+                    <span class="estoque-admin-kicker">
+                        Opera??o
                     </span>
+
+                    <h2>
+                        Estoque
+                    </h2>
+
+                    <p>
+                        Controle produtos, entradas, sa&iacute;das e n&iacute;veis m&iacute;nimos
+                        de estoque da empresa.
+                    </p>
                 </div>
 
-                <div style="margin-top: 16px;">
+                <div class="estoque-admin-hero-acoes">
+                    <span class="estoque-admin-badge">
+                        Controle operacional
+                    </span>
+
                     <button
                         type="button"
-                        class="btn-add"
+                        class="btn-add estoque-admin-btn-novo"
                         onclick="abrirModalNovoProdutoEstoqueAdmin()"
                     >
+                        <span aria-hidden="true">+</span>
                         Novo produto
                     </button>
                 </div>
-            </div>
+            </section>
 
-            <div
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 16px;"
+
+            <section
+                class="estoque-admin-metricas"
+                aria-label="Resumo do estoque"
             >
-                <div class="admin-card">
-                    <span style="font-size: 13px; opacity: 0.72;">
-                        Produtos cadastrados
-                    </span>
-                    <strong id="estoque-total-produtos-admin" style="display: block; margin-top: 8px; font-size: 28px;">&mdash;</strong>
-                    <small style="display: block; margin-top: 8px; opacity: 0.65;">
+                <article class="admin-card estoque-admin-metrica">
+                    <div class="estoque-admin-metrica-topo">
+                        <span>Produtos cadastrados</span>
+
+                        <span
+                            class="estoque-admin-metrica-icone"
+                            aria-hidden="true"
+                        >
+                            &#9638;
+                        </span>
+                    </div>
+
+                    <strong id="estoque-total-produtos-admin">
+                        &mdash;
+                    </strong>
+
+                    <small>
                         Total de produtos cadastrados no estoque.
                     </small>
-                </div>
+                </article>
 
-                <div class="admin-card">
-                    <span style="font-size: 13px; opacity: 0.72;">
-                        Estoque baixo
-                    </span>
-                    <strong id="estoque-total-alertas-admin" style="display: block; margin-top: 8px; font-size: 28px;">&mdash;</strong>
-                    <small style="display: block; margin-top: 8px; opacity: 0.65;">
+
+                <article
+                    class="admin-card estoque-admin-metrica estoque-admin-metrica-alerta"
+                >
+                    <div class="estoque-admin-metrica-topo">
+                        <span>Estoque baixo</span>
+
+                        <span
+                            class="estoque-admin-metrica-icone"
+                            aria-hidden="true"
+                        >
+                            !
+                        </span>
+                    </div>
+
+                    <strong id="estoque-total-alertas-admin">
+                        &mdash;
+                    </strong>
+
+                    <small>
                         Produtos que exigem aten&ccedil;&atilde;o pelo estoque m&iacute;nimo.
                     </small>
-                </div>
+                </article>
 
-                <div class="admin-card">
-                    <span style="font-size: 13px; opacity: 0.72;">
-                        Movimenta&ccedil;&otilde;es
-                    </span>
-                    <strong id="estoque-total-movimentacoes-admin" style="display: block; margin-top: 8px; font-size: 28px;">&mdash;</strong>
-                    <small style="display: block; margin-top: 8px; opacity: 0.65;">
+
+                <article class="admin-card estoque-admin-metrica">
+                    <div class="estoque-admin-metrica-topo">
+                        <span>Movimenta&ccedil;&otilde;es</span>
+
+                        <span
+                            class="estoque-admin-metrica-icone"
+                            aria-hidden="true"
+                        >
+                            &#8645;
+                        </span>
+                    </div>
+
+                    <strong id="estoque-total-movimentacoes-admin">
+                        &mdash;
+                    </strong>
+
+                    <small>
                         Movimenta&ccedil;&otilde;es registradas no estoque.
                     </small>
+                </article>
+            </section>
+
+
+            <section class="admin-card estoque-admin-gestao">
+                <div class="estoque-admin-gestao-topo">
+                    <div>
+                        <span class="estoque-admin-kicker">
+                            Invent?rio
+                        </span>
+
+                        <h3>
+                            Gest?o de estoque
+                        </h3>
+
+                        <p>
+                            Acompanhe produtos, saldos, alertas e movimenta&ccedil;&otilde;es
+                            do estoque.
+                        </p>
+                    </div>
+
+                    <span class="estoque-admin-status">
+                        Produtos e saldos
+                    </span>
                 </div>
-            </div>
-
-            <div class="admin-card" style="margin-top: 16px;">
-                <h3 style="margin-top: 0;">Gest&atilde;o de estoque</h3>
-
-                <p style="margin-bottom: 16px;">
-                    Acompanhe produtos, saldos, alertas e movimenta&ccedil;&otilde;es do estoque.
-                </p>
 
                 <div
                     id="estoque-lista-admin"
-                    style="min-height: 110px; display: flex; align-items: center; justify-content: center; padding: 24px; border: 1px dashed rgba(136, 146, 176, 0.28); border-radius: 18px; text-align: center; opacity: 0.72;"
+                    class="estoque-admin-lista estoque-admin-lista-carregando"
                 >
                     Carregando dados do estoque...
                 </div>
-            </div>
+            </section>
+
         </section>
 
-                <div
+        <div
             id="modal-novo-produto-estoque-admin"
             class="modal-admin-suporte"
             style="display: none;"

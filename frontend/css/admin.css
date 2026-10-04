@@ -15204,3 +15204,735 @@ tr:last-child td {
             none !important;
     }
 }
+
+/* =========================================================
+   ADMIN STOCK V2 - FATIA 1
+   Estrutura principal, KPIs e area de gestao
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   SECAO
+   --------------------------------------------------------- */
+
+#secao-estoque.estoque-admin-section {
+    display:
+        none;
+
+    gap:
+        12px;
+
+    min-width:
+        0;
+}
+
+
+#secao-estoque.estoque-admin-section.ativa {
+    display:
+        grid;
+}
+
+
+/* ---------------------------------------------------------
+   HERO
+   --------------------------------------------------------- */
+
+#secao-estoque .estoque-admin-hero {
+    position:
+        relative;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        18px;
+
+    margin:
+        0;
+
+    padding:
+        16px 18px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.15);
+
+    border-radius:
+        17px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(15, 23, 42, 0.94),
+            rgba(10, 25, 47, 0.76)
+        );
+
+    box-shadow:
+        0 12px 30px
+        rgba(2, 8, 23, 0.14);
+
+    overflow:
+        hidden;
+}
+
+
+#secao-estoque .estoque-admin-hero::before {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    top:
+        -100px;
+
+    left:
+        -55px;
+
+    width:
+        150px;
+
+    height:
+        150px;
+
+    border-radius:
+        50%;
+
+    background:
+        rgba(100, 255, 218, 0.075);
+
+    pointer-events:
+        none;
+}
+
+
+#secao-estoque .estoque-admin-hero > * {
+    position:
+        relative;
+
+    z-index:
+        1;
+}
+
+
+#secao-estoque .estoque-admin-hero-conteudo {
+    min-width:
+        0;
+}
+
+
+#secao-estoque .estoque-admin-kicker {
+    display:
+        block;
+
+    margin-bottom:
+        4px;
+
+    color:
+        #64FFDA;
+
+    font-size:
+        9px;
+
+    font-weight:
+        850;
+
+    letter-spacing:
+        0.12em;
+
+    text-transform:
+        uppercase;
+}
+
+
+#secao-estoque .estoque-admin-hero h2 {
+    margin:
+        0 0 4px;
+
+    font-size:
+        clamp(20px, 2vw, 25px);
+
+    line-height:
+        1.15;
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+#secao-estoque .estoque-admin-hero p {
+    max-width:
+        610px;
+
+    margin:
+        0;
+
+    color:
+        #94A3B8;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.45;
+}
+
+
+#secao-estoque .estoque-admin-hero-acoes {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        8px;
+
+    flex-shrink:
+        0;
+}
+
+
+#secao-estoque .estoque-admin-badge {
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    min-height:
+        32px;
+
+    padding:
+        0 10px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius:
+        10px;
+
+    background:
+        rgba(148, 163, 184, 0.055);
+
+    color:
+        #94A3B8;
+
+    font-size:
+        10px;
+
+    font-weight:
+        750;
+
+    white-space:
+        nowrap;
+}
+
+
+#secao-estoque .estoque-admin-btn-novo {
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    gap:
+        6px;
+
+    min-height:
+        34px;
+
+    padding:
+        0 12px;
+
+    border-radius:
+        11px;
+
+    box-shadow:
+        none;
+}
+
+
+#secao-estoque
+.estoque-admin-btn-novo
+> span {
+    font-size:
+        17px;
+
+    font-weight:
+        500;
+
+    line-height:
+        1;
+}
+
+
+/* ---------------------------------------------------------
+   KPIs
+   --------------------------------------------------------- */
+
+#secao-estoque .estoque-admin-metricas {
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap:
+        9px;
+}
+
+
+#secao-estoque .estoque-admin-metrica {
+    position:
+        relative;
+
+    min-width:
+        0;
+
+    min-height:
+        100px;
+
+    margin:
+        0;
+
+    padding:
+        13px 14px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius:
+        15px;
+
+    background:
+        rgba(15, 23, 42, 0.64);
+
+    box-shadow:
+        0 8px 22px
+        rgba(2, 8, 23, 0.09);
+
+    overflow:
+        hidden;
+}
+
+
+#secao-estoque .estoque-admin-metrica::after {
+    content:
+        "";
+
+    position:
+        absolute;
+
+    left:
+        14px;
+
+    right:
+        14px;
+
+    bottom:
+        0;
+
+    height:
+        2px;
+
+    border-radius:
+        99px;
+
+    opacity:
+        0.42;
+
+    background:
+        linear-gradient(
+            90deg,
+            #64FFDA,
+            transparent
+        );
+}
+
+
+#secao-estoque
+.estoque-admin-metrica-alerta::after {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(251, 191, 36, 0.95),
+            rgba(248, 113, 113, 0.65),
+            transparent
+        );
+}
+
+
+#secao-estoque
+.estoque-admin-metrica-topo {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        8px;
+}
+
+
+#secao-estoque
+.estoque-admin-metrica-topo
+> span:first-child {
+    color:
+        #94A3B8;
+
+    font-size:
+        10px;
+
+    font-weight:
+        700;
+
+    line-height:
+        1.25;
+}
+
+
+#secao-estoque
+.estoque-admin-metrica-icone {
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    width:
+        26px;
+
+    height:
+        26px;
+
+    flex:
+        0 0 26px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.12);
+
+    border-radius:
+        9px;
+
+    background:
+        rgba(100, 255, 218, 0.05);
+
+    color:
+        #64FFDA;
+
+    font-size:
+        12px;
+
+    font-weight:
+        850;
+}
+
+
+#secao-estoque
+.estoque-admin-metrica-alerta
+.estoque-admin-metrica-icone {
+    border-color:
+        rgba(251, 191, 36, 0.17);
+
+    background:
+        rgba(251, 191, 36, 0.055);
+
+    color:
+        #FBBF24;
+}
+
+
+#secao-estoque .estoque-admin-metrica strong {
+    display:
+        block;
+
+    margin:
+        7px 0 4px;
+
+    color:
+        #F8FAFC;
+
+    font-size:
+        clamp(20px, 2vw, 26px);
+
+    line-height:
+        1;
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+#secao-estoque .estoque-admin-metrica small {
+    display:
+        block;
+
+    color:
+        #64748B;
+
+    font-size:
+        9px;
+
+    line-height:
+        1.35;
+}
+
+
+/* ---------------------------------------------------------
+   GESTAO
+   --------------------------------------------------------- */
+
+#secao-estoque .estoque-admin-gestao {
+    min-width:
+        0;
+
+    margin:
+        0;
+
+    padding:
+        14px 15px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius:
+        16px;
+
+    background:
+        rgba(15, 23, 42, 0.58);
+}
+
+
+#secao-estoque .estoque-admin-gestao-topo {
+    display:
+        flex;
+
+    align-items:
+        flex-start;
+
+    justify-content:
+        space-between;
+
+    gap:
+        14px;
+
+    margin-bottom:
+        10px;
+}
+
+
+#secao-estoque .estoque-admin-gestao h3 {
+    margin:
+        0;
+
+    font-size:
+        14px;
+
+    line-height:
+        1.2;
+}
+
+
+#secao-estoque .estoque-admin-gestao p {
+    margin:
+        4px 0 0;
+
+    color:
+        #94A3B8;
+
+    font-size:
+        10px;
+
+    line-height:
+        1.4;
+}
+
+
+#secao-estoque .estoque-admin-status {
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    min-height:
+        29px;
+
+    padding:
+        0 9px;
+
+    border:
+        1px solid rgba(56, 189, 248, 0.14);
+
+    border-radius:
+        9px;
+
+    background:
+        rgba(56, 189, 248, 0.045);
+
+    color:
+        #7DD3FC;
+
+    font-size:
+        9px;
+
+    font-weight:
+        750;
+
+    white-space:
+        nowrap;
+}
+
+
+/* ---------------------------------------------------------
+   LISTA / ESTADO DE CARREGAMENTO
+   --------------------------------------------------------- */
+
+#secao-estoque .estoque-admin-lista {
+    min-width:
+        0;
+
+    border-radius:
+        13px;
+}
+
+
+#secao-estoque
+.estoque-admin-lista-carregando {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    min-height:
+        96px;
+
+    padding:
+        20px;
+
+    border:
+        1px dashed rgba(136, 146, 176, 0.20);
+
+    color:
+        #64748B;
+
+    text-align:
+        center;
+
+    font-size:
+        11px;
+}
+
+
+/*
+   O JS existente altera display, gap, border e padding
+   quando os produtos chegam. Mantemos esse comportamento
+   nesta fatia para nao tocar na logica de renderizacao.
+*/
+
+
+/* ---------------------------------------------------------
+   RESPONSIVIDADE
+   --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+
+    #secao-estoque .estoque-admin-metricas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    #secao-estoque
+    .estoque-admin-metrica:last-child {
+        grid-column:
+            1 / -1;
+    }
+}
+
+
+@media (max-width: 680px) {
+
+    #secao-estoque .estoque-admin-hero {
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+        padding:
+            14px;
+    }
+
+    #secao-estoque
+    .estoque-admin-hero-acoes {
+        width:
+            100%;
+
+        justify-content:
+            space-between;
+    }
+
+    #secao-estoque
+    .estoque-admin-gestao-topo {
+        flex-direction:
+            column;
+
+        gap:
+            5px;
+    }
+}
+
+
+@media (max-width: 520px) {
+
+    #secao-estoque .estoque-admin-metricas {
+        grid-template-columns:
+            1fr;
+    }
+
+    #secao-estoque
+    .estoque-admin-metrica:last-child {
+        grid-column:
+            auto;
+    }
+
+    #secao-estoque
+    .estoque-admin-hero-acoes {
+        align-items:
+            stretch;
+
+        flex-direction:
+            column;
+    }
+
+    #secao-estoque
+    .estoque-admin-badge,
+    #secao-estoque
+    .estoque-admin-btn-novo {
+        width:
+            100%;
+
+        justify-content:
+            center;
+    }
+}

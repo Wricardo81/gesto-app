@@ -1179,7 +1179,7 @@
             <section class="estoque-admin-hero admin-card">
                 <div class="estoque-admin-hero-conteudo">
                     <span class="estoque-admin-kicker">
-                        Opera??o
+                        Opera&ccedil;&atilde;o
                     </span>
 
                     <h2>
@@ -1286,11 +1286,11 @@
                 <div class="estoque-admin-gestao-topo">
                     <div>
                         <span class="estoque-admin-kicker">
-                            Invent?rio
+                            Invent&aacute;rio
                         </span>
 
                         <h3>
-                            Gest?o de estoque
+                            Gest&atilde;o de estoque
                         </h3>
 
                         <p>
@@ -1316,7 +1316,7 @@
 
         <div
             id="modal-novo-produto-estoque-admin"
-            class="modal-admin-suporte"
+            class="modal-admin-suporte modal-estoque-admin"
             style="display: none;"
         >
             <div
@@ -1324,9 +1324,13 @@
                 onclick="fecharModalNovoProdutoEstoqueAdmin()"
             ></div>
 
-            <div class="modal-admin-suporte-card">
-                <div class="modal-admin-suporte-topo">
+            <div class="modal-admin-suporte-card modal-estoque-admin-card">
+                <div class="modal-admin-suporte-topo modal-estoque-admin-topo">
                     <div>
+                        <span class="modal-estoque-admin-kicker">
+                            INVENT&Aacute;RIO
+                        </span>
+
                         <h2>Novo produto</h2>
                         <p>Cadastre um item para controle de estoque.</p>
                     </div>
@@ -1342,6 +1346,7 @@
 
                 <form
                     id="form-novo-produto-estoque-admin"
+                    class="modal-estoque-admin-form"
                     onsubmit="salvarNovoProdutoEstoqueAdmin(event)"
                 >
                     <div class="form-group">
@@ -1442,7 +1447,7 @@
 
                 <div
             id="modal-movimentacao-estoque-admin"
-            class="modal-admin-suporte"
+            class="modal-admin-suporte modal-estoque-admin"
             style="display: none;"
         >
             <div
@@ -1450,9 +1455,13 @@
                 onclick="fecharModalMovimentacaoEstoqueAdmin()"
             ></div>
 
-            <div class="modal-admin-suporte-card">
+            <div class="modal-admin-suporte-card modal-estoque-admin-card">
                 <div class="modal-admin-suporte-topo">
                     <div>
+                        <span class="modal-estoque-admin-kicker">
+                            MOVIMENTA&Ccedil;&Atilde;O
+                        </span>
+
                         <h2>Movimentar estoque</h2>
 
                         <p id="estoque-movimentacao-produto-admin">
@@ -1461,7 +1470,7 @@
 
                         <small
                             id="estoque-movimentacao-saldo-admin"
-                            style="display: block; margin-top: 6px; opacity: 0.72;"
+                            class="modal-estoque-admin-saldo"
                         >
                             Saldo atual: -
                         </small>
@@ -1478,6 +1487,7 @@
 
                 <form
                     id="form-movimentacao-estoque-admin"
+                    class="modal-estoque-admin-form"
                     onsubmit="salvarMovimentacaoEstoqueAdmin(event)"
                 >
                     <div class="form-group">
@@ -1550,7 +1560,7 @@
 
                 <div
             id="modal-historico-estoque-admin"
-            class="modal-admin-suporte"
+            class="modal-admin-suporte modal-estoque-admin"
             style="display: none;"
         >
             <div
@@ -1559,11 +1569,14 @@
             ></div>
 
             <div
-                class="modal-admin-suporte-card"
-                style="max-width: 820px;"
+                class="modal-admin-suporte-card modal-estoque-admin-card modal-estoque-admin-card-historico"
             >
                 <div class="modal-admin-suporte-topo">
                     <div>
+                        <span class="modal-estoque-admin-kicker">
+                            HIST&Oacute;RICO
+                        </span>
+
                         <h2>Hist&oacute;rico de estoque</h2>
 
                         <p id="estoque-historico-produto-admin">
@@ -1582,20 +1595,9 @@
 
                 <div
                     id="estoque-historico-lista-admin"
-                    style="
-                        display: grid;
-                        gap: 12px;
-                        max-height: 60vh;
-                        overflow-y: auto;
-                    "
+                    class="modal-estoque-historico-lista"
                 >
-                    <div
-                        style="
-                            padding: 24px;
-                            text-align: center;
-                            opacity: 0.72;
-                        "
-                    >
+                    <div class="modal-estoque-historico-vazio">
                         Selecione um produto para visualizar o hist&oacute;rico.
                     </div>
                 </div>

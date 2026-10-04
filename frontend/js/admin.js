@@ -12240,7 +12240,9 @@ function criarElementoEstoqueAdmin(tag, texto = "", className = "") {
 
 
 function renderizarProdutosEstoqueAdmin(produtos = []) {
-    const lista = document.getElementById("estoque-lista-admin");
+    const lista = document.getElementById(
+        "estoque-lista-admin"
+    );
 
     if (!lista) {
         return;
@@ -12248,159 +12250,271 @@ function renderizarProdutosEstoqueAdmin(produtos = []) {
 
     lista.innerHTML = "";
 
-    if (!Array.isArray(produtos) || !produtos.length) {
-        const vazio = criarElementoEstoqueAdmin(
-            "div",
-            "Nenhum produto cadastrado no estoque."
+    lista.className =
+        "estoque-admin-lista estoque-admin-produtos-grid";
+
+    if (
+        !Array.isArray(produtos)
+        || !produtos.length
+    ) {
+        lista.classList.add(
+            "estoque-admin-lista-vazia"
         );
 
-        vazio.style.padding = "24px";
-        vazio.style.textAlign = "center";
-        vazio.style.opacity = "0.72";
+        const vazio = criarElementoEstoqueAdmin(
+            "div"
+        );
+
+        vazio.className =
+            "estoque-admin-estado-vazio";
+
+        vazio.innerHTML = `
+            <span
+                class="estoque-admin-estado-vazio-icone"
+                aria-hidden="true"
+            >
+                &#9638;
+            </span>
+
+            <div>
+                <strong>
+                    Nenhum produto cadastrado
+                </strong>
+
+                <p>
+                    Cadastre seu primeiro produto para
+                    acompanhar saldos, estoque m\u00ednimo
+                    e movimenta\u00e7\u00f5es.
+                </p>
+
+                <button
+                    type="button"
+                    class="btn-add estoque-admin-vazio-acao"
+                    onclick="abrirModalNovoProdutoEstoqueAdmin()"
+                >
+                    + Novo produto
+                </button>
+            </div>
+        `;
 
         lista.appendChild(vazio);
+
         return;
     }
 
-    lista.style.display = "grid";
-    lista.style.gap = "12px";
-    lista.style.alignItems = "stretch";
-    lista.style.justifyContent = "stretch";
-    lista.style.textAlign = "left";
-    lista.style.opacity = "1";
-    lista.style.border = "none";
-    lista.style.padding = "0";
-
     produtos.forEach((produto) => {
-        const card = criarElementoEstoqueAdmin("article");
+        const quantidadeAtual = Number(
+            produto?.quantidade_atual || 0
+        );
 
-        card.style.padding = "16px";
-        card.style.border = "1px solid rgba(136, 146, 176, 0.20)";
-        card.style.borderRadius = "16px";
+        const estoqueMinimo = Number(
+            produto?.estoque_minimo || 0
+        );
 
-        const topo = criarElementoEstoqueAdmin("div");
+        const semEstoque =
+            quantidadeAtual <= 0;
 
-        topo.style.display = "flex";
-        topo.style.justifyContent = "space-between";
-        topo.style.gap = "12px";
-        topo.style.alignItems = "flex-start";
-        topo.style.flexWrap = "wrap";
+        const estoqueBaixo =
+            Boolean(produto?.estoque_baixo);
 
-        const info = criarElementoEstoqueAdmin("div");
+        const card = criarElementoEstoqueAdmin(
+            "article"
+        );
+
+        card.className =
+            "estoque-admin-produto-card";
+
+        if (semEstoque) {
+            card.classList.add(
+                "estoque-admin-produto-card-critico"
+            );
+        } else if (estoqueBaixo) {
+            card.classList.add(
+                "estoque-admin-produto-card-alerta"
+            );
+        }
+
+
+        const topo = criarElementoEstoqueAdmin(
+            "div"
+        );
+
+        topo.className =
+            "estoque-admin-produto-topo";
+
+
+        const info = criarElementoEstoqueAdmin(
+            "div"
+        );
+
+        info.className =
+            "estoque-admin-produto-info";
+
 
         const nome = criarElementoEstoqueAdmin(
             "strong",
             produto?.nome || "Produto sem nome"
         );
 
-        nome.style.display = "block";
+        nome.className =
+            "estoque-admin-produto-nome";
+
 
         const sku = criarElementoEstoqueAdmin(
             "small",
             produto?.sku
-                ? `SKU: ${produto.sku}`
-                : "Sem SKU"
+                ? `SKU ${produto.sku}`
+                : "Sem SKU cadastrado"
         );
 
-        sku.style.display = "block";
-        sku.style.marginTop = "4px";
-        sku.style.opacity = "0.65";
+        sku.className =
+            "estoque-admin-produto-sku";
 
-        info.append(nome, sku);
+
+        info.append(
+            nome,
+            sku
+        );
+
 
         const status = criarElementoEstoqueAdmin(
-            "span",
-            produto?.estoque_baixo
-                ? "Estoque baixo"
-                : "Estoque normal"
+            "span"
         );
 
-        status.style.fontSize = "12px";
-        status.style.fontWeight = "700";
-        status.style.padding = "6px 10px";
-        status.style.borderRadius = "999px";
-        status.style.border = produto?.estoque_baixo
-            ? "1px solid rgba(239, 68, 68, 0.35)"
-            : "1px solid rgba(100, 255, 218, 0.25)";
+        status.className =
+            "estoque-admin-produto-status";
 
-        topo.append(info, status);
+        if (semEstoque) {
+            status.classList.add(
+                "estoque-admin-produto-status-critico"
+            );
 
-        const metricas = criarElementoEstoqueAdmin("div");
+            status.textContent =
+                "Sem estoque";
 
-        metricas.style.display = "grid";
-        metricas.style.gridTemplateColumns =
-            "repeat(auto-fit, minmax(130px, 1fr))";
-        metricas.style.gap = "10px";
-        metricas.style.marginTop = "14px";
+        } else if (estoqueBaixo) {
+            status.classList.add(
+                "estoque-admin-produto-status-alerta"
+            );
 
-        const atual = criarElementoEstoqueAdmin("div");
-        const atualRotulo = criarElementoEstoqueAdmin(
-            "small",
-            "Quantidade atual"
-        );
-        const atualValor = criarElementoEstoqueAdmin(
-            "strong",
-            `${formatarQuantidadeEstoqueAdmin(
-                produto?.quantidade_atual
-            )} ${produto?.unidade || "un"}`
-        );
+            status.textContent =
+                "Estoque baixo";
 
-        atualRotulo.style.display = "block";
-        atualRotulo.style.opacity = "0.65";
-        atualValor.style.display = "block";
-        atualValor.style.marginTop = "3px";
+        } else {
+            status.classList.add(
+                "estoque-admin-produto-status-normal"
+            );
 
-        atual.append(atualRotulo, atualValor);
+            status.textContent =
+                "Estoque normal";
+        }
 
-        const minimo = criarElementoEstoqueAdmin("div");
-        const minimoRotulo = criarElementoEstoqueAdmin(
-            "small",
-            "Estoque minimo"
-        );
-        const minimoValor = criarElementoEstoqueAdmin(
-            "strong",
-            `${formatarQuantidadeEstoqueAdmin(
-                produto?.estoque_minimo
-            )} ${produto?.unidade || "un"}`
+
+        topo.append(
+            info,
+            status
         );
 
-        minimoRotulo.style.display = "block";
-        minimoRotulo.style.opacity = "0.65";
-        minimoValor.style.display = "block";
-        minimoValor.style.marginTop = "3px";
 
-        minimo.append(minimoRotulo, minimoValor);
-
-        metricas.append(atual, minimo);
-
-        const acoes = criarElementoEstoqueAdmin("div");
-
-        acoes.style.display = "flex";
-        acoes.style.justifyContent = "flex-end";
-        acoes.style.marginTop = "14px";
-
-        const botaoMovimentar = criarElementoEstoqueAdmin(
-            "button",
-            "Movimentar"
+        const metricas = criarElementoEstoqueAdmin(
+            "div"
         );
 
-        botaoMovimentar.type = "button";
-        botaoMovimentar.className = "btn-add";
+        metricas.className =
+            "estoque-admin-produto-metricas";
 
-        botaoMovimentar.addEventListener(
-            "click",
-            () => abrirModalMovimentacaoEstoqueAdmin(
-                produto
-            )
+
+        const atual = criarElementoEstoqueAdmin(
+            "div"
         );
 
-        const botaoHistorico = criarElementoEstoqueAdmin(
-            "button",
-            "Historico"
+        atual.className =
+            "estoque-admin-produto-metrica";
+
+        atual.innerHTML = `
+            <span>Saldo atual</span>
+
+            <strong>
+                ${formatarQuantidadeEstoqueAdmin(
+                    quantidadeAtual
+                )}
+                ${produto?.unidade || "un"}
+            </strong>
+        `;
+
+
+        const minimo = criarElementoEstoqueAdmin(
+            "div"
         );
 
-        botaoHistorico.type = "button";
-        botaoHistorico.className = "btn-sair";
+        minimo.className =
+            "estoque-admin-produto-metrica";
+
+        minimo.innerHTML = `
+            <span>Estoque m\u00ednimo</span>
+
+            <strong>
+                ${formatarQuantidadeEstoqueAdmin(
+                    estoqueMinimo
+                )}
+                ${produto?.unidade || "un"}
+            </strong>
+        `;
+
+
+        const disponibilidade =
+            criarElementoEstoqueAdmin(
+                "div"
+            );
+
+        disponibilidade.className =
+            "estoque-admin-produto-metrica "
+            + "estoque-admin-produto-metrica-contexto";
+
+        let contexto = "Opera\u00e7\u00e3o saud\u00e1vel";
+
+        if (semEstoque) {
+            contexto = "Reposi\u00e7\u00e3o necess\u00e1ria";
+        } else if (estoqueBaixo) {
+            contexto = "Aten\u00e7\u00e3o necess\u00e1ria";
+        }
+
+        disponibilidade.innerHTML = `
+            <span>Situa\u00e7\u00e3o</span>
+
+            <strong>
+                ${contexto}
+            </strong>
+        `;
+
+
+        metricas.append(
+            atual,
+            minimo,
+            disponibilidade
+        );
+
+
+        const acoes = criarElementoEstoqueAdmin(
+            "div"
+        );
+
+        acoes.className =
+            "estoque-admin-produto-acoes";
+
+
+        const botaoHistorico =
+            criarElementoEstoqueAdmin(
+                "button",
+                "Hist\u00f3rico"
+            );
+
+        botaoHistorico.type =
+            "button";
+
+        botaoHistorico.className =
+            "btn-sair "
+            + "estoque-admin-produto-btn-secundario";
 
         botaoHistorico.addEventListener(
             "click",
@@ -12409,15 +12523,43 @@ function renderizarProdutosEstoqueAdmin(produtos = []) {
             )
         );
 
-        acoes.style.gap = "8px";
+
+        const botaoMovimentar =
+            criarElementoEstoqueAdmin(
+                "button",
+                "Movimentar"
+            );
+
+        botaoMovimentar.type =
+            "button";
+
+        botaoMovimentar.className =
+            "btn-add "
+            + "estoque-admin-produto-btn-principal";
+
+        botaoMovimentar.addEventListener(
+            "click",
+            () => abrirModalMovimentacaoEstoqueAdmin(
+                produto
+            )
+        );
+
 
         acoes.append(
             botaoHistorico,
             botaoMovimentar
         );
 
-        card.append(topo, metricas, acoes);
-        lista.appendChild(card);
+
+        card.append(
+            topo,
+            metricas,
+            acoes
+        );
+
+        lista.appendChild(
+            card
+        );
     });
 }
 
@@ -13114,20 +13256,33 @@ async function carregarEstoqueAdmin() {
         return;
     }
 
-    const lista = document.getElementById("estoque-lista-admin");
+    const lista = document.getElementById(
+        "estoque-lista-admin"
+    );
 
     if (lista) {
-        lista.textContent = "Carregando estoque...";
-        lista.style.display = "flex";
-        lista.style.alignItems = "center";
-        lista.style.justifyContent = "center";
-        lista.style.minHeight = "110px";
-        lista.style.padding = "24px";
-        lista.style.border =
-            "1px dashed rgba(136, 146, 176, 0.28)";
-        lista.style.borderRadius = "18px";
-        lista.style.textAlign = "center";
-        lista.style.opacity = "0.72";
+        lista.className =
+            "estoque-admin-lista "
+            + "estoque-admin-lista-carregando";
+
+        lista.innerHTML = `
+            <div class="estoque-admin-loading">
+                <span
+                    class="estoque-admin-loading-indicador"
+                    aria-hidden="true"
+                ></span>
+
+                <div>
+                    <strong>
+                        Atualizando estoque
+                    </strong>
+
+                    <small>
+                        Buscando produtos e alertas...
+                    </small>
+                </div>
+            </div>
+        `;
     }
 
     const [

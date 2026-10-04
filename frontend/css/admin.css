@@ -11427,3 +11427,66 @@ input {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   ADMIN FORM CONTROLS - CONTRASTE E LEGIBILIDADE
+   ========================================================= */
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+#painel-principal select,
+#painel-principal textarea {
+    color: #F8FAFC;
+    background-color: rgba(15, 23, 42, 0.92);
+    border-color: rgba(148, 163, 184, 0.34);
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"])::placeholder,
+#painel-principal textarea::placeholder {
+    color: #94A3B8;
+    opacity: 1;
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):hover,
+#painel-principal select:hover,
+#painel-principal textarea:hover {
+    border-color: rgba(148, 163, 184, 0.52);
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
+#painel-principal select:focus,
+#painel-principal textarea:focus {
+    color: #FFFFFF;
+    background-color: rgba(15, 23, 42, 0.98);
+    border-color: rgba(100, 255, 218, 0.68);
+    box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.10);
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus-visible,
+#painel-principal select:focus-visible,
+#painel-principal textarea:focus-visible {
+    outline: 2px solid rgba(100, 255, 218, 0.72);
+    outline-offset: 2px;
+}
+
+#painel-principal input:disabled,
+#painel-principal select:disabled,
+#painel-principal textarea:disabled,
+#painel-principal input[readonly],
+#painel-principal textarea[readonly] {
+    color: #CBD5E1;
+    background-color: rgba(30, 41, 59, 0.72);
+    border-color: rgba(148, 163, 184, 0.20);
+    opacity: 0.78;
+    cursor: not-allowed;
+}
+
+#painel-principal input:-webkit-autofill,
+#painel-principal input:-webkit-autofill:hover,
+#painel-principal input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #F8FAFC;
+    caret-color: #F8FAFC;
+    box-shadow:
+        0 0 0 1000px rgb(15, 23, 42) inset,
+        0 0 0 3px rgba(100, 255, 218, 0.10);
+    transition: background-color 9999s ease-out 0s;
+}

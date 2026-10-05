@@ -5043,3 +5043,583 @@ body {
             #64FFDA !important;
     }
 }
+
+/* =========================================================
+   SAAS V2 - EMPRESAS FATIA 1
+   Cabecalho + tabela operacional premium
+   ========================================================= */
+
+
+/* ---------- TOPO ---------- */
+
+#secao-saas-empresas {
+    min-width: 0;
+}
+
+
+.empresas-v2-topo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 20px;
+    padding: 22px 24px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.14);
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.96),
+            rgba(13, 30, 48, 0.92)
+        );
+
+    box-shadow:
+        0 18px 45px rgba(2, 8, 23, 0.22);
+}
+
+
+.empresas-v2-topo::after {
+    content: "";
+
+    position: absolute;
+
+    top: -90px;
+    right: -40px;
+
+    width: 230px;
+    height: 230px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(100, 255, 218, 0.08),
+            transparent 68%
+        );
+
+    pointer-events: none;
+}
+
+
+.empresas-v2-topo-conteudo {
+    position: relative;
+    z-index: 1;
+
+    max-width: 680px;
+}
+
+
+.empresas-v2-kicker {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #64FFDA;
+
+    font-size: 9px;
+    font-weight: 850;
+
+    letter-spacing: 0.16em;
+}
+
+
+.empresas-v2-topo h2 {
+    margin: 0;
+
+    color: #F8FAFC;
+
+    font-size:
+        clamp(22px, 2.7vw, 30px);
+
+    line-height: 1.1;
+
+    letter-spacing: -0.025em;
+}
+
+
+.empresas-v2-topo p {
+    max-width: 640px;
+
+    margin: 9px 0 0;
+
+    color:
+        rgba(203, 213, 225, 0.76);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+/* ---------- INDICADOR ---------- */
+
+.empresas-v2-indicador {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    flex: 0 0 auto;
+
+    padding: 12px 14px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.12);
+
+    border-radius: 13px;
+
+    background:
+        rgba(15, 23, 42, 0.60);
+}
+
+
+.empresas-v2-indicador-dot {
+    width: 8px;
+    height: 8px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: #64FFDA;
+
+    box-shadow:
+        0 0 0 4px rgba(100, 255, 218, 0.07),
+        0 0 14px rgba(100, 255, 218, 0.28);
+}
+
+
+.empresas-v2-indicador strong,
+.empresas-v2-indicador small {
+    display: block;
+}
+
+
+.empresas-v2-indicador strong {
+    color: #E2E8F0;
+
+    font-size: 10px;
+}
+
+
+.empresas-v2-indicador small {
+    margin-top: 3px;
+
+    color: #8190A5;
+
+    font-size: 8px;
+}
+
+
+/* ---------- TITULO DA TABELA ---------- */
+
+.empresas-v2-tabela-topo {
+    display: flex;
+
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 18px;
+
+    margin-bottom: 10px;
+    padding-inline: 2px;
+}
+
+
+.empresas-v2-tabela-topo span {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #64FFDA;
+
+    font-size: 8px;
+    font-weight: 850;
+
+    letter-spacing: 0.15em;
+}
+
+
+.empresas-v2-tabela-topo h3 {
+    margin: 0;
+
+    color: #F1F5F9;
+
+    font-size: 15px;
+}
+
+
+.empresas-v2-tabela-topo p {
+    max-width: 340px;
+
+    margin: 0;
+
+    color:
+        rgba(148, 163, 184, 0.75);
+
+    font-size: 9px;
+    line-height: 1.4;
+
+    text-align: right;
+}
+
+
+/* ---------- CONTAINER DA TABELA ---------- */
+
+#secao-saas-empresas
+.table-wrapper {
+    position: relative;
+
+    width: 100%;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.12);
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(12, 29, 48, 0.94),
+            rgba(8, 22, 39, 0.96)
+        );
+
+    box-shadow:
+        0 16px 38px rgba(2, 8, 23, 0.18);
+
+    scrollbar-width: thin;
+}
+
+
+/* ---------- TABELA ---------- */
+
+#secao-saas-empresas
+.tabela-clientes {
+    width: 100%;
+
+    min-width: 1080px;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    background: transparent;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes thead {
+    position: sticky;
+    top: 0;
+
+    z-index: 2;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes th {
+    padding: 12px 14px;
+
+    border-bottom:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    background:
+        rgba(7, 19, 33, 0.98);
+
+    color: #8392A7;
+
+    font-size: 8px;
+    font-weight: 850;
+
+    letter-spacing: 0.07em;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes td {
+    padding: 14px;
+
+    border-bottom:
+        1px solid rgba(148, 163, 184, 0.07);
+
+    color: #D6DEE9;
+
+    font-size: 10px;
+    line-height: 1.4;
+
+    vertical-align: middle;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes tbody tr {
+    transition:
+        background 140ms ease;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes tbody tr:hover {
+    background:
+        rgba(100, 255, 218, 0.028);
+}
+
+
+#secao-saas-empresas
+.tabela-clientes tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* ---------- COLUNAS ---------- */
+
+#secao-saas-empresas
+.tabela-clientes th:first-child,
+#secao-saas-empresas
+.tabela-clientes td:first-child {
+    width: 58px;
+
+    color: #64748B;
+
+    text-align: center;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes th:nth-child(2),
+#secao-saas-empresas
+.tabela-clientes td:nth-child(2) {
+    min-width: 210px;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes td:nth-child(2) {
+    color: #F1F5F9;
+
+    font-weight: 750;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes th:last-child,
+#secao-saas-empresas
+.tabela-clientes td:last-child {
+    min-width: 260px;
+}
+
+
+/* ---------- BADGES ---------- */
+
+#secao-saas-empresas
+.status-badge {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 25px;
+
+    padding: 0 9px;
+
+    border-radius: 999px;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+
+/* ---------- ACOES ---------- */
+
+#secao-saas-empresas
+.tabela-clientes td:last-child {
+    white-space: normal;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes td:last-child > div {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes td:last-child button {
+    min-height: 30px;
+
+    padding: 0 9px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.15);
+
+    border-radius: 8px;
+
+    background:
+        rgba(30, 41, 59, 0.62);
+
+    color: #CBD5E1;
+
+    font-size: 8px;
+    font-weight: 750;
+
+    white-space: nowrap;
+
+    transition:
+        border-color 140ms ease,
+        background 140ms ease,
+        color 140ms ease;
+}
+
+
+#secao-saas-empresas
+.tabela-clientes td:last-child button:hover {
+    border-color:
+        rgba(100, 255, 218, 0.26);
+
+    background:
+        rgba(100, 255, 218, 0.07);
+
+    color: #E6FFF9;
+}
+
+
+#secao-saas-empresas
+.btn-financeiro {
+    border-color:
+        rgba(34, 211, 238, 0.18) !important;
+
+    color: #A5F3FC !important;
+}
+
+
+#secao-saas-empresas
+.btn-configurar {
+    border-color:
+        rgba(100, 255, 218, 0.18) !important;
+
+    color: #BFFFEF !important;
+}
+
+
+/* ---------- ESTADO VAZIO ---------- */
+
+#secao-saas-empresas
+.mensagem-tabela {
+    padding: 34px 20px !important;
+
+    color: #7E8EA3 !important;
+
+    font-size: 10px !important;
+
+    text-align: center !important;
+}
+
+
+/* ---------- RESPONSIVO ---------- */
+
+@media (max-width: 760px) {
+
+    .empresas-v2-topo {
+        align-items: stretch;
+
+        flex-direction: column;
+
+        gap: 14px;
+
+        padding: 18px;
+
+        border-radius: 17px;
+    }
+
+
+    .empresas-v2-indicador {
+        width: auto;
+    }
+
+
+    .empresas-v2-tabela-topo {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 5px;
+    }
+
+
+    .empresas-v2-tabela-topo p {
+        max-width: none;
+
+        text-align: left;
+    }
+
+
+    #secao-saas-empresas
+    .table-wrapper {
+        border-radius: 13px;
+    }
+
+
+    #secao-saas-empresas
+    .tabela-clientes {
+        min-width: 980px;
+    }
+
+
+    #secao-saas-empresas
+    .tabela-clientes th,
+    #secao-saas-empresas
+    .tabela-clientes td {
+        padding:
+            12px 11px;
+    }
+}
+
+
+@media (max-width: 460px) {
+
+    .empresas-v2-topo {
+        padding: 16px;
+    }
+
+
+    .empresas-v2-topo h2 {
+        font-size: 22px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #secao-saas-empresas
+    .tabela-clientes tbody tr,
+
+    #secao-saas-empresas
+    .tabela-clientes td:last-child button {
+        transition: none;
+    }
+}

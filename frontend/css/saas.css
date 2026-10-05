@@ -7346,3 +7346,799 @@ footer,
         transition: none;
     }
 }
+
+/* =========================================================
+   SAAS V2 - AVISOS FATIA 1
+   Comunicacao operacional e gestao de avisos
+   ========================================================= */
+
+
+#secao-saas-avisos {
+    min-width: 0;
+}
+
+
+/* ---------- HERO ---------- */
+
+.avisos-v2-topo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 18px;
+    padding: 22px 24px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.14);
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.97),
+            rgba(11, 30, 47, 0.93)
+        );
+
+    box-shadow:
+        0 18px 45px rgba(2, 8, 23, 0.22);
+}
+
+
+.avisos-v2-topo::after {
+    content: "";
+
+    position: absolute;
+
+    width: 240px;
+    height: 240px;
+
+    top: -100px;
+    right: -50px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(100, 255, 218, 0.09),
+            transparent 68%
+        );
+
+    pointer-events: none;
+}
+
+
+.avisos-v2-topo-conteudo,
+.avisos-v2-status {
+    position: relative;
+    z-index: 1;
+}
+
+
+.avisos-v2-topo-conteudo {
+    max-width: 680px;
+}
+
+
+.avisos-v2-kicker,
+.avisos-v2-subkicker {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #64FFDA;
+
+    font-size: 8px;
+    font-weight: 850;
+
+    letter-spacing: 0.15em;
+}
+
+
+.avisos-v2-topo h2 {
+    margin: 0;
+
+    color: #F8FAFC;
+
+    font-size:
+        clamp(22px, 2.7vw, 30px);
+
+    line-height: 1.1;
+
+    letter-spacing: -0.025em;
+}
+
+
+.avisos-v2-topo p {
+    max-width: 640px;
+
+    margin: 9px 0 0;
+
+    color:
+        rgba(203, 213, 225, 0.76);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+/* ---------- STATUS ---------- */
+
+.avisos-v2-status {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    flex: 0 0 auto;
+
+    padding: 12px 14px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.12);
+
+    border-radius: 13px;
+
+    background:
+        rgba(15, 23, 42, 0.58);
+}
+
+
+.avisos-v2-status-dot {
+    width: 8px;
+    height: 8px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: #64FFDA;
+
+    box-shadow:
+        0 0 0 4px rgba(100, 255, 218, 0.07),
+        0 0 14px rgba(100, 255, 218, 0.28);
+}
+
+
+.avisos-v2-status strong,
+.avisos-v2-status small {
+    display: block;
+}
+
+
+.avisos-v2-status strong {
+    color: #E2E8F0;
+
+    font-size: 9px;
+}
+
+
+.avisos-v2-status small {
+    margin-top: 3px;
+
+    color: #78889B;
+
+    font-size: 7px;
+}
+
+
+/* ---------- GRID ---------- */
+
+#secao-saas-avisos
+.avisos-v2-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(330px, 0.82fr)
+        minmax(0, 1.18fr);
+
+    gap: 16px;
+
+    align-items: start;
+}
+
+
+/* ---------- CARDS PRINCIPAIS ---------- */
+
+#secao-saas-avisos
+.avisos-v2-form,
+
+#secao-saas-avisos
+.avisos-v2-lista-card {
+    margin: 0;
+
+    padding: 18px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(11, 28, 46, 0.95),
+            rgba(7, 20, 35, 0.97)
+        );
+
+    box-shadow:
+        0 16px 38px rgba(2, 8, 23, 0.16);
+}
+
+
+/* ---------- TOPO FORM ---------- */
+
+.avisos-v2-form-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+
+    border-bottom:
+        1px solid rgba(148, 163, 184, 0.09);
+}
+
+
+.avisos-v2-form-topo h3 {
+    margin: 0;
+
+    color: #F1F5F9;
+
+    font-size: 15px;
+}
+
+
+.avisos-v2-form-topo p {
+    max-width: 330px;
+
+    margin: 5px 0 0;
+
+    color: #75859A;
+
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+
+.avisos-v2-form-icone {
+    display: grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 auto;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.17);
+
+    border-radius: 10px;
+
+    background:
+        rgba(100, 255, 218, 0.065);
+
+    color: #64FFDA;
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+
+/* ---------- CAMPOS ---------- */
+
+#secao-saas-avisos
+.avisos-v2-form
+.form-group {
+    min-width: 0;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-form
+.form-group label {
+    margin-bottom: 6px;
+
+    color: #94A3B8;
+
+    font-size: 8px;
+    font-weight: 750;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-form input,
+
+#secao-saas-avisos
+.avisos-v2-form select,
+
+#secao-saas-avisos
+.avisos-v2-form textarea {
+    width: 100%;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.14);
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background:
+        rgba(3, 13, 25, 0.65);
+
+    color: #E5EDF6;
+
+    font-family: inherit;
+
+    font-size: 9px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.015);
+
+    transition:
+        border-color 140ms ease,
+        background 140ms ease,
+        box-shadow 140ms ease;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-form input,
+
+#secao-saas-avisos
+.avisos-v2-form select {
+    min-height: 40px;
+
+    padding: 0 10px;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-form textarea {
+    min-height: 118px;
+
+    padding: 11px 12px;
+
+    line-height: 1.5;
+
+    resize: vertical;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-form input:focus,
+
+#secao-saas-avisos
+.avisos-v2-form select:focus,
+
+#secao-saas-avisos
+.avisos-v2-form textarea:focus {
+    border-color:
+        rgba(100, 255, 218, 0.44);
+
+    background:
+        rgba(5, 19, 31, 0.76);
+
+    box-shadow:
+        0 0 0 3px rgba(100, 255, 218, 0.05);
+}
+
+
+#secao-saas-avisos
+.avisos-v2-form
+.form-group small {
+    margin-top: 5px;
+
+    color: #66768A;
+
+    font-size: 7px;
+    line-height: 1.4;
+}
+
+
+/* ---------- GRID DE OPCOES ---------- */
+
+#secao-saas-avisos
+.avisos-v2-form
+.grid-modal-saas {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 11px;
+
+    margin-top: 13px;
+}
+
+
+/* ---------- CHECKBOX ---------- */
+
+#secao-saas-avisos
+.avisos-v2-form
+.checkbox-saas {
+    gap: 7px;
+
+    padding: 9px 10px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.09);
+
+    border-radius: 9px;
+
+    background:
+        rgba(3, 13, 25, 0.35);
+
+    color: #8998AA;
+
+    font-size: 8px;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-form
+.checkbox-saas input {
+    width: 14px;
+    min-height: auto;
+    height: 14px;
+
+    padding: 0;
+}
+
+
+/* ---------- CTA ---------- */
+
+#secao-saas-avisos
+.avisos-v2-submit {
+    width: 100%;
+
+    min-height: 41px;
+
+    margin-top: 15px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.25);
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.94),
+            rgba(34, 211, 238, 0.90)
+        );
+
+    color: #07323A;
+
+    font-size: 9px;
+    font-weight: 900;
+
+    box-shadow:
+        0 10px 24px rgba(34, 211, 238, 0.10);
+
+    transition:
+        transform 140ms ease,
+        box-shadow 140ms ease;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-submit:hover {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 14px 28px rgba(34, 211, 238, 0.16);
+}
+
+
+/* ---------- LISTA ---------- */
+
+#secao-saas-avisos
+.avisos-v2-lista-card
+.lista-topo-saas {
+    align-items: center;
+
+    margin-bottom: 15px;
+    padding-bottom: 14px;
+
+    border-bottom:
+        1px solid rgba(148, 163, 184, 0.09);
+}
+
+
+#secao-saas-avisos
+.avisos-v2-lista-card
+.lista-topo-saas h3 {
+    margin: 0;
+
+    color: #F1F5F9;
+
+    font-size: 15px;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-lista-card
+.lista-topo-saas p {
+    margin-top: 5px;
+
+    color: #75859A;
+
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+
+#secao-saas-avisos
+.avisos-v2-lista-card
+.btn-secundario-saas {
+    min-height: 34px;
+
+    padding: 0 11px;
+
+    border-color:
+        rgba(148, 163, 184, 0.13);
+
+    border-radius: 9px;
+
+    background:
+        rgba(30, 41, 59, 0.50);
+
+    color: #C5D0DC;
+
+    font-size: 8px;
+}
+
+
+/* ---------- CARDS DE AVISO ---------- */
+
+#secao-saas-avisos
+.lista-avisos-saas {
+    display: grid;
+
+    gap: 9px;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-card {
+    padding: 13px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.09);
+
+    border-radius: 13px;
+
+    background:
+        rgba(8, 23, 39, 0.74);
+
+    transition:
+        border-color 140ms ease,
+        background 140ms ease;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-card:hover {
+    border-color:
+        rgba(100, 255, 218, 0.15);
+
+    background:
+        rgba(10, 28, 44, 0.84);
+}
+
+
+#secao-saas-avisos
+.aviso-saas-card.inativo {
+    opacity: 0.52;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-card-topo {
+    align-items: flex-start;
+
+    margin-bottom: 7px;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-card h4 {
+    color: #E9F0F7;
+
+    font-size: 10px;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-card p {
+    margin: 8px 0;
+
+    color: #8997A8;
+
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-meta {
+    gap: 5px;
+
+    margin-top: 9px;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-meta span,
+
+#secao-saas-avisos
+.badge-aviso {
+    padding: 4px 7px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.07);
+
+    font-size: 7px;
+}
+
+
+/* ---------- ACOES ---------- */
+
+#secao-saas-avisos
+.aviso-saas-acoes {
+    margin-top: 10px;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-acoes button {
+    min-height: 29px;
+
+    padding: 0 9px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius: 8px;
+
+    background:
+        rgba(30, 41, 59, 0.50);
+
+    color: #C6D1DD;
+
+    font-size: 7px;
+    font-weight: 800;
+}
+
+
+#secao-saas-avisos
+.aviso-saas-acoes button:hover {
+    border-color:
+        rgba(100, 255, 218, 0.25);
+
+    background:
+        rgba(100, 255, 218, 0.06);
+
+    color: #DFFFF7;
+}
+
+
+/* ---------- ESTADO VAZIO ---------- */
+
+#secao-saas-avisos
+.texto-vazio-saas {
+    padding: 28px 14px;
+
+    border:
+        1px dashed rgba(148, 163, 184, 0.10);
+
+    border-radius: 11px;
+
+    color: #718096;
+
+    font-size: 8px;
+
+    text-align: center;
+}
+
+
+/* ---------- RESPONSIVO ---------- */
+
+@media (max-width: 980px) {
+
+    #secao-saas-avisos
+    .avisos-v2-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 680px) {
+
+    .avisos-v2-topo {
+        align-items: stretch;
+
+        flex-direction: column;
+
+        gap: 14px;
+
+        padding: 18px;
+
+        border-radius: 17px;
+    }
+
+
+    .avisos-v2-status {
+        width: auto;
+    }
+
+
+    #secao-saas-avisos
+    .avisos-v2-form,
+
+    #secao-saas-avisos
+    .avisos-v2-lista-card {
+        padding: 15px;
+
+        border-radius: 15px;
+    }
+
+
+    #secao-saas-avisos
+    .avisos-v2-form
+    .grid-modal-saas {
+        grid-template-columns: 1fr;
+    }
+
+
+    #secao-saas-avisos
+    .avisos-v2-lista-card
+    .lista-topo-saas {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    #secao-saas-avisos
+    .avisos-v2-lista-card
+    .btn-secundario-saas {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 460px) {
+
+    .avisos-v2-topo {
+        padding: 16px;
+    }
+
+
+    .avisos-v2-topo h2 {
+        font-size: 22px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #secao-saas-avisos
+    .aviso-saas-card,
+
+    #secao-saas-avisos
+    .avisos-v2-submit {
+        transition: none;
+    }
+}

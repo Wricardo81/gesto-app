@@ -14,7 +14,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
         rel="stylesheet"
     >
-   <link rel="stylesheet" href="./css/saas.css?v=107">
+   <link rel="stylesheet" href="./css/saas.css?v=108">
 <link rel="stylesheet" href="./css/pwa.css?v=1">
 
 <link rel="manifest" href="./manifest-saas.webmanifest?v=1">
@@ -1102,18 +1102,54 @@ data-secao="secao-saas-criar"
     </div>
 
     <section id="secao-saas-avisos" class="secao-saas">
-        <div class="secao-topo">
-            <div>
-                <h2>Central de Avisos</h2>
+        <div class="avisos-v2-topo">
+            <div class="avisos-v2-topo-conteudo">
+                <span class="avisos-v2-kicker">
+                    COMUNICA&Ccedil;&Atilde;O OPERACIONAL
+                </span>
+
+                <h2>
+                    Central de avisos
+                </h2>
+
                 <p>
-                    Envie comunicados globais ou específicos para os admins das empresas.
+                    Publique comunicados globais ou direcionados
+                    aos administradores das empresas.
                 </p>
+            </div>
+
+            <div class="avisos-v2-status">
+                <span class="avisos-v2-status-dot"></span>
+
+                <div>
+                    <strong>Canal administrativo</strong>
+                    <small>
+                        Mensagens, alertas e comunicados
+                    </small>
+                </div>
             </div>
         </div>
 
-        <div class="grid-saas-avisos">
-            <form id="form-aviso-saas" class="card-saas form-aviso-saas">
-                <h3>Novo aviso</h3>
+        <div class="grid-saas-avisos avisos-v2-grid">
+            <form id="form-aviso-saas" class="card-saas form-aviso-saas avisos-v2-form">
+                <div class="avisos-v2-form-topo">
+                    <div>
+                        <span class="avisos-v2-subkicker">
+                            NOVO COMUNICADO
+                        </span>
+
+                        <h3>Criar aviso</h3>
+
+                        <p>
+                            Defina a mensagem, o p&uacute;blico
+                            e o comportamento de exibi&ccedil;&atilde;o.
+                        </p>
+                    </div>
+
+                    <span class="avisos-v2-form-icone" aria-hidden="true">
+                        +
+                    </span>
+                </div>
 
                 <div class="form-group">
                     <label for="aviso-titulo">Título</label>
@@ -1195,18 +1231,26 @@ data-secao="secao-saas-criar"
 
                 <button
                     type="submit"
-                    class="btn-criar"
+                    class="btn-criar avisos-v2-submit"
                     id="btn-criar-aviso-saas"
                 >
                     Criar aviso
                 </button>
             </form>
 
-            <div class="card-saas">
+            <div class="card-saas avisos-v2-lista-card">
                 <div class="lista-topo-saas">
                     <div>
+                        <span class="avisos-v2-subkicker">
+                            HIST&Oacute;RICO OPERACIONAL
+                        </span>
+
                         <h3>Avisos cadastrados</h3>
-                        <p>Gerencie comunicados ativos e inativos.</p>
+
+                        <p>
+                            Acompanhe comunicados ativos,
+                            inativos e seus respectivos escopos.
+                        </p>
                     </div>
 
                     <button

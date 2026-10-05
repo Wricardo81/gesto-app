@@ -491,6 +491,42 @@
   window.bitsAgendaAtualizarConexao =
     atualizarStatusConexaoPwa;
 
+  document.addEventListener(
+    "bitsagenda:mutacao-offline-bloqueada",
+    function (evento) {
+      const aviso =
+        obterOuCriarAvisoConexaoPwa();
+
+      const texto =
+        aviso.querySelector(
+          ".pwa-status-conexao-texto"
+        );
+
+      if (texto) {
+        texto.textContent =
+          evento.detail?.message
+          || "Acao indisponivel no modo offline.";
+      }
+
+      aviso.classList.add(
+        "visivel",
+        "offline"
+      );
+
+      window.setTimeout(
+        function () {
+          if (
+            obterStatusConexaoPwa()
+            === false
+          ) {
+            atualizarStatusConexaoPwa();
+          }
+        },
+        3200
+      );
+    }
+  );
+
   window.addEventListener(
     "click",
     async function (evento) {

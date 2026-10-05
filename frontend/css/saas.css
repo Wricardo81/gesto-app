@@ -6544,3 +6544,805 @@ footer,
         transition: none;
     }
 }
+
+/* =========================================================
+   SAAS V2 - ASSINATURAS FATIA 1
+   Planos + cobranca + empresas
+   ========================================================= */
+
+
+#secao-saas-assinaturas {
+    min-width: 0;
+}
+
+
+/* ---------- HERO ---------- */
+
+.assinaturas-v2-topo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 18px;
+    padding: 22px 24px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.14);
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.97),
+            rgba(12, 30, 47, 0.93)
+        );
+
+    box-shadow:
+        0 18px 45px rgba(2, 8, 23, 0.22);
+}
+
+
+.assinaturas-v2-topo::after {
+    content: "";
+
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    top: -105px;
+    right: -55px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(100, 255, 218, 0.09),
+            transparent 68%
+        );
+
+    pointer-events: none;
+}
+
+
+.assinaturas-v2-topo-conteudo,
+.assinaturas-v2-topo-acoes {
+    position: relative;
+    z-index: 1;
+}
+
+
+.assinaturas-v2-topo-conteudo {
+    max-width: 680px;
+}
+
+
+.assinaturas-v2-kicker,
+.assinaturas-v2-kicker-lista {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #64FFDA;
+
+    font-size: 8px;
+    font-weight: 850;
+
+    letter-spacing: 0.15em;
+}
+
+
+.assinaturas-v2-topo h2 {
+    margin: 0;
+
+    color: #F8FAFC;
+
+    font-size:
+        clamp(22px, 2.7vw, 30px);
+
+    line-height: 1.1;
+
+    letter-spacing: -0.025em;
+}
+
+
+.assinaturas-v2-topo p {
+    max-width: 630px;
+
+    margin: 9px 0 0;
+
+    color:
+        rgba(203, 213, 225, 0.76);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+.assinaturas-v2-topo-acoes {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    flex: 0 0 auto;
+}
+
+
+/* ---------- STATUS ---------- */
+
+.assinaturas-v2-status {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 11px 13px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.12);
+
+    border-radius: 13px;
+
+    background:
+        rgba(15, 23, 42, 0.58);
+}
+
+
+.assinaturas-v2-status-dot {
+    width: 8px;
+    height: 8px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: #64FFDA;
+
+    box-shadow:
+        0 0 0 4px rgba(100, 255, 218, 0.07),
+        0 0 14px rgba(100, 255, 218, 0.28);
+}
+
+
+.assinaturas-v2-status strong,
+.assinaturas-v2-status small {
+    display: block;
+}
+
+
+.assinaturas-v2-status strong {
+    color: #E2E8F0;
+
+    font-size: 9px;
+}
+
+
+.assinaturas-v2-status small {
+    margin-top: 2px;
+
+    color: #78889B;
+
+    font-size: 7px;
+}
+
+
+.assinaturas-v2-atualizar {
+    min-height: 38px;
+
+    padding: 0 13px !important;
+
+    border-radius: 10px !important;
+
+    font-size: 9px !important;
+
+    white-space: nowrap;
+}
+
+
+/* ---------- TITULO PLANOS ---------- */
+
+.assinaturas-v2-bloco-topo {
+    display: flex;
+
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    margin-bottom: 10px;
+    padding-inline: 2px;
+}
+
+
+.assinaturas-v2-bloco-topo span {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #64FFDA;
+
+    font-size: 8px;
+    font-weight: 850;
+
+    letter-spacing: 0.15em;
+}
+
+
+.assinaturas-v2-bloco-topo h3 {
+    margin: 0;
+
+    color: #F1F5F9;
+
+    font-size: 15px;
+}
+
+
+.assinaturas-v2-bloco-topo p {
+    max-width: 340px;
+
+    margin: 0;
+
+    color: #76869A;
+
+    font-size: 8px;
+    line-height: 1.45;
+
+    text-align: right;
+}
+
+
+/* ---------- PLANOS ---------- */
+
+#secao-saas-assinaturas
+.planos-saas-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-card {
+    position: relative;
+
+    min-width: 0;
+
+    padding: 18px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius: 17px;
+
+    background:
+        linear-gradient(
+            150deg,
+            rgba(12, 29, 48, 0.94),
+            rgba(8, 21, 37, 0.97)
+        );
+
+    box-shadow:
+        0 14px 30px rgba(2, 8, 23, 0.15);
+
+    transition:
+        transform 150ms ease,
+        border-color 150ms ease;
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-card:hover {
+    transform: translateY(-2px);
+
+    border-color:
+        rgba(100, 255, 218, 0.20);
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-card.destaque {
+    border-color:
+        rgba(100, 255, 218, 0.32);
+
+    background:
+        linear-gradient(
+            150deg,
+            rgba(12, 43, 54, 0.95),
+            rgba(8, 27, 40, 0.98)
+        );
+
+    box-shadow:
+        0 16px 34px rgba(34, 211, 238, 0.08);
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-card.destaque::after {
+    content: "MAIS VANTAJOSO";
+
+    position: absolute;
+
+    top: 11px;
+    right: 11px;
+
+    padding: 4px 7px;
+
+    border-radius: 999px;
+
+    background:
+        rgba(100, 255, 218, 0.09);
+
+    color: #64FFDA;
+
+    font-size: 6px;
+    font-weight: 900;
+
+    letter-spacing: 0.08em;
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-card h3 {
+    margin: 0 0 6px;
+
+    color: #F1F5F9;
+
+    font-size: 14px;
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-card p {
+    color: #7D8CA0;
+
+    font-size: 9px;
+    line-height: 1.45;
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-preco {
+    margin: 15px 0 3px;
+
+    color: #64FFDA;
+
+    font-size: 25px;
+    font-weight: 900;
+
+    letter-spacing: -0.035em;
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-total {
+    margin-bottom: 10px;
+
+    color: #718096;
+
+    font-size: 8px;
+}
+
+
+#secao-saas-assinaturas
+.plano-saas-desconto {
+    padding: 4px 8px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.12);
+
+    background:
+        rgba(100, 255, 218, 0.06);
+
+    color: #A7F3D0;
+
+    font-size: 7px;
+}
+
+
+/* ---------- EMPRESAS / ASSINATURAS ---------- */
+
+#secao-saas-assinaturas
+.assinaturas-v2-empresas-card {
+    margin-top: 0 !important;
+
+    padding: 18px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(11, 27, 45, 0.94),
+            rgba(7, 20, 35, 0.97)
+        );
+
+    box-shadow:
+        0 16px 38px rgba(2, 8, 23, 0.16);
+}
+
+
+#secao-saas-assinaturas
+.assinaturas-v2-empresas-card
+.lista-topo-saas {
+    margin-bottom: 14px;
+}
+
+
+#secao-saas-assinaturas
+.assinaturas-v2-empresas-card
+.lista-topo-saas h3 {
+    margin: 0;
+
+    color: #F1F5F9;
+
+    font-size: 15px;
+}
+
+
+#secao-saas-assinaturas
+.assinaturas-v2-empresas-card
+.lista-topo-saas p {
+    margin: 5px 0 0;
+
+    color: #75869A;
+
+    font-size: 9px;
+}
+
+
+/* ---------- FILTROS ---------- */
+
+#secao-saas-assinaturas
+.filtros-empresas-saas {
+    grid-template-columns:
+        minmax(240px, 1fr)
+        160px
+        160px
+        auto;
+
+    gap: 10px;
+
+    margin: 14px 0 16px;
+
+    padding: 12px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.10);
+
+    border-radius: 14px;
+
+    background:
+        rgba(5, 17, 30, 0.46);
+}
+
+
+#secao-saas-assinaturas
+.campo-filtro-saas {
+    gap: 5px;
+}
+
+
+#secao-saas-assinaturas
+.campo-filtro-saas label {
+    color: #8796A9;
+
+    font-size: 8px;
+}
+
+
+#secao-saas-assinaturas
+.campo-filtro-saas input,
+
+#secao-saas-assinaturas
+.campo-filtro-saas select {
+    min-height: 38px;
+
+    padding: 0 10px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.14);
+
+    border-radius: 9px;
+
+    background:
+        rgba(3, 13, 25, 0.66);
+
+    color: #DDE6F0;
+
+    font-size: 9px;
+}
+
+
+#secao-saas-assinaturas
+.campo-filtro-saas input:focus,
+
+#secao-saas-assinaturas
+.campo-filtro-saas select:focus {
+    border-color:
+        rgba(100, 255, 218, 0.42);
+
+    outline: none;
+
+    box-shadow:
+        0 0 0 3px rgba(100, 255, 218, 0.05);
+}
+
+
+#secao-saas-assinaturas
+.acoes-filtro-saas button {
+    min-height: 38px;
+
+    padding: 0 12px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius: 9px;
+
+    background:
+        rgba(30, 41, 59, 0.55);
+
+    color: #B9C5D3;
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+
+/* ---------- LISTA ---------- */
+
+#secao-saas-assinaturas
+.lista-assinaturas-empresas-saas {
+    display: grid;
+
+    gap: 10px;
+}
+
+
+#secao-saas-assinaturas
+.assinatura-empresa-card {
+    grid-template-columns:
+        minmax(220px, 1fr)
+        minmax(330px, auto);
+
+    gap: 16px;
+
+    padding: 15px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.09);
+
+    border-radius: 14px;
+
+    background:
+        rgba(10, 25, 42, 0.72);
+}
+
+
+#secao-saas-assinaturas
+.assinatura-empresa-card:hover {
+    border-color:
+        rgba(100, 255, 218, 0.16);
+
+    background:
+        rgba(11, 29, 46, 0.82);
+}
+
+
+#secao-saas-assinaturas
+.assinatura-empresa-info h4 {
+    margin-bottom: 4px;
+
+    color: #F1F5F9;
+
+    font-size: 11px;
+}
+
+
+#secao-saas-assinaturas
+.assinatura-empresa-info p {
+    color: #748397;
+
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+
+#secao-saas-assinaturas
+.assinatura-empresa-meta {
+    gap: 5px;
+
+    margin-top: 8px;
+}
+
+
+/* ---------- ACOES / GATEWAYS ---------- */
+
+#secao-saas-assinaturas
+.grupo-gateway-assinatura {
+    gap: 6px;
+
+    padding: 8px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.09);
+
+    border-radius: 11px;
+
+    background:
+        rgba(3, 13, 25, 0.45);
+}
+
+
+#secao-saas-assinaturas
+.grupo-gateway-assinatura strong {
+    margin-bottom: 2px;
+
+    color: #8392A6;
+
+    font-size: 7px;
+
+    letter-spacing: 0.09em;
+}
+
+
+#secao-saas-assinaturas
+.grupo-gateway-assinatura button {
+    min-height: 30px;
+
+    padding: 0 9px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius: 8px;
+
+    background:
+        rgba(30, 41, 59, 0.55);
+
+    color: #CBD5E1;
+
+    font-size: 7px;
+    font-weight: 800;
+}
+
+
+#secao-saas-assinaturas
+.grupo-gateway-assinatura button.destaque {
+    border-color:
+        rgba(100, 255, 218, 0.25);
+
+    background:
+        rgba(100, 255, 218, 0.08);
+
+    color: #BFFFEF;
+}
+
+
+/* ---------- RESPONSIVO ---------- */
+
+@media (max-width: 980px) {
+
+    .assinaturas-v2-topo {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    .assinaturas-v2-topo-acoes {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    .assinaturas-v2-status,
+    .assinaturas-v2-atualizar {
+        width: 100%;
+    }
+
+
+    #secao-saas-assinaturas
+    .planos-saas-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    #secao-saas-assinaturas
+    .filtros-empresas-saas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+
+    #secao-saas-assinaturas
+    .campo-busca-saas {
+        grid-column: 1 / -1;
+    }
+
+
+    #secao-saas-assinaturas
+    .assinatura-empresa-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 620px) {
+
+    .assinaturas-v2-topo {
+        padding: 18px;
+
+        border-radius: 17px;
+    }
+
+
+    .assinaturas-v2-bloco-topo {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 5px;
+    }
+
+
+    .assinaturas-v2-bloco-topo p {
+        max-width: none;
+
+        text-align: left;
+    }
+
+
+    #secao-saas-assinaturas
+    .assinaturas-v2-empresas-card {
+        padding: 14px;
+    }
+
+
+    #secao-saas-assinaturas
+    .filtros-empresas-saas {
+        grid-template-columns: 1fr;
+    }
+
+
+    #secao-saas-assinaturas
+    .campo-busca-saas {
+        grid-column: auto;
+    }
+
+
+    #secao-saas-assinaturas
+    .acoes-filtro-saas button {
+        width: 100%;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #secao-saas-assinaturas
+    .plano-saas-card {
+        transition: none;
+    }
+}

@@ -14,7 +14,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
         rel="stylesheet"
     >
-   <link rel="stylesheet" href="./css/saas.css?v=106">
+   <link rel="stylesheet" href="./css/saas.css?v=107">
 <link rel="stylesheet" href="./css/pwa.css?v=1">
 
 <link rel="manifest" href="./manifest-saas.webmanifest?v=1">
@@ -434,33 +434,70 @@ data-secao="secao-saas-criar"
         </section>
 
         <section id="secao-saas-assinaturas" class="secao-saas">
-            <div class="secao-topo">
-                <div>
-                    <h2>Planos e Assinaturas</h2>
+
+            <div class="assinaturas-v2-topo">
+                <div class="assinaturas-v2-topo-conteudo">
+                    <span class="assinaturas-v2-kicker">
+                        RECEITA RECORRENTE
+                    </span>
+
+                    <h2>
+                        Planos e assinaturas
+                    </h2>
+
                     <p>
-                        Gerencie planos mensais, trimestrais e anuais das empresas.
+                        Acompanhe planos, pagamentos e status de cada empresa
+                        em uma vis?o comercial centralizada.
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    class="btn-secundario-saas"
-                    onclick="carregarAssinaturasSaas()"
-                >
-                    Atualizar
-                </button>
+                <div class="assinaturas-v2-topo-acoes">
+                    <div class="assinaturas-v2-status">
+                        <span class="assinaturas-v2-status-dot"></span>
+
+                        <div>
+                            <strong>Gest?o recorrente</strong>
+                            <small>Planos e cobran?a em um s? lugar</small>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn-secundario-saas assinaturas-v2-atualizar"
+                        onclick="carregarAssinaturasSaas()"
+                    >
+                        Atualizar dados
+                    </button>
+                </div>
+            </div>
+
+            <div class="assinaturas-v2-bloco-topo">
+                <div>
+                    <span>PLANOS DISPON?VEIS</span>
+                    <h3>Estrutura comercial</h3>
+                </div>
+
+                <p>
+                    Compare os ciclos de cobran?a dispon?veis para os clientes.
+                </p>
             </div>
 
             <div class="planos-saas-grid" id="planos-saas-grid">
                 Carregando planos...
             </div>
 
-            <div class="card-saas" style="margin-top: 18px;">
+            <div class="card-saas assinaturas-v2-empresas-card">
                 <div class="lista-topo-saas">
                     <div>
-                        <h3>Empresas e assinatura</h3>
+                        <span class="assinaturas-v2-kicker-lista">
+                            CLIENTES E COBRAN?A
+                        </span>
+
+                        <h3>Empresas e assinaturas</h3>
+
                         <p>
-                            Selecione uma empresa e envie para pagamento seguro.
+                            Localize o cliente, confira o plano atual
+                            e escolha a pr?xima a??o de cobran?a.
                         </p>
                     </div>
                 </div>

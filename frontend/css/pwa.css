@@ -434,3 +434,100 @@ html.pwa-instalado [data-pwa-install] {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* =========================================================
+   PWA - STATUS DE CONEXAO
+========================================================= */
+
+.pwa-status-conexao {
+  position: fixed;
+  left: 50%;
+  top: max(14px, env(safe-area-inset-top));
+  z-index: 2147483000;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: max-content;
+  max-width: min(92vw, 720px);
+
+  padding: 10px 14px;
+
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  border-radius: 999px;
+
+  background: rgba(69, 10, 10, 0.96);
+  color: #fee2e2;
+
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.34);
+
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.35;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transform:
+    translate(-50%, -12px);
+
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 160ms ease;
+}
+
+.pwa-status-conexao.visivel {
+  opacity: 1;
+  visibility: visible;
+
+  transform:
+    translate(-50%, 0);
+}
+
+.pwa-status-conexao-ponto {
+  width: 9px;
+  height: 9px;
+
+  flex: 0 0 9px;
+
+  border-radius: 999px;
+
+  background: #f87171;
+
+  box-shadow:
+    0 0 0 4px rgba(248, 113, 113, 0.14);
+}
+
+html.pwa-offline {
+  --bitsagenda-conexao:
+    "offline";
+}
+
+@media (max-width: 640px) {
+  .pwa-status-conexao {
+    top:
+      max(
+        10px,
+        env(safe-area-inset-top)
+      );
+
+    width:
+      calc(100% - 24px);
+
+    justify-content: center;
+
+    border-radius: 16px;
+
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-status-conexao {
+    transition: none;
+  }
+}

@@ -36,6 +36,218 @@
     return instalado;
   }
 
+  let ultimoStatusConexaoPwa =
+    navigator.onLine !== false;
+
+  function obterUrlHealthPwa() {
+    const config =
+      window.GESTO_CONFIG || {};
+
+    const ambiente =
+      config.AMBIENTE || "production";
+
+    const apiConfigurada =
+      String(
+        config.API_BASE_URL || ""
+      ).replace(/\/+$/, "");
+
+    /*
+     * Durante desenvolvimento local, localhost continua
+     * acessivel mesmo sem internet. Para validar conectividade
+     * real, usamos o backend publico do BitsAgenda.
+     */
+    const apiBase =
+      ambiente === "development"
+        ? "https://gesto-app.onrender.com"
+        : apiConfigurada;
+
+    if (!apiBase) {
+      return null;
+    }
+
+    return (
+      apiBase
+      + "/health?bitsagenda_ping="
+      + Date.now()
+    );
+  }
+
+  function obterUrlHealthPwa() {
+    const config =
+      window.GESTO_CONFIG || {};
+
+    const ambiente =
+      config.AMBIENTE || "production";
+
+    const apiConfigurada =
+      String(
+        config.API_BASE_URL || ""
+      ).replace(/\/+$/, "");
+
+    /*
+     * Durante desenvolvimento local, localhost continua
+     * acessivel mesmo sem internet. Para validar conectividade
+     * real, usamos o backend publico do BitsAgenda.
+     */
+    const apiBase =
+      ambiente === "development"
+        ? "https://gesto-app.onrender.com"
+        : apiConfigurada;
+
+    if (!apiBase) {
+      return null;
+    }
+
+    return (
+      apiBase
+      + "/health?bitsagenda_ping="
+      + Date.now()
+    );
+  }
+
+  async function verificarConexaoRealPwa() {
+    if (navigator.onLine === false) {
+      return false;
+    }
+
+    const urlHealth =
+      obterUrlHealthPwa();
+
+    if (!urlHealth) {
+      return false;
+    }
+
+    const controller =
+      new AbortController();
+
+    const timeout =
+      window.setTimeout(
+        function () {
+          controller.abort();
+        },
+        8000
+      );
+
+    try {
+      const resposta =
+        await fetch(
+          urlHealth,
+          {
+            method: "GET",
+            cache: "no-store",
+            signal: controller.signal,
+          }
+        );
+
+      return resposta.ok;
+    } catch (erro) {
+      return false;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function obterStatusConexaoPwa() {
+    return ultimoStatusConexaoPwa;
+  }
+
+  function obterOuCriarAvisoConexaoPwa() {
+    let aviso = document.getElementById(
+      "pwa-status-conexao"
+    );
+
+    if (aviso) {
+      return aviso;
+    }
+
+    aviso = document.createElement("div");
+
+    aviso.id = "pwa-status-conexao";
+    aviso.className = "pwa-status-conexao";
+    aviso.setAttribute(
+      "role",
+      "status"
+    );
+    aviso.setAttribute(
+      "aria-live",
+      "polite"
+    );
+    aviso.setAttribute(
+      "aria-atomic",
+      "true"
+    );
+
+    aviso.innerHTML = `
+      <span
+        class="pwa-status-conexao-ponto"
+        aria-hidden="true"
+      ></span>
+
+      <span
+        class="pwa-status-conexao-texto"
+      ></span>
+    `;
+
+    document.body.appendChild(aviso);
+
+    return aviso;
+  }
+
+  async function atualizarStatusConexaoPwa() {
+    const online =
+      await verificarConexaoRealPwa();
+
+    ultimoStatusConexaoPwa =
+      online;
+
+    const aviso =
+      obterOuCriarAvisoConexaoPwa();
+
+    const texto =
+      aviso.querySelector(
+        ".pwa-status-conexao-texto"
+      );
+
+    document.documentElement.classList.toggle(
+      "pwa-offline",
+      !online
+    );
+
+    document.documentElement.classList.toggle(
+      "pwa-online",
+      online
+    );
+
+    aviso.classList.toggle(
+      "visivel",
+      !online
+    );
+
+    aviso.classList.toggle(
+      "offline",
+      !online
+    );
+
+    if (texto) {
+      texto.textContent = online
+        ? "Conexao restaurada."
+        : "Modo offline - dados podem estar desatualizados e alteracoes exigem internet.";
+    }
+
+    document.dispatchEvent(
+      new CustomEvent(
+        "bitsagenda:conexao-alterada",
+        {
+          detail: {
+            online,
+          },
+        }
+      )
+    );
+
+    return online;
+  }
+
   function atualizarBotoesInstalacaoPwa(
     disponivel
   ) {
@@ -129,6 +341,8 @@
     async function () {
       atualizarClasseModoPwa();
 
+      await atualizarStatusConexaoPwa();
+
       prepararAtualizacaoServiceWorker();
 
       await registrarServiceWorker();
@@ -139,6 +353,36 @@
         )
       );
     }
+  );
+
+  window.addEventListener(
+    "online",
+    function () {
+      atualizarStatusConexaoPwa();
+    }
+  );
+
+  window.addEventListener(
+    "offline",
+    function () {
+      atualizarStatusConexaoPwa();
+    }
+  );
+
+  document.addEventListener(
+    "visibilitychange",
+    function () {
+      if (!document.hidden) {
+        atualizarStatusConexaoPwa();
+      }
+    }
+  );
+
+  window.setInterval(
+    function () {
+      atualizarStatusConexaoPwa();
+    },
+    10000
   );
 
   window.addEventListener(
@@ -240,6 +484,12 @@
 
   window.bitsAgendaPwaInstalado =
     estaEmModoInstalado;
+
+  window.bitsAgendaEstaOnline =
+    obterStatusConexaoPwa;
+
+  window.bitsAgendaAtualizarConexao =
+    atualizarStatusConexaoPwa;
 
   window.addEventListener(
     "click",

@@ -1,4 +1,4 @@
-const CACHE_NAME = "bitsagenda-os-pwa-v65";
+const CACHE_NAME = "bitsagenda-os-pwa-v71";
 
 const APP_SHELL = [
   "./offline.html",
@@ -65,6 +65,49 @@ async function buscarComFallbackNavegacao(
     );
   }
 }
+
+async function buscarAssetAtualizado(
+  request
+) {
+  const cache =
+    await caches.open(CACHE_NAME);
+
+  try {
+    const response =
+      await fetch(request);
+
+    if (
+      response
+      && response.ok
+    ) {
+      await cache.put(
+        request,
+        response.clone()
+      );
+    }
+
+    return response;
+  } catch (erro) {
+    let cached =
+      await cache.match(request);
+
+    if (!cached) {
+      cached = await cache.match(
+        request,
+        {
+          ignoreSearch: true,
+        }
+      );
+    }
+
+    if (cached) {
+      return cached;
+    }
+
+    return Response.error();
+  }
+}
+
 
 async function buscarAssetComRevalidacao(
   request
@@ -186,6 +229,24 @@ self.addEventListener(
       return;
     }
 
+    /*
+     * Sonda de conectividade do runtime PWA.
+     * Deve consultar somente a rede.
+     * Nunca pode cair no cache, pois isso geraria
+     * falso positivo quando o dispositivo estiver offline.
+     */
+    if (
+      url.searchParams.has(
+        "bitsagenda_ping"
+      )
+    ) {
+      evento.respondWith(
+        fetch(request)
+      );
+
+      return;
+    }
+
     if (
       url.pathname.includes("/api/")
     ) {
@@ -214,15 +275,28 @@ self.addEventListener(
     const destino =
       request.destination;
 
-    const ehAssetEstatico = [
+    const ehAssetCritico = [
       "style",
       "script",
-      "image",
-      "font",
       "manifest",
     ].includes(destino);
 
-    if (ehAssetEstatico) {
+    if (ehAssetCritico) {
+      evento.respondWith(
+        buscarAssetAtualizado(
+          request
+        )
+      );
+
+      return;
+    }
+
+    const ehAssetVisual = [
+      "image",
+      "font",
+    ].includes(destino);
+
+    if (ehAssetVisual) {
       evento.respondWith(
         buscarAssetComRevalidacao(
           request

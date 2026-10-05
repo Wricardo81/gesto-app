@@ -117,6 +117,21 @@ html.pwa-instalado body {
   touch-action: pan-y;
 }
 
+/*
+ * O CTA de instalacao nunca deve aparecer
+ * quando o BitsAgenda ja esta executando
+ * como aplicativo instalado.
+ */
+html.pwa-instalado [data-pwa-install] {
+  display: none !important;
+}
+
+@media (display-mode: standalone) {
+  [data-pwa-install] {
+    display: none !important;
+  }
+}
+
 .offline-page {
     min-height: 100vh;
     display: grid;

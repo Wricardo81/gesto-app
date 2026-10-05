@@ -10,679 +10,1429 @@
 
     <meta
         name="description"
-        content="BitsAgenda OS é um sistema de agendamento online para clínicas, salões, studios, consultórios e negócios de atendimento com horário marcado."
+        content="BitsAgenda OS organiza agendamentos, clientes, equipe, servi&ccedil;os e a rotina de neg&oacute;cios que trabalham com hor&aacute;rio marcado."
     >
 
-    <title>BitsAgenda OS | Sistema de Agendamento para Negócios Locais</title>
+    <meta
+        name="theme-color"
+        content="#0A192F"
+    >
+
+    <meta
+        name="mobile-web-app-capable"
+        content="yes"
+    >
+
+    <meta
+        name="apple-mobile-web-app-capable"
+        content="yes"
+    >
+
+    <meta
+        name="apple-mobile-web-app-title"
+        content="BitsAgenda OS"
+    >
+
+    <title>
+        BitsAgenda OS | Agenda online e gest&atilde;o para neg&oacute;cios de atendimento
+    </title>
 
     <link
         rel="stylesheet"
-        href="./css/landing.css?v=1"
+        href="./css/landing.css?v=6"
     >
-    <link rel="stylesheet" href="./css/pwa.css?v=1">
-    <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
-    <link rel="manifest" href="./manifest-admin.webmanifest?v=1">
-        <meta name="theme-color" content="#0A192F">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-title" content="BitsAgenda OS">
+    <link
+        rel="stylesheet"
+        href="./css/pwa.css?v=4"
+    >
 
-        <link
-            rel="icon"
-            type="image/png"
-            sizes="192x192"
-            href="./icons/bitsagenda-icon-192.png"
-        >
+    <link
+        rel="manifest"
+        href="./manifest-admin.webmanifest?v=1"
+    >
 
-        <link
-            rel="apple-touch-icon"
-            href="./icons/bitsagenda-icon-192.png"
-        >
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="192x192"
+        href="./icons/bitsagenda-icon-192.png"
+    >
 
-    <link rel="stylesheet" href="./css/footer.css?v=1">
+    <link
+        rel="apple-touch-icon"
+        href="./icons/bitsagenda-icon-192.png"
+    >
 </head>
-<body>
-    <header class="landing-header">
-        <a href="#inicio" class="landing-logo">
-            <span>BitsAgenda OS</span>
+
+<body class="landing-premium">
+
+<header class="landing-header">
+
+    <a
+        class="landing-brand"
+        href="#inicio"
+        aria-label="BitsAgenda OS - in&iacute;cio"
+    >
+        <span class="brand-icon">B</span>
+
+        <span class="brand-copy">
+            <strong>BitsAgenda OS</strong>
+            <small>Gest&atilde;o para neg&oacute;cios com agenda</small>
+        </span>
+    </a>
+
+    <nav
+        class="landing-nav"
+        id="landing-nav"
+        aria-label="Navega&ccedil;&atilde;o principal"
+    >
+        <a href="#problemas">Problemas</a>
+        <a href="#beneficios">Benef&iacute;cios</a>
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#planos">Planos</a>
+        <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="landing-header-actions">
+
+        <a
+            href="./admin.html"
+            class="btn-header-login"
+        >
+            Entrar
         </a>
 
-        <nav class="landing-nav" id="landing-nav">
-            <a href="#funcionalidades">Funcionalidades</a>
-            <a href="#beneficios">Benefícios</a>
-            <a href="#planos">Planos</a>
-            <a href="#faq">FAQ</a>
-        </nav>
+        <a
+            href="./cadastro.html?plano=teste"
+            class="btn-header-primary"
+        >
+            Testar gr&aacute;tis
+        </a>
 
-        <div class="landing-header-acoes">
-            <a href="./cadastro.html?plano=teste" class="btn-primary">
+        <button
+            type="button"
+            class="btn-menu-mobile"
+            onclick="alternarMenuLanding()"
+            aria-label="Abrir menu"
+            aria-controls="landing-nav"
+        >
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-                Começar teste grátis
-            </a>
+    </div>
 
-            <button
-                type="button"
-                class="btn-pwa-install"
-                data-pwa-install
-            >
-                Instalar app
-            </button>
+</header>
 
-            <button
-                class="btn-menu-mobile"
-                type="button"
-                onclick="alternarMenuLanding()"
-                aria-label="Abrir menu"
-            >
-                ☰
-            </button>
+
+<main>
+
+<section
+    class="hero"
+    id="inicio"
+>
+
+    <div class="hero-content">
+
+        <div class="eyebrow">
+            <span></span>
+            Agenda online + gest&atilde;o em um s&oacute; lugar
         </div>
-    </header>
 
-    <main>
-        <section id="inicio" class="hero-section">
-            <div class="hero-conteudo">
-                <span class="tag-produto">
-                     SaaS para clínicas, salões, studios e negócios com agendamento
-                </span>
-
-                <h1>
-                    Transforme sua agenda em uma máquina de organização, atendimento e vendas.
-                </h1>
-
-                <p>
-                    O BitsAgenda OS ajuda negócios locais a controlar agendamentos,
-                    clientes, equipe, serviços, pagamentos e suporte em um só lugar.
-                </p>
-
-                <div class="hero-acoes">
-                    <a href="./cadastro.html?plano=teste" class="btn-primary">
-
-                        Começar teste grátis
-                    </a>
-
-                    <a class="btn-secundario" href="#planos">
-                        Ver planos
-                    </a>
-                </div>
-
-                <div class="hero-metricas">
-                    <div>
-                        <strong>24h</strong>
-                        <span>agenda online</span>
-                    </div>
-
-                    <div>
-                        <strong>CRM</strong>
-                        <span>clientes organizados</span>
-                    </div>
-
-                    <div>
-                        <strong>SaaS</strong>
-                        <span>controle recorrente</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="hero-card">
-                <div class="mockup-topo">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-
-                <div class="mockup-agenda">
-                    <div class="mockup-linha destaque">
-                        <span>09:00</span>
-                        <strong> Atendimento padrão</strong>
-                        <small>Marcos • Confirmado</small>
-                    </div>
-
-                    <div class="mockup-linha">
-                        <span>10:30</span>
-                        <strong>Atendimento padrão</strong>
-                        <small>Rafael • Confirmado</small>
-                    </div>
-
-                    <div class="mockup-linha">
-                        <span>14:00</span>
-                        <strong>Atendimento padrão</strong>
-                        <small>Cliente novo • Online</small>
-                    </div>
-
-                    <div class="mockup-status">
-                        <span>Agenda ativa</span>
-                        <strong>R$ 99/mês</strong>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="landing-section landing-impacto">
-            <div class="landing-section-header">
-                <span class="landing-kicker">Agenda inteligente para negócios reais</span>
-
-                <h2>
-                    Transforme mensagens soltas em agendamentos organizados,
-                    clientes atendidos e uma rotina mais leve.
-                </h2>
-
-                <p>
-                    O BitsAgenda OS foi criado para profissionais e empresas que vivem de horário marcado,
-                    mas ainda perdem tempo confirmando atendimento no WhatsApp, anotando clientes no papel
-                    e tentando lembrar quem marcou, cancelou ou esqueceu de aparecer.
-                </p>
-            </div>
-
-            <div class="impacto-grid">
-                <article class="impacto-card destaque">
-                    <span class="impacto-icone">⚡</span>
-                    <h3>Seu cliente agenda sozinho</h3>
-                    <p>
-                        Compartilhe um link público e deixe o próprio cliente escolher serviço,
-                        profissional, data e horário disponível. Menos mensagens repetidas.
-                        Mais tempo para atender.
-                    </p>
-                </article>
-
-                <article class="impacto-card">
-                    <span class="impacto-icone">📲</span>
-                    <h3>Menos bagunça no WhatsApp</h3>
-                    <p>
-                        O WhatsApp continua sendo importante, mas agora ele não precisa ser sua única agenda.
-                        O cliente agenda pelo link, e você acompanha tudo no painel.
-                    </p>
-                </article>
-
-                <article class="impacto-card">
-                    <span class="impacto-icone">🧠</span>
-                    <h3>Primeiros passos guiados</h3>
-                    <p>
-                        O painel mostra o próximo passo: configurar perfil, cadastrar serviço,
-                        adicionar profissional e divulgar a agenda. Ideal para quem não tem familiaridade
-                        com sistemas complexos.
-                    </p>
-                </article>
-
-                <article class="impacto-card">
-                    <span class="impacto-icone">✅</span>
-                    <h3>Cliente consulta e cancela</h3>
-                    <p>
-                        A área “Meus agendamentos” permite que o cliente consulte seus horários
-                        e cancele quando estiver dentro da regra definida pela empresa.
-                    </p>
-                </article>
-
-                <article class="impacto-card">
-                    <span class="impacto-icone">📊</span>
-                    <h3>Painel simples para o dia a dia</h3>
-                    <p>
-                        Veja agendamentos, serviços, profissionais, status do teste grátis,
-                        avisos e agenda do dia em uma interface direta, moderna e responsiva.
-                    </p>
-                </article>
-
-                <article class="impacto-card">
-                    <span class="impacto-icone">🛡️</span>
-                    <h3>Mais segurança e controle</h3>
-                    <p>
-                        Cada empresa acessa seu próprio painel, com validação de tenant,
-                        proteção contra troca de conta em abas antigas e monitoramento por logs.
-                    </p>
-                </article>
-            </div>
-        </section>
-
-
-
-        <section class="landing-section landing-nichos">
-            <div class="landing-section-header">
-                <span class="landing-kicker">Feito para quem trabalha com agenda</span>
-
-                <h2>
-                    Um sistema simples para negócios que não podem perder horário.
-                </h2>
-
-                <p>
-                    Ideal para quem precisa organizar atendimentos, reduzir esquecimentos
-                    e passar uma imagem mais profissional desde o primeiro contato.
-                </p>
-            </div>
-
-            <div class="nichos-grid">
-                <div class="nicho-pill">Barbearias</div>
-                <div class="nicho-pill">Salões de beleza</div>
-                <div class="nicho-pill">Clínicas</div>
-                <div class="nicho-pill">Consultórios</div>
-                <div class="nicho-pill">Estética</div>
-                <div class="nicho-pill">Studio de unhas</div>
-                <div class="nicho-pill">Personal trainers</div>
-                <div class="nicho-pill">Profissionais autônomos</div>
-            </div>
-        </section>
-
-        <section class="landing-section landing-funcionalidades">
-            <div class="landing-section-header">
-                <span class="landing-kicker">Funcionalidades que já ajudam no primeiro dia</span>
-
-                <h2>
-                    Comece simples, organize rápido e evolua sem travar sua rotina.
-                </h2>
-            </div>
-
-            <div class="funcionalidades-lista">
-                <div class="funcionalidade-linha">
-                    <strong>Link público de agendamento</strong>
-                    <span>
-                        Envie para o cliente e receba reservas online sem precisar responder tudo manualmente.
-                    </span>
-                </div>
-
-                <div class="funcionalidade-linha">
-                    <strong>Teste grátis com limite inteligente</strong>
-                    <span>
-                        A empresa pode testar por 7 dias ou até 30 agendamentos, o que vier primeiro.
-                    </span>
-                </div>
-
-                <div class="funcionalidade-linha">
-                    <strong>Onboarding no painel</strong>
-                    <span>
-                        O sistema orienta o usuário sobre o próximo passo para deixar a agenda pronta.
-                    </span>
-                </div>
-
-                <div class="funcionalidade-linha">
-                    <strong>Meus agendamentos</strong>
-                    <span>
-                        O cliente consulta seus horários pelo telefone e acompanha o status do atendimento.
-                    </span>
-                </div>
-
-                <div class="funcionalidade-linha">
-                    <strong>Cancelamento pelo cliente</strong>
-                    <span>
-                        Menos mensagens manuais e mais autonomia, respeitando a regra definida pela empresa.
-                    </span>
-                </div>
-
-                <div class="funcionalidade-linha">
-                    <strong>Aplicativo instalável PWA</strong>
-                    <span>
-                        O painel pode ser instalado no celular ou computador, com experiência parecida com app.
-                    </span>
-                </div>
-
-                <div class="funcionalidade-linha">
-                    <strong>Suporte e chamados internos</strong>
-                    <span>
-                        O usuário consegue pedir ajuda direto pelo painel, facilitando retenção e atendimento.
-                    </span>
-                </div>
-
-                <div class="funcionalidade-linha">
-                    <strong>Observabilidade desde o início</strong>
-                    <span>
-                        Logs estruturados, Request IDs e health check ajudam a diagnosticar problemas com rapidez.
-                    </span>
-                </div>
-            </div>
-        </section>
-
-        <section id="beneficios" class="secao">
-            <div class="secao-titulo">
-                <span>Por que usar</span>
-                <h2>Menos bagunça na agenda. Mais controle no negócio.</h2>
-                <p>
-                    O BitsAgenda OS foi pensado para negócios que precisam vender melhor,
-                    reduzir faltas e profissionalizar o atendimento.
-                </p>
-            </div>
-
-            <div class="beneficios-grid">
-                <article>
-                    <h3>Agenda online 24h</h3>
-                    <p>
-                        Clientes podem consultar horários disponíveis e agendar sem depender
-                        de mensagens manuais.
-                    </p>
-                </article>
-
-                <article>
-                    <h3>Gestão de equipe</h3>
-                    <p>
-                        Cadastre profissionais, serviços, duração dos atendimentos e horários
-                        de trabalho.
-                    </p>
-                </article>
-
-                <article>
-                    <h3>Controle financeiro</h3>
-                    <p>
-                        Planos recorrentes, status de pagamento e bloqueio automático por
-                        inadimplência.
-                    </p>
-                </article>
-
-                <article>
-                    <h3>CRM de clientes</h3>
-                    <p>
-                        Acompanhe histórico, contatos e oportunidades para reativação de
-                        clientes.
-                    </p>
-                </article>
-            </div>
-        </section>
-
-        <section id="funcionalidades" class="secao secao-dark">
-            <div class="secao-titulo">
-                <span>Funcionalidades</span>
-                <h2>Tudo que um negócio de atendimento moderno precisa para operar melhor.</h2>
-            </div>
-
-            <div class="funcionalidades-grid">
-                <div class="funcionalidade-card">
-                    <strong>01</strong>
-                    <h3>Agendamento público</h3>
-                    <p>Link personalizado para cada empresa receber agendamentos online.</p>
-                </div>
-
-                <div class="funcionalidade-card">
-                    <strong>02</strong>
-                    <h3>Painel administrativo</h3>
-                    <p>Controle de agenda, serviços, profissionais, clientes e bloqueios.</p>
-                </div>
-
-                <div class="funcionalidade-card">
-                    <strong>03</strong>
-                    <h3>Bloqueio de horários</h3>
-                    <p>Bloqueie dias, horários específicos ou profissionais indisponíveis.</p>
-                </div>
-
-                <div class="funcionalidade-card">
-                    <strong>04</strong>
-                    <h3>Cancelamento inteligente</h3>
-                    <p>Regras de cancelamento e controle de status dos agendamentos.</p>
-                </div>
-
-                <div class="funcionalidade-card">
-                    <strong>05</strong>
-                    <h3>Central de avisos</h3>
-                    <p>Comunique novidades, manutenção, promoções e alertas para clientes SaaS.</p>
-                </div>
-
-                <div class="funcionalidade-card">
-                    <strong>06</strong>
-                    <h3>Suporte interno</h3>
-                    <p>Empresas podem abrir chamados direto pelo painel administrativo.</p>
-                </div>
-
-                <div class="funcionalidade-card">
-                    <strong>07</strong>
-                    <h3>Assinaturas online</h3>
-                    <p>Planos recorrentes mensais, trimestrais e anuais com atualização automática.</p>
-                </div>
-
-                <div class="funcionalidade-card">
-                    <strong>08</strong>
-                    <h3>Painel SaaS Master</h3>
-                    <p>Controle todas as empresas, pagamentos, planos, suporte e comunicados.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="planos" class="secao">
-            <div class="secao-titulo">
-                <span>Planos</span>
-                <h2>Escolha o plano ideal para começar.</h2>
-                <p>
-                    Comece no teste grátis e evolua conforme sua operação cresce.
-                </p>
-            </div>
-
-            <div class="planos-grid">
-                <article class="plano-card">
-                    <h3>Essencial</h3>
-                    <p>Para autônomos e pequenos negócios que querem organizar a agenda.</p>
-
-                    <strong class="preco">R$ 59</strong>
-                    <span class="periodo">por mês</span>
-
-                    <ul>
-                        <li>1 unidade</li>
-                        <li>Até 2 profissionais</li>
-                        <li>Agenda online</li>
-                        <li>Clientes e serviços</li>
-                        <li>Confirmação manual por WhatsApp</li>
-                        <li>Caixa básico</li>
-                    </ul>
-
-                    <a
-                        href="./cadastro.html?plano=essencial"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Quero o Essencial
-                    </a>
-                </article>
-
-                <article class="plano-card destaque">
-                    <span class="badge-plano">Mais escolhido</span>
-
-                    <h3>Profissional</h3>
-                    <p>Para equipes que precisam de financeiro, relatórios e mais controle.</p>
-
-                    <strong class="preco">R$ 129</strong>
-                    <span class="periodo">por mês</span>
-
-                    <ul>
-                        <li>Até 8 profissionais</li>
-                        <li>Financeiro</li>
-                        <li>Comissões</li>
-                        <li>Relatórios</li>
-                        <li>Ficha técnica do cliente</li>
-                        <li>Lembretes e personalização</li>
-                    </ul>
-
-                    <a
-                        href="./cadastro.html?plano=profissional"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Quero o Profissional
-                    </a>
-                </article>
-
-                <article class="plano-card">
-                    <span class="badge-plano">Para operações maiores</span>
-
-                    <h3>Empresa</h3>
-                    <p>Para empresas com mais profissionais, unidades e necessidade de automação.</p>
-
-                    <strong class="preco">R$ 299</strong>
-                    <span class="periodo">por mês</span>
-
-                    <ul>
-                        <li>Múltiplas unidades</li>
-                        <li>Mais profissionais</li>
-                        <li>Permissões avançadas</li>
-                        <li>Relatórios consolidados</li>
-                        <li>API e automações</li>
-                        <li>Suporte prioritário</li>
-                    </ul>
-
-                    <a
-                        href="./cadastro.html?plano=empresa"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Quero o Empresa
-                    </a>
-                </article>
-            </div>
-        </section>
-
-        <section class="cta-section">
-            <div>
-                <span>Pronto para vender melhor?</span>
-                <h2>Leve seu negócio de atendimento para uma operação mais profissional.</h2>
-                <p>
-                    Receba uma demonstração do BitsAgenda OS e veja como ele pode organizar
-                    sua agenda, equipe e clientes.
-                </p>
-            </div>
+        <h1>
+            Menos tempo organizando mensagens.
+            <span>
+                Mais tempo atendendo e fazendo seu neg&oacute;cio crescer.
+            </span>
+        </h1>
+
+        <p class="hero-description">
+            O BitsAgenda OS ajuda cl&iacute;nicas, sal&otilde;es,
+            barbearias, studios e profissionais de atendimento
+            a organizar agenda, clientes, equipe e servi&ccedil;os
+            sem depender de anota&ccedil;&otilde;es espalhadas e
+            conversas perdidas no WhatsApp.
+        </p>
+
+        <div class="hero-actions">
 
             <a
-                class="btn-principal"
                 href="./cadastro.html?plano=teste"
-                target="_blank"
-                rel="noopener noreferrer"
+                class="btn-main"
             >
-                Quero testar o BitsAgenda OS
+                Come&ccedil;ar teste gr&aacute;tis
+                <span aria-hidden="true">&rarr;</span>
             </a>
-        </section>
 
-        <section id="faq" class="secao">
-            <div class="secao-titulo">
-                <span>Dúvidas frequentes</span>
-                <h2>Perguntas comuns antes de contratar.</h2>
+            <a
+                href="#funcionalidades"
+                class="btn-secondary"
+            >
+                Conhecer o BitsAgenda
+            </a>
+
+        </div>
+
+        <div class="hero-trust">
+
+            <div>
+                <strong>24h</strong>
+                <span>agenda dispon&iacute;vel para o cliente</span>
             </div>
 
-            <div class="faq-lista">
-                <details>
-                    <summary>Precisa instalar algum programa?</summary>
-                    <p>
-                        Não. O sistema roda pelo navegador e pode ser acessado pelo computador,
-                        tablet ou celular.
-                    </p>
-                </details>
-
-                <details>
-                    <summary>Funciona para salões e clínicas?</summary>
-                    <p>
-                        Sim. O BitsAgenda OS foi criado para negócios que trabalham com horários marcados e também pode ser
-                        adaptado para outros negócios de atendimento com horário marcado.
-                    </p>
-                </details>
-
-                <details>
-                    <summary>Consigo controlar minha equipe?</summary>
-                    <p>
-                        Sim. Você pode cadastrar profissionais, serviços e horários de atendimento.
-                    </p>
-                </details>
-
-                <details>
-                    <summary>Posso cancelar?</summary>
-                    <p>
-                        Sim. A assinatura pode ser ajustada conforme o plano contratado e as regras
-                        comerciais combinadas.
-                    </p>
-                </details>
+            <div>
+                <strong>CRM</strong>
+                <span>hist&oacute;rico e organiza&ccedil;&atilde;o de clientes</span>
             </div>
-        </section>
-    </main>
 
-    <section class="landing-cta-final">
-        <div>
-            <span class="landing-kicker">Comece sem complicação</span>
+            <div>
+                <strong>PWA</strong>
+                <span>instal&aacute;vel no computador ou celular</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="hero-product">
+
+        <div class="product-window">
+
+            <div class="window-header">
+
+                <div class="window-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <span class="window-title">
+                    Painel da empresa
+                </span>
+
+                <span class="window-status">
+                    &bull; Online
+                </span>
+
+            </div>
+
+
+            <div class="product-body">
+
+                <div class="product-sidebar">
+
+                    <span class="sidebar-brand">B</span>
+
+                    <span class="sidebar-item active"></span>
+                    <span class="sidebar-item"></span>
+                    <span class="sidebar-item"></span>
+                    <span class="sidebar-item"></span>
+                    <span class="sidebar-item"></span>
+
+                </div>
+
+
+                <div class="product-content">
+
+                    <div class="product-title">
+                        <span>Hoje</span>
+                        <strong>Sua opera&ccedil;&atilde;o em um olhar</strong>
+                    </div>
+
+                    <div class="product-kpis">
+
+                        <article>
+                            <small>Agendamentos</small>
+                            <strong>8</strong>
+                            <span>Hoje</span>
+                        </article>
+
+                        <article>
+                            <small>Confirmados</small>
+                            <strong>6</strong>
+                            <span>Em andamento</span>
+                        </article>
+
+                        <article>
+                            <small>Clientes</small>
+                            <strong>CRM</strong>
+                            <span>Organizados</span>
+                        </article>
+
+                    </div>
+
+
+                    <div class="product-agenda">
+
+                        <div class="agenda-title">
+                            Pr&oacute;ximos atendimentos
+                        </div>
+
+                        <div class="agenda-row active">
+
+                            <span class="agenda-time">
+                                09:00
+                            </span>
+
+                            <div>
+                                <strong>Avalia&ccedil;&atilde;o</strong>
+                                <small>Cliente confirmado</small>
+                            </div>
+
+                            <span class="agenda-badge">
+                                Confirmado
+                            </span>
+
+                        </div>
+
+
+                        <div class="agenda-row">
+
+                            <span class="agenda-time">
+                                10:30
+                            </span>
+
+                            <div>
+                                <strong>Atendimento</strong>
+                                <small>Profissional dispon&iacute;vel</small>
+                            </div>
+
+                            <span class="agenda-badge">
+                                Agendado
+                            </span>
+
+                        </div>
+
+
+                        <div class="agenda-row">
+
+                            <span class="agenda-time">
+                                14:00
+                            </span>
+
+                            <div>
+                                <strong>Cliente novo</strong>
+                                <small>Reserva online</small>
+                            </div>
+
+                            <span class="agenda-badge">
+                                Novo
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="floating-card floating-card-top">
+
+            <span class="floating-icon">
+                &check;
+            </span>
+
+            <div>
+                <strong>Agenda organizada</strong>
+                <small>hor&aacute;rios em um s&oacute; lugar</small>
+            </div>
+
+        </div>
+
+
+        <div class="floating-card floating-card-bottom">
+
+            <span class="floating-icon">
+                &nearr;
+            </span>
+
+            <div>
+                <strong>Link p&uacute;blico</strong>
+                <small>seu cliente agenda sozinho</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="trust-strip">
+
+    <span>
+        Feito para neg&oacute;cios que vivem de hor&aacute;rio marcado
+    </span>
+
+    <div>
+        <strong>Barbearias</strong>
+        <strong>Sal&otilde;es</strong>
+        <strong>Cl&iacute;nicas</strong>
+        <strong>Est&eacute;tica</strong>
+        <strong>Studios</strong>
+        <strong>Aut&ocirc;nomos</strong>
+    </div>
+
+</section>
+
+
+<section
+    class="landing-section pain-section"
+    id="problemas"
+>
+
+    <div class="section-heading">
+
+        <span class="section-kicker">
+            O problema
+        </span>
+
+        <h2>
+            Sua agenda n&atilde;o deveria depender da sua
+            mem&oacute;ria ou de dezenas de conversas no WhatsApp.
+        </h2>
+
+        <p>
+            Quando informa&ccedil;&otilde;es ficam espalhadas,
+            pequenos problemas come&ccedil;am a consumir tempo,
+            gerar retrabalho e dificultar a experi&ecirc;ncia
+            de quem atende e de quem agenda.
+        </p>
+
+    </div>
+
+
+    <div class="pain-grid">
+
+        <article class="pain-card">
+
+            <span class="pain-number">01</span>
+
+            <h3>
+                Mensagens demais para organizar
+            </h3>
+
+            <p>
+                Hor&aacute;rios, nomes, altera&ccedil;&otilde;es
+                e confirma&ccedil;&otilde;es ficam espalhados entre
+                conversas e anota&ccedil;&otilde;es.
+            </p>
+
+            <strong>
+                BitsAgenda centraliza a opera&ccedil;&atilde;o.
+            </strong>
+
+        </article>
+
+
+        <article class="pain-card">
+
+            <span class="pain-number">02</span>
+
+            <h3>
+                Cliente depende de resposta para marcar
+            </h3>
+
+            <p>
+                Enquanto ningu&eacute;m responde, o cliente pode
+                desistir ou procurar outro atendimento.
+            </p>
+
+            <strong>
+                O link p&uacute;blico permite agendar online.
+            </strong>
+
+        </article>
+
+
+        <article class="pain-card">
+
+            <span class="pain-number">03</span>
+
+            <h3>
+                Dificuldade para acompanhar a equipe
+            </h3>
+
+            <p>
+                Sem vis&atilde;o centralizada, fica mais
+                dif&iacute;cil entender hor&aacute;rios,
+                profissionais e servi&ccedil;os.
+            </p>
+
+            <strong>
+                Agenda e equipe ficam conectadas.
+            </strong>
+
+        </article>
+
+
+        <article class="pain-card">
+
+            <span class="pain-number">04</span>
+
+            <h3>
+                Clientes acabam esquecidos
+            </h3>
+
+            <p>
+                Sem hist&oacute;rico e organiza&ccedil;&atilde;o,
+                oportunidades de relacionamento e retorno
+                podem se perder.
+            </p>
+
+            <strong>
+                O CRM mant&eacute;m o hist&oacute;rico organizado.
+            </strong>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<section
+    class="landing-section transformation-section"
+    id="beneficios"
+>
+
+    <div class="transformation-copy">
+
+        <span class="section-kicker">
+            Antes e depois
+        </span>
+
+        <h2>
+            Transforme uma rotina improvisada
+            em uma opera&ccedil;&atilde;o organizada.
+        </h2>
+
+        <p>
+            O BitsAgenda re&uacute;ne em uma &uacute;nica
+            experi&ecirc;ncia o que normalmente fica dividido
+            entre agenda, mensagens, papel, planilhas e mem&oacute;ria.
+        </p>
+
+        <a
+            href="./cadastro.html?plano=teste"
+            class="inline-link"
+        >
+            Quero organizar minha agenda &rarr;
+        </a>
+
+    </div>
+
+
+    <div class="transformation-board">
+
+        <div class="transform-column before">
+
+            <span class="transform-label">
+                Sem BitsAgenda
+            </span>
+
+            <ul>
+                <li>
+                    <span>&times;</span>
+                    Hor&aacute;rios espalhados
+                </li>
+
+                <li>
+                    <span>&times;</span>
+                    Confirma&ccedil;&atilde;o manual
+                </li>
+
+                <li>
+                    <span>&times;</span>
+                    Hist&oacute;rico dif&iacute;cil de encontrar
+                </li>
+
+                <li>
+                    <span>&times;</span>
+                    Informa&ccedil;&otilde;es em v&aacute;rios lugares
+                </li>
+
+                <li>
+                    <span>&times;</span>
+                    Cliente esperando resposta
+                </li>
+            </ul>
+
+        </div>
+
+
+        <div class="transform-arrow">
+            &rarr;
+        </div>
+
+
+        <div class="transform-column after">
+
+            <span class="transform-label">
+                Com BitsAgenda
+            </span>
+
+            <ul>
+                <li>
+                    <span>&check;</span>
+                    Agenda centralizada
+                </li>
+
+                <li>
+                    <span>&check;</span>
+                    Link p&uacute;blico de reservas
+                </li>
+
+                <li>
+                    <span>&check;</span>
+                    Clientes organizados no CRM
+                </li>
+
+                <li>
+                    <span>&check;</span>
+                    Equipe e servi&ccedil;os conectados
+                </li>
+
+                <li>
+                    <span>&check;</span>
+                    Painel para acompanhar a opera&ccedil;&atilde;o
+                </li>
+            </ul>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section
+    class="landing-section features-section"
+    id="funcionalidades"
+>
+
+    <div class="section-heading centered">
+
+        <span class="section-kicker">
+            Tudo em um s&oacute; lugar
+        </span>
+
+        <h2>
+            Recursos para organizar o atendimento
+            do primeiro contato ao p&oacute;s-atendimento.
+        </h2>
+
+        <p>
+            Comece com o essencial e utilize novos recursos
+            conforme sua opera&ccedil;&atilde;o evolui.
+        </p>
+
+    </div>
+
+
+    <div class="features-grid">
+
+        <article class="feature-card feature-highlight">
+
+            <span class="feature-icon">&nearr;</span>
+
+            <span class="feature-tag">
+                Essencial
+            </span>
+
+            <h3>
+                Agendamento p&uacute;blico online
+            </h3>
+
+            <p>
+                Compartilhe o link da sua agenda e permita
+                que o cliente escolha servi&ccedil;o,
+                profissional, data e hor&aacute;rio dispon&iacute;vel.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">&#9638;</span>
+
+            <h3>
+                Painel administrativo
+            </h3>
+
+            <p>
+                Acompanhe agenda, opera&ccedil;&atilde;o do dia
+                e principais informa&ccedil;&otilde;es do
+                neg&oacute;cio em um painel central.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">&#9678;</span>
+
+            <h3>
+                Clientes e CRM
+            </h3>
+
+            <p>
+                Organize contatos, hist&oacute;rico de atendimentos
+                e informa&ccedil;&otilde;es importantes dos clientes.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">EQ</span>
+
+            <h3>
+                Profissionais e equipe
+            </h3>
+
+            <p>
+                Cadastre profissionais, organize v&iacute;nculos,
+                hor&aacute;rios e acesso &agrave; opera&ccedil;&atilde;o.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">SV</span>
+
+            <h3>
+                Servi&ccedil;os e dura&ccedil;&atilde;o
+            </h3>
+
+            <p>
+                Configure servi&ccedil;os, pre&ccedil;os,
+                dura&ccedil;&atilde;o e disponibilidade.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">&#8856;</span>
+
+            <h3>
+                Bloqueio de hor&aacute;rios
+            </h3>
+
+            <p>
+                Proteja per&iacute;odos indispon&iacute;veis
+                e evite reservas em datas ou hor&aacute;rios bloqueados.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">FE</span>
+
+            <h3>
+                Fila de espera
+            </h3>
+
+            <p>
+                Organize clientes interessados em hor&aacute;rios
+                que ainda n&atilde;o est&atilde;o dispon&iacute;veis.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">ES</span>
+
+            <h3>
+                Estoque integrado
+            </h3>
+
+            <p>
+                Acompanhe produtos e itens utilizados na
+                rotina do estabelecimento.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">R$</span>
+
+            <h3>
+                Vis&atilde;o financeira
+            </h3>
+
+            <p>
+                Acompanhe informa&ccedil;&otilde;es financeiras
+                da opera&ccedil;&atilde;o e evolu&ccedil;&atilde;o
+                do neg&oacute;cio.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">MA</span>
+
+            <h3>
+                Meus agendamentos
+            </h3>
+
+            <p>
+                O pr&oacute;prio cliente pode consultar seus
+                hor&aacute;rios e acompanhar o atendimento.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">APP</span>
+
+            <h3>
+                PWA instal&aacute;vel
+            </h3>
+
+            <p>
+                Use o painel como aplicativo no computador
+                ou celular sem depender de uma loja de apps.
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-icon">?</span>
+
+            <h3>
+                Suporte dentro do sistema
+            </h3>
+
+            <p>
+                Abra chamados e acompanhe o atendimento
+                sem sair do painel.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="landing-section experience-section">
+
+    <div class="experience-panel">
+
+        <div class="experience-copy">
+
+            <span class="section-kicker">
+                Experi&ecirc;ncia para o cliente
+            </span>
 
             <h2>
-                Sua agenda pode estar pronta antes do próximo cliente chamar no WhatsApp.
+                Facilite o agendamento antes mesmo
+                do cliente falar com voc&ecirc;.
             </h2>
 
             <p>
-                Cadastre sua empresa, configure os serviços, adicione profissionais
-                e compartilhe seu link de agendamento. O BitsAgenda OS cuida da organização
-                para você focar no atendimento.
+                A agenda p&uacute;blica apresenta servi&ccedil;os,
+                profissionais e hor&aacute;rios dispon&iacute;veis
+                de forma simples para reduzir etapas no processo.
             </p>
-        </div>
 
-        <div class="landing-cta-acoes">
-            <a href="./cadastro.html?plano=teste" class="btn-landing-primary">
-                Começar teste grátis
-            </a>
+            <div class="experience-points">
 
-            <button
-                type="button"
-                class="btn-pwa-install"
-                data-pwa-install
-            >
-                Instalar app
-            </button>
+                <span>
+                    &check; Escolha de servi&ccedil;o
+                </span>
 
-            <a href="./admin.html" class="btn-landing-secondary">
-                Já tenho conta
-            </a>
-        </div>
-    </section>
+                <span>
+                    &check; Escolha de profissional
+                </span>
 
-    <footer class="bits-footer">
-    <div class="bits-footer-conteudo">
+                <span>
+                    &check; Hor&aacute;rios dispon&iacute;veis
+                </span>
 
-        <div class="bits-footer-marca">
-            <div class="bits-footer-produto">
-                <span class="bits-footer-selo">BA</span>
-                <span>BitsAgenda OS</span>
+                <span>
+                    &check; Consulta de agendamentos
+                </span>
+
             </div>
 
-            <p class="bits-footer-descricao">
-                Agenda e gestão para negócios com horário marcado.
+        </div>
+
+
+        <div class="phone-shell">
+
+            <div class="phone-top"></div>
+
+            <div class="phone-screen">
+
+                <span class="phone-kicker">
+                    Agendar hor&aacute;rio
+                </span>
+
+                <strong>
+                    Escolha um servi&ccedil;o
+                </strong>
+
+                <div class="phone-service selected">
+
+                    <div>
+                        <strong>Avalia&ccedil;&atilde;o</strong>
+                        <small>30 minutos</small>
+                    </div>
+
+                    <span>R$ 35</span>
+
+                </div>
+
+
+                <div class="phone-service">
+
+                    <div>
+                        <strong>Atendimento</strong>
+                        <small>60 minutos</small>
+                    </div>
+
+                    <span>R$ 70</span>
+
+                </div>
+
+
+                <div class="phone-calendar">
+                    <span>Seg</span>
+                    <span class="selected-day">Ter</span>
+                    <span>Qua</span>
+                    <span>Qui</span>
+                </div>
+
+                <button
+                    type="button"
+                    tabindex="-1"
+                >
+                    Continuar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="landing-section steps-section">
+
+    <div class="section-heading centered">
+
+        <span class="section-kicker">
+            Comece sem complica&ccedil;&atilde;o
+        </span>
+
+        <h2>
+            Da cria&ccedil;&atilde;o da conta &agrave;
+            primeira agenda em poucos passos.
+        </h2>
+
+    </div>
+
+
+    <div class="steps-grid">
+
+        <article>
+
+            <span>01</span>
+
+            <h3>
+                Crie sua conta
+            </h3>
+
+            <p>
+                Comece o teste e acesse o painel administrativo.
             </p>
 
+        </article>
+
+
+        <article>
+
+            <span>02</span>
+
+            <h3>
+                Configure seu neg&oacute;cio
+            </h3>
+
+            <p>
+                Cadastre perfil, servi&ccedil;os,
+                profissionais e hor&aacute;rios.
+            </p>
+
+        </article>
+
+
+        <article>
+
+            <span>03</span>
+
+            <h3>
+                Compartilhe sua agenda
+            </h3>
+
+            <p>
+                Envie seu link p&uacute;blico para clientes
+                e canais digitais.
+            </p>
+
+        </article>
+
+
+        <article>
+
+            <span>04</span>
+
+            <h3>
+                Acompanhe a opera&ccedil;&atilde;o
+            </h3>
+
+            <p>
+                Gerencie seus atendimentos pelo painel
+                do BitsAgenda.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<section
+    class="landing-section plans-section"
+    id="planos"
+>
+
+    <div class="section-heading centered">
+
+        <span class="section-kicker">
+            Planos
+        </span>
+
+        <h2>
+            Escolha o n&iacute;vel de gest&atilde;o ideal
+            para sua opera&ccedil;&atilde;o.
+        </h2>
+
+        <p>
+            Voc&ecirc; pode come&ccedil;ar pelo teste
+            gr&aacute;tis e evoluir conforme o neg&oacute;cio cresce.
+        </p>
+
+    </div>
+
+
+    <div class="plans-grid">
+
+        <article class="plan-card">
+
+            <span class="plan-name">
+                Essencial
+            </span>
+
+            <p>
+                Para aut&ocirc;nomos e pequenos neg&oacute;cios.
+            </p>
+
+            <div class="plan-price">
+                <strong>R$ 59</strong>
+                <span>/ m&ecirc;s</span>
+            </div>
+
+            <ul>
+                <li>&check; Agenda online</li>
+                <li>&check; Link p&uacute;blico</li>
+                <li>&check; Clientes e CRM</li>
+                <li>&check; Servi&ccedil;os</li>
+                <li>&check; Gest&atilde;o da rotina</li>
+            </ul>
+
             <a
-                class="bits-footer-link-destaque"
-                href="https://engenhariadebits.com.br"
+                href="./cadastro.html?plano=essencial"
+                class="btn-plan"
+            >
+                Come&ccedil;ar
+            </a>
+
+        </article>
+
+
+        <article class="plan-card plan-featured">
+
+            <span class="plan-badge">
+                Mais completo
+            </span>
+
+            <span class="plan-name">
+                Profissional
+            </span>
+
+            <p>
+                Para equipes que precisam de mais controle.
+            </p>
+
+            <div class="plan-price">
+                <strong>R$ 129</strong>
+                <span>/ m&ecirc;s</span>
+            </div>
+
+            <ul>
+                <li>&check; Recursos do Essencial</li>
+                <li>&check; Gest&atilde;o de equipe</li>
+                <li>&check; Financeiro</li>
+                <li>&check; Relat&oacute;rios</li>
+                <li>&check; Opera&ccedil;&atilde;o ampliada</li>
+            </ul>
+
+            <a
+                href="./cadastro.html?plano=profissional"
+                class="btn-plan"
+            >
+                Testar gr&aacute;tis
+            </a>
+
+        </article>
+
+
+        <article class="plan-card">
+
+            <span class="plan-name">
+                Empresa
+            </span>
+
+            <p>
+                Para opera&ccedil;&otilde;es maiores e mais estruturadas.
+            </p>
+
+            <div class="plan-price">
+                <strong>R$ 299</strong>
+                <span>/ m&ecirc;s</span>
+            </div>
+
+            <ul>
+                <li>&check; Recursos do Profissional</li>
+                <li>&check; Mais profissionais</li>
+                <li>&check; Mais capacidade operacional</li>
+                <li>&check; Gest&atilde;o avan&ccedil;ada</li>
+                <li>&check; Estrutura para crescimento</li>
+            </ul>
+
+            <a
+                href="./cadastro.html?plano=empresa"
+                class="btn-plan"
+            >
+                Conhecer
+            </a>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="landing-section final-cta">
+
+    <div>
+
+        <span class="section-kicker">
+            Sua agenda pode trabalhar com voc&ecirc;
+        </span>
+
+        <h2>
+            Organize o atendimento antes que
+            a pr&oacute;xima mensagem chegue.
+        </h2>
+
+        <p>
+            Experimente o BitsAgenda OS e veja como uma
+            opera&ccedil;&atilde;o centralizada pode facilitar
+            sua rotina.
+        </p>
+
+    </div>
+
+
+    <div class="final-cta-actions">
+
+        <a
+            href="./cadastro.html?plano=teste"
+            class="btn-main"
+        >
+            Come&ccedil;ar teste gr&aacute;tis
+            <span>&rarr;</span>
+        </a>
+
+        <a
+            href="./admin.html"
+            class="btn-secondary"
+        >
+            J&aacute; tenho uma conta
+        </a>
+
+        <button
+            type="button"
+            class="btn-secondary btn-pwa-install"
+            data-pwa-install
+        >
+            Instalar BitsAgenda
+        </button>
+
+    </div>
+
+</section>
+
+
+<section
+    class="landing-section faq-section"
+    id="faq"
+>
+
+    <div class="section-heading centered">
+
+        <span class="section-kicker">
+            FAQ
+        </span>
+
+        <h2>
+            D&uacute;vidas frequentes.
+        </h2>
+
+    </div>
+
+
+    <div class="faq-list">
+
+        <details>
+
+            <summary>
+                Preciso instalar alguma coisa?
+            </summary>
+
+            <p>
+                N&atilde;o. O BitsAgenda funciona pelo navegador
+                e tamb&eacute;m pode ser instalado como PWA no
+                computador ou celular.
+            </p>
+
+        </details>
+
+
+        <details>
+
+            <summary>
+                O cliente precisa criar conta para agendar?
+            </summary>
+
+            <p>
+                A experi&ecirc;ncia p&uacute;blica foi projetada
+                para simplificar a reserva e reduzir etapas
+                desnecess&aacute;rias para o cliente.
+            </p>
+
+        </details>
+
+
+        <details>
+
+            <summary>
+                Posso cadastrar profissionais e servi&ccedil;os?
+            </summary>
+
+            <p>
+                Sim. O painel permite organizar servi&ccedil;os,
+                dura&ccedil;&atilde;o, profissionais e disponibilidade.
+            </p>
+
+        </details>
+
+
+        <details>
+
+            <summary>
+                O sistema funciona para diferentes tipos de neg&oacute;cio?
+            </summary>
+
+            <p>
+                Sim. O BitsAgenda foi pensado para neg&oacute;cios
+                que trabalham com atendimento por hor&aacute;rio,
+                como cl&iacute;nicas, sal&otilde;es, barbearias,
+                est&eacute;tica, studios e profissionais aut&ocirc;nomos.
+            </p>
+
+        </details>
+
+
+        <details>
+
+            <summary>
+                Posso come&ccedil;ar testando?
+            </summary>
+
+            <p>
+                Sim. O visitante pode iniciar pelo teste gr&aacute;tis
+                antes de escolher um plano.
+            </p>
+
+        </details>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<footer class="landing-footer">
+
+    <div class="footer-grid">
+
+        <div class="footer-brand">
+
+            <div class="landing-brand">
+
+                <span class="brand-icon">
+                    B
+                </span>
+
+                <span class="brand-copy">
+                    <strong>BitsAgenda OS</strong>
+                    <small>Engenharia de Bits</small>
+                </span>
+
+            </div>
+
+            <p>
+                Tecnologia para transformar agendas
+                em opera&ccedil;&otilde;es mais organizadas.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <strong>Produto</strong>
+
+            <a href="#beneficios">
+                Benef&iacute;cios
+            </a>
+
+            <a href="#funcionalidades">
+                Funcionalidades
+            </a>
+
+            <a href="#planos">
+                Planos
+            </a>
+
+            <a href="#faq">
+                FAQ
+            </a>
+
+        </div>
+
+
+        <div>
+
+            <strong>Acesso</strong>
+
+            <a href="./admin.html">
+                Painel da empresa
+            </a>
+
+            <a href="./cadastro.html?plano=teste">
+                Criar conta
+            </a>
+
+        </div>
+
+
+        <div>
+
+            <strong>Contato</strong>
+
+            <a href="mailto:engenhariadebits@hotmail.com">
+                engenhariadebits@hotmail.com
+            </a>
+
+            <a
+                href="https://wa.me/5581988996085?text=Ola%2C%20quero%20conhecer%20o%20BitsAgenda%20OS"
                 target="_blank"
                 rel="noopener noreferrer"
             >
-                Engenharia de Bits ↗
+                Falar pelo WhatsApp
             </a>
-        </div>
 
-        <div class="bits-footer-coluna">
-            <h2>Contato</h2>
-
-            <div class="bits-footer-links">
-                <a href="mailto:engenhariadebits@hotmail.com">
-                    engenhariadebits@hotmail.com
-                </a>
-
-                <span>@engenhariadebits</span>
-
-                <a
-                    href="https://engenhariadebits.com.br"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    engenhariadebits.com.br ↗
-                </a>
-            </div>
         </div>
 
     </div>
 
-    <div class="bits-footer-base">
+
+    <div class="footer-bottom">
+
         <span>
-            © 2026 Engenharia de Bits. Todos os direitos reservados.
+            &copy; 2026 Engenharia de Bits.
+            Todos os direitos reservados.
         </span>
 
-        <span>BitsAgenda OS</span>
+        <span>
+            BitsAgenda OS
+        </span>
+
     </div>
+
 </footer>
 
-    <a
-        class="whatsapp-float"
-        href="https://wa.me/5581988996085?text=Ol%C3%A1%2C%20quero%20conhecer%20o%20BitsAgenda%20OS"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Falar no WhatsApp"
-    >
-        WhatsApp
-    </a>
 
-    <script src="./js/landing.js?v=1"></script>
-    <script src="./js/pwa.js?v=1"></script>
+<a
+    class="whatsapp-float"
+    href="https://wa.me/5581988996085?text=Ola%2C%20quero%20conhecer%20o%20BitsAgenda%20OS"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Falar sobre o BitsAgenda pelo WhatsApp"
+>
+    WA
+</a>
+
+
+<script src="./js/config.js?v=95"></script>
+<script src="./js/landing.js?v=1"></script>
+<script src="./js/pwa.js?v=8"></script>
+
 </body>
 </html>

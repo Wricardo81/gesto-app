@@ -14,7 +14,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
         rel="stylesheet"
     >
-   <link rel="stylesheet" href="./css/saas.css?v=108">
+   <link rel="stylesheet" href="./css/saas.css?v=109">
 <link rel="stylesheet" href="./css/pwa.css?v=1">
 
 <link rel="manifest" href="./manifest-saas.webmanifest?v=1">
@@ -841,25 +841,83 @@ data-secao="secao-saas-criar"
     </section>
 
     <section id="secao-saas-suporte" class="secao-saas">
-        <div class="secao-topo">
-            <div>
-                <h2>Chamados de Suporte</h2>
+        <div class="suporte-v2-topo">
+            <div class="suporte-v2-topo-conteudo">
+                <span class="suporte-v2-kicker">
+                    CENTRAL DE ATENDIMENTO
+                </span>
+
+                <h2>
+                    Chamados de suporte
+                </h2>
+
                 <p>
-                    Acompanhe pedidos de erro, bug, sugestão e elogio enviados pelas empresas.
+                    Acompanhe solicita&ccedil;&otilde;es enviadas pelas empresas,
+                    responda ocorr&ecirc;ncias e mantenha o hist&oacute;rico
+                    operacional centralizado.
                 </p>
             </div>
 
-            <button
-                type="button"
-                class="btn-secundario-saas"
-                onclick="carregarChamadosSaas()"
-            >
-                Atualizar
-            </button>
+            <div class="suporte-v2-topo-acoes">
+                <div class="suporte-v2-status">
+                    <span class="suporte-v2-status-dot"></span>
+
+                    <div>
+                        <strong>Fila operacional</strong>
+                        <small>
+                            Erros, bugs, sugest&otilde;es e feedbacks
+                        </small>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-secundario-saas suporte-v2-atualizar"
+                    onclick="carregarChamadosSaas()"
+                >
+                    Atualizar chamados
+                </button>
+            </div>
         </div>
 
-        <div id="lista-chamados-saas" class="lista-chamados-saas">
+        <div class="suporte-v2-lista-shell">
+            <div class="suporte-v2-lista-topo">
+                <div>
+                    <span class="suporte-v2-subkicker">
+                        FILA DE ATENDIMENTO
+                    </span>
+
+                    <h3>
+                        Solicita&ccedil;&otilde;es recebidas
+                    </h3>
+
+                    <p>
+                        Analise cada chamado, identifique o tenant
+                        e registre a resposta antes de alterar o status.
+                    </p>
+                </div>
+
+                <div class="suporte-v2-legenda">
+                    <span>
+                        <i class="suporte-v2-legenda-dot aberto"></i>
+                        Aberto
+                    </span>
+
+                    <span>
+                        <i class="suporte-v2-legenda-dot analise"></i>
+                        Em an&aacute;lise
+                    </span>
+
+                    <span>
+                        <i class="suporte-v2-legenda-dot resolvido"></i>
+                        Resolvido
+                    </span>
+                </div>
+            </div>
+
+            <div id="lista-chamados-saas" class="lista-chamados-saas">
             Carregando chamados...
+        </div>
         </div>
     </section>
 

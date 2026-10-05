@@ -8142,3 +8142,703 @@ footer,
         transition: none;
     }
 }
+
+/* =========================================================
+   SAAS V2 - SUPORTE FATIA 1
+   Fila operacional de atendimento
+   ========================================================= */
+
+
+#secao-saas-suporte {
+    min-width: 0;
+}
+
+
+/* ---------- HERO ---------- */
+
+.suporte-v2-topo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 18px;
+    padding: 22px 24px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.14);
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.97),
+            rgba(11, 30, 47, 0.93)
+        );
+
+    box-shadow:
+        0 18px 45px rgba(2, 8, 23, 0.22);
+}
+
+
+.suporte-v2-topo::after {
+    content: "";
+
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    top: -105px;
+    right: -55px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(100, 255, 218, 0.09),
+            transparent 68%
+        );
+
+    pointer-events: none;
+}
+
+
+.suporte-v2-topo-conteudo,
+.suporte-v2-topo-acoes {
+    position: relative;
+    z-index: 1;
+}
+
+
+.suporte-v2-topo-conteudo {
+    max-width: 690px;
+}
+
+
+.suporte-v2-kicker,
+.suporte-v2-subkicker {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #64FFDA;
+
+    font-size: 8px;
+    font-weight: 850;
+
+    letter-spacing: 0.15em;
+}
+
+
+.suporte-v2-topo h2 {
+    margin: 0;
+
+    color: #F8FAFC;
+
+    font-size:
+        clamp(22px, 2.7vw, 30px);
+
+    line-height: 1.1;
+
+    letter-spacing: -0.025em;
+}
+
+
+.suporte-v2-topo p {
+    max-width: 650px;
+
+    margin: 9px 0 0;
+
+    color:
+        rgba(203, 213, 225, 0.76);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+/* ---------- ACOES HERO ---------- */
+
+.suporte-v2-topo-acoes {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    flex: 0 0 auto;
+}
+
+
+.suporte-v2-status {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 11px 13px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.12);
+
+    border-radius: 13px;
+
+    background:
+        rgba(15, 23, 42, 0.58);
+}
+
+
+.suporte-v2-status-dot {
+    width: 8px;
+    height: 8px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: #64FFDA;
+
+    box-shadow:
+        0 0 0 4px rgba(100, 255, 218, 0.07),
+        0 0 14px rgba(100, 255, 218, 0.28);
+}
+
+
+.suporte-v2-status strong,
+.suporte-v2-status small {
+    display: block;
+}
+
+
+.suporte-v2-status strong {
+    color: #E2E8F0;
+
+    font-size: 9px;
+}
+
+
+.suporte-v2-status small {
+    margin-top: 2px;
+
+    color: #78889B;
+
+    font-size: 7px;
+}
+
+
+.suporte-v2-atualizar {
+    min-height: 38px;
+
+    padding:
+        0 13px !important;
+
+    border-radius:
+        10px !important;
+
+    font-size:
+        8px !important;
+
+    white-space: nowrap;
+}
+
+
+/* ---------- SHELL DA FILA ---------- */
+
+.suporte-v2-lista-shell {
+    padding: 18px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(11, 28, 46, 0.95),
+            rgba(7, 20, 35, 0.97)
+        );
+
+    box-shadow:
+        0 16px 38px rgba(2, 8, 23, 0.16);
+}
+
+
+.suporte-v2-lista-topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 18px;
+
+    margin-bottom: 15px;
+    padding-bottom: 14px;
+
+    border-bottom:
+        1px solid rgba(148, 163, 184, 0.09);
+}
+
+
+.suporte-v2-lista-topo h3 {
+    margin: 0;
+
+    color: #F1F5F9;
+
+    font-size: 15px;
+}
+
+
+.suporte-v2-lista-topo p {
+    max-width: 560px;
+
+    margin: 5px 0 0;
+
+    color: #75859A;
+
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+
+/* ---------- LEGENDA ---------- */
+
+.suporte-v2-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+
+    gap: 7px;
+
+    flex: 0 0 auto;
+}
+
+
+.suporte-v2-legenda > span {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 5px 7px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.08);
+
+    border-radius: 999px;
+
+    background:
+        rgba(3, 13, 25, 0.38);
+
+    color: #8493A6;
+
+    font-size: 7px;
+    font-weight: 750;
+}
+
+
+.suporte-v2-legenda-dot {
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+}
+
+
+.suporte-v2-legenda-dot.aberto {
+    background: #60A5FA;
+}
+
+
+.suporte-v2-legenda-dot.analise {
+    background: #F59E0B;
+}
+
+
+.suporte-v2-legenda-dot.resolvido {
+    background: #34D399;
+}
+
+
+/* ---------- LISTA ---------- */
+
+#secao-saas-suporte
+.lista-chamados-saas {
+    display: grid;
+
+    gap: 10px;
+}
+
+
+/* ---------- CARD ---------- */
+
+#secao-saas-suporte
+.chamado-saas-card {
+    position: relative;
+
+    padding: 14px 15px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.09);
+
+    border-radius: 14px;
+
+    background:
+        rgba(8, 23, 39, 0.74);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.012);
+
+    transition:
+        border-color 140ms ease,
+        background 140ms ease,
+        transform 140ms ease;
+}
+
+
+#secao-saas-suporte
+.chamado-saas-card:hover {
+    transform: translateY(-1px);
+
+    border-color:
+        rgba(100, 255, 218, 0.15);
+
+    background:
+        rgba(10, 28, 44, 0.84);
+}
+
+
+/* ---------- TOPO DO CHAMADO ---------- */
+
+#secao-saas-suporte
+.chamado-saas-topo {
+    align-items: flex-start;
+
+    gap: 12px;
+
+    margin-bottom: 9px;
+}
+
+
+#secao-saas-suporte
+.chamado-saas-card h3 {
+    margin:
+        0 0 6px;
+
+    color: #EAF1F8;
+
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+
+/* ---------- TEXTO ---------- */
+
+#secao-saas-suporte
+.chamado-saas-card p {
+    margin:
+        8px 0;
+
+    color: #8997A8;
+
+    font-size: 8px;
+    line-height: 1.55;
+}
+
+
+/* ---------- BADGES ---------- */
+
+#secao-saas-suporte
+.chamado-saas-meta {
+    gap: 5px;
+
+    margin-top: 9px;
+}
+
+
+#secao-saas-suporte
+.chamado-saas-meta span,
+
+#secao-saas-suporte
+.badge-chamado-saas {
+    padding:
+        4px 7px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.07);
+
+    border-radius: 999px;
+
+    font-size: 7px;
+    font-weight: 800;
+}
+
+
+#secao-saas-suporte
+.badge-chamado-saas.status-aberto {
+    border-color:
+        rgba(96, 165, 250, 0.15);
+
+    background:
+        rgba(59, 130, 246, 0.11);
+
+    color: #93C5FD;
+}
+
+
+#secao-saas-suporte
+.badge-chamado-saas.status-em_analise {
+    border-color:
+        rgba(245, 158, 11, 0.16);
+
+    background:
+        rgba(245, 158, 11, 0.10);
+
+    color: #FBBF24;
+}
+
+
+#secao-saas-suporte
+.badge-chamado-saas.status-resolvido,
+
+#secao-saas-suporte
+.badge-chamado-saas.status-fechado {
+    border-color:
+        rgba(52, 211, 153, 0.15);
+
+    background:
+        rgba(16, 185, 129, 0.10);
+
+    color: #6EE7B7;
+}
+
+
+/* ---------- RESPOSTA ENVIADA ---------- */
+
+#secao-saas-suporte
+.resposta-suporte-saas {
+    margin-top: 11px;
+
+    padding: 10px 11px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.10);
+
+    border-left:
+        3px solid rgba(100, 255, 218, 0.70);
+
+    border-radius:
+        0 9px 9px 0;
+
+    background:
+        rgba(100, 255, 218, 0.045);
+
+    color: #93A5B7;
+
+    font-size: 8px;
+    line-height: 1.55;
+}
+
+
+#secao-saas-suporte
+.resposta-suporte-saas strong {
+    color: #BDEFE3;
+
+    font-size: 8px;
+}
+
+
+/* ---------- ACOES ---------- */
+
+#secao-saas-suporte
+.chamado-saas-acoes {
+    gap: 6px;
+
+    margin-top: 11px;
+    padding-top: 10px;
+
+    border-top:
+        1px solid rgba(148, 163, 184, 0.07);
+}
+
+
+#secao-saas-suporte
+.chamado-saas-acoes button {
+    min-height: 30px;
+
+    padding:
+        0 9px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.13);
+
+    border-radius: 8px;
+
+    background:
+        rgba(30, 41, 59, 0.50);
+
+    color: #C6D1DD;
+
+    font-size: 7px;
+    font-weight: 800;
+
+    transition:
+        border-color 140ms ease,
+        background 140ms ease;
+}
+
+
+#secao-saas-suporte
+.chamado-saas-acoes button:hover {
+    border-color:
+        rgba(100, 255, 218, 0.27);
+
+    background:
+        rgba(100, 255, 218, 0.06);
+
+    color: #DFFFF7;
+}
+
+
+/* ---------- ESTADO VAZIO ---------- */
+
+#secao-saas-suporte
+.texto-vazio-saas {
+    padding:
+        32px 16px;
+
+    border:
+        1px dashed rgba(148, 163, 184, 0.10);
+
+    border-radius: 12px;
+
+    background:
+        rgba(3, 13, 25, 0.18);
+
+    color: #718096;
+
+    font-size: 8px;
+
+    text-align: center;
+}
+
+
+/* ---------- RESPONSIVO ---------- */
+
+@media (max-width: 980px) {
+
+    .suporte-v2-topo {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    .suporte-v2-topo-acoes {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    .suporte-v2-status,
+    .suporte-v2-atualizar {
+        width: 100%;
+    }
+
+
+    .suporte-v2-lista-topo {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+
+    .suporte-v2-legenda {
+        justify-content: flex-start;
+    }
+}
+
+
+@media (max-width: 680px) {
+
+    .suporte-v2-topo {
+        padding: 18px;
+
+        border-radius: 17px;
+    }
+
+
+    .suporte-v2-lista-shell {
+        padding: 14px;
+
+        border-radius: 15px;
+    }
+
+
+    #secao-saas-suporte
+    .chamado-saas-card {
+        padding: 13px;
+    }
+
+
+    #secao-saas-suporte
+    .chamado-saas-topo {
+        flex-direction: column;
+    }
+
+
+    #secao-saas-suporte
+    .chamado-saas-acoes button {
+        flex:
+            1 1 130px;
+    }
+}
+
+
+@media (max-width: 460px) {
+
+    .suporte-v2-topo {
+        padding: 16px;
+    }
+
+
+    .suporte-v2-topo h2 {
+        font-size: 22px;
+    }
+
+
+    .suporte-v2-legenda {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        width: 100%;
+    }
+
+
+    .suporte-v2-legenda > span {
+        justify-content: center;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #secao-saas-suporte
+    .chamado-saas-card,
+
+    #secao-saas-suporte
+    .chamado-saas-acoes button {
+        transition: none;
+    }
+}

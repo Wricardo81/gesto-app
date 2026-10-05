@@ -1,4 +1,4 @@
-const CACHE_NAME = "bitsagenda-os-pwa-v62"; // Atualize a versão do cache conforme necessário
+const CACHE_NAME = "bitsagenda-os-pwa-v63"; // Atualize a versão do cache conforme necessário
 
 const APP_SHELL = [
   "./",
@@ -108,19 +108,39 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then(function (response) {
+          const copia = response.clone();
+
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(request, copia);
+          });
+
+          return response;
+        })
+        .catch(function () {
+          return caches.match(request).then(function (cachedResponse) {
+            if (cachedResponse) {
+              return cachedResponse;
+            }
+
+            return caches.match("./offline.html");
+          });
+        }),
+    );
+
+    return;
+  }
+
   event.respondWith(
     caches.match(request).then(function (cachedResponse) {
       if (cachedResponse) {
         return cachedResponse;
       }
 
-      return fetch(request).catch(function () {
-        if (request.mode === "navigate") {
-          return caches.match("./offline.html");
-        }
-
-        return Response.error();
-      });
+      return fetch(request);
     }),
   );
 });

@@ -6512,15 +6512,7 @@ body {
 }
 
 
-/* ---------- ESCONDE FOOTER DO PAINEL SAAS ---------- */
 
-footer,
-.footer,
-.footer-saas,
-.rodape,
-.rodape-saas {
-    display: none !important;
-}
 
 
 /* ---------- AJUSTES MOBILE ---------- */

@@ -81,9 +81,40 @@ table {
 }
 
 @media (display-mode: standalone) {
+  html,
   body {
-    overscroll-behavior-y: contain;
+    width: 100%;
+    height: auto !important;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    touch-action: pan-y;
+  }
+}
+
+/*
+ * Fallback para navegadores que detectam o modo instalado
+ * pelo runtime JS em vez da media query.
+ */
+html.pwa-instalado,
+html.pwa-instalado body {
+  height: auto !important;
+  min-height: 100%;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+}
+
+html.pwa-instalado body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  touch-action: pan-y;
 }
 
 .offline-page {

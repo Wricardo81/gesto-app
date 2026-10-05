@@ -5623,3 +5623,924 @@ body {
         transition: none;
     }
 }
+
+/* =========================================================
+   SAAS V2 - CRIAR EMPRESA FATIA 1
+   Provisionamento inicial premium
+   ========================================================= */
+
+
+#secao-saas-criar {
+    min-width: 0;
+}
+
+
+/* ---------- HERO ---------- */
+
+.criar-empresa-v2-topo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 18px;
+    padding: 22px 24px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.14);
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(10, 25, 47, 0.97),
+            rgba(11, 32, 48, 0.93)
+        );
+
+    box-shadow:
+        0 18px 45px rgba(2, 8, 23, 0.22);
+}
+
+
+.criar-empresa-v2-topo::after {
+    content: "";
+
+    position: absolute;
+
+    width: 240px;
+    height: 240px;
+
+    top: -100px;
+    right: -50px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(100, 255, 218, 0.09),
+            transparent 68%
+        );
+
+    pointer-events: none;
+}
+
+
+.criar-empresa-v2-topo-conteudo,
+.criar-empresa-v2-status {
+    position: relative;
+    z-index: 1;
+}
+
+
+.criar-empresa-v2-topo-conteudo {
+    max-width: 680px;
+}
+
+
+.criar-empresa-v2-kicker {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #64FFDA;
+
+    font-size: 9px;
+    font-weight: 850;
+
+    letter-spacing: 0.16em;
+}
+
+
+.criar-empresa-v2-topo h2 {
+    margin: 0;
+
+    color: #F8FAFC;
+
+    font-size:
+        clamp(22px, 2.7vw, 30px);
+
+    line-height: 1.1;
+
+    letter-spacing: -0.025em;
+}
+
+
+.criar-empresa-v2-topo p {
+    max-width: 620px;
+
+    margin: 9px 0 0;
+
+    color:
+        rgba(203, 213, 225, 0.76);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+/* ---------- STATUS ---------- */
+
+.criar-empresa-v2-status {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    flex: 0 0 auto;
+
+    padding: 12px 14px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.12);
+
+    border-radius: 13px;
+
+    background:
+        rgba(15, 23, 42, 0.60);
+}
+
+
+.criar-empresa-v2-status-dot {
+    width: 8px;
+    height: 8px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: #64FFDA;
+
+    box-shadow:
+        0 0 0 4px rgba(100, 255, 218, 0.07),
+        0 0 14px rgba(100, 255, 218, 0.28);
+}
+
+
+.criar-empresa-v2-status strong,
+.criar-empresa-v2-status small {
+    display: block;
+}
+
+
+.criar-empresa-v2-status strong {
+    color: #E2E8F0;
+
+    font-size: 10px;
+}
+
+
+.criar-empresa-v2-status small {
+    margin-top: 3px;
+
+    color: #8190A5;
+
+    font-size: 8px;
+}
+
+
+/* ---------- LAYOUT ---------- */
+
+.criar-empresa-v2-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) 280px;
+
+    gap: 18px;
+
+    align-items: start;
+}
+
+
+.criar-empresa-v2-principal {
+    min-width: 0;
+
+    padding: 20px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.12);
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(12, 29, 48, 0.94),
+            rgba(8, 22, 39, 0.96)
+        );
+
+    box-shadow:
+        0 16px 38px rgba(2, 8, 23, 0.18);
+}
+
+
+/* ---------- CABECALHO DO FORM ---------- */
+
+.criar-empresa-v2-bloco-topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 18px;
+
+    margin-bottom: 18px;
+    padding-bottom: 15px;
+
+    border-bottom:
+        1px solid rgba(148, 163, 184, 0.09);
+}
+
+
+.criar-empresa-v2-bloco-topo span {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #64FFDA;
+
+    font-size: 8px;
+    font-weight: 850;
+
+    letter-spacing: 0.15em;
+}
+
+
+.criar-empresa-v2-bloco-topo h3 {
+    margin: 0;
+
+    color: #F1F5F9;
+
+    font-size: 15px;
+}
+
+
+.criar-empresa-v2-bloco-topo p {
+    max-width: 320px;
+
+    margin: 0;
+
+    color:
+        rgba(148, 163, 184, 0.75);
+
+    font-size: 9px;
+    line-height: 1.4;
+
+    text-align: right;
+}
+
+
+/* ---------- FORM ---------- */
+
+#secao-saas-criar
+.criar-empresa-v2-form {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 15px;
+
+    align-items: start;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    box-shadow: none;
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-campo {
+    min-width: 0;
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-campo label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #A9B6C7;
+
+    font-size: 9px;
+    font-weight: 750;
+
+    letter-spacing: 0.015em;
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-campo input {
+    width: 100%;
+
+    min-height: 43px;
+
+    padding: 0 12px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.15);
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background:
+        rgba(3, 13, 25, 0.62);
+
+    color: #F8FAFC;
+
+    font-size: 10px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.018);
+
+    transition:
+        border-color 140ms ease,
+        box-shadow 140ms ease,
+        background 140ms ease;
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-campo input::placeholder {
+    color:
+        rgba(100, 116, 139, 0.74);
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-campo input:hover {
+    border-color:
+        rgba(148, 163, 184, 0.25);
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-campo input:focus {
+    border-color:
+        rgba(100, 255, 218, 0.48);
+
+    background:
+        rgba(5, 19, 31, 0.76);
+
+    box-shadow:
+        0 0 0 3px rgba(100, 255, 218, 0.055);
+}
+
+
+.criar-empresa-v2-ajuda {
+    display: block;
+
+    margin-top: 6px;
+
+    color: #67768A;
+
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+
+/* ---------- ACAO ---------- */
+
+.criar-empresa-v2-acoes {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    margin-top: 3px;
+    padding-top: 16px;
+
+    border-top:
+        1px solid rgba(148, 163, 184, 0.09);
+}
+
+
+.criar-empresa-v2-acoes-texto strong,
+.criar-empresa-v2-acoes-texto small {
+    display: block;
+}
+
+
+.criar-empresa-v2-acoes-texto strong {
+    color: #DCE5EF;
+
+    font-size: 10px;
+}
+
+
+.criar-empresa-v2-acoes-texto small {
+    margin-top: 3px;
+
+    color: #718096;
+
+    font-size: 8px;
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-submit {
+    min-width: 150px;
+    min-height: 40px;
+
+    padding: 0 17px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.26);
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.94),
+            rgba(34, 211, 238, 0.90)
+        );
+
+    color: #082F3A;
+
+    font-size: 9px;
+    font-weight: 900;
+
+    box-shadow:
+        0 10px 24px rgba(34, 211, 238, 0.11);
+
+    transition:
+        transform 140ms ease,
+        box-shadow 140ms ease;
+}
+
+
+#secao-saas-criar
+.criar-empresa-v2-submit:hover {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 14px 30px rgba(34, 211, 238, 0.17);
+}
+
+
+/* ---------- ASIDE ---------- */
+
+.criar-empresa-v2-aside {
+    padding: 18px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.11);
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(
+            160deg,
+            rgba(9, 24, 40, 0.94),
+            rgba(7, 19, 33, 0.97)
+        );
+
+    box-shadow:
+        0 16px 38px rgba(2, 8, 23, 0.16);
+}
+
+
+.criar-empresa-v2-aside-topo {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 17px;
+}
+
+
+.criar-empresa-v2-aside-icone {
+    display: grid;
+    place-items: center;
+
+    width: 35px;
+    height: 35px;
+
+    flex: 0 0 auto;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.18);
+
+    border-radius: 10px;
+
+    background:
+        rgba(100, 255, 218, 0.07);
+
+    color: #64FFDA;
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+
+.criar-empresa-v2-aside-topo strong,
+.criar-empresa-v2-aside-topo small {
+    display: block;
+}
+
+
+.criar-empresa-v2-aside-topo strong {
+    color: #F1F5F9;
+
+    font-size: 11px;
+}
+
+
+.criar-empresa-v2-aside-topo small {
+    margin-top: 2px;
+
+    color: #718096;
+
+    font-size: 8px;
+}
+
+
+/* ---------- CHECKLIST ---------- */
+
+.criar-empresa-v2-checklist {
+    display: grid;
+
+    gap: 5px;
+}
+
+
+.criar-empresa-v2-check {
+    display: grid;
+
+    grid-template-columns:
+        28px minmax(0, 1fr);
+
+    gap: 9px;
+
+    align-items: start;
+
+    padding: 10px 8px;
+
+    border-radius: 10px;
+}
+
+
+.criar-empresa-v2-check:hover {
+    background:
+        rgba(100, 255, 218, 0.025);
+}
+
+
+.criar-empresa-v2-check > span {
+    display: grid;
+    place-items: center;
+
+    width: 26px;
+    height: 26px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.11);
+
+    border-radius: 8px;
+
+    color: #64FFDA;
+
+    font-size: 7px;
+    font-weight: 850;
+}
+
+
+.criar-empresa-v2-check strong,
+.criar-empresa-v2-check small {
+    display: block;
+}
+
+
+.criar-empresa-v2-check strong {
+    color: #C7D2DF;
+
+    font-size: 9px;
+}
+
+
+.criar-empresa-v2-check small {
+    margin-top: 3px;
+
+    color: #69788C;
+
+    font-size: 8px;
+    line-height: 1.35;
+}
+
+
+/* ---------- NOTA ---------- */
+
+.criar-empresa-v2-aside-nota {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 9px;
+
+    margin-top: 16px;
+    padding-top: 14px;
+
+    border-top:
+        1px solid rgba(148, 163, 184, 0.08);
+}
+
+
+.criar-empresa-v2-aside-nota > span {
+    display: grid;
+    place-items: center;
+
+    width: 19px;
+    height: 19px;
+
+    flex: 0 0 auto;
+
+    border:
+        1px solid rgba(34, 211, 238, 0.16);
+
+    border-radius: 50%;
+
+    color: #67E8F9;
+
+    font-size: 8px;
+    font-weight: 850;
+}
+
+
+.criar-empresa-v2-aside-nota p {
+    margin: 0;
+
+    color: #728196;
+
+    font-size: 8px;
+    line-height: 1.55;
+}
+
+
+.criar-empresa-v2-aside-nota strong {
+    color: #AEBBCC;
+}
+
+
+/* ---------- RESPONSIVO ---------- */
+
+@media (max-width: 980px) {
+
+    .criar-empresa-v2-layout {
+        grid-template-columns: 1fr;
+    }
+
+
+    .criar-empresa-v2-aside {
+        order: 2;
+    }
+
+
+    .criar-empresa-v2-checklist {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 680px) {
+
+    .criar-empresa-v2-topo {
+        align-items: stretch;
+
+        flex-direction: column;
+
+        gap: 14px;
+
+        padding: 18px;
+
+        border-radius: 17px;
+    }
+
+
+    .criar-empresa-v2-status {
+        width: auto;
+    }
+
+
+    .criar-empresa-v2-principal {
+        padding: 16px;
+
+        border-radius: 15px;
+    }
+
+
+    .criar-empresa-v2-bloco-topo {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 5px;
+    }
+
+
+    .criar-empresa-v2-bloco-topo p {
+        max-width: none;
+
+        text-align: left;
+    }
+
+
+    #secao-saas-criar
+    .criar-empresa-v2-form {
+        grid-template-columns: 1fr;
+    }
+
+
+    .criar-empresa-v2-acoes {
+        grid-column: 1;
+
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    #secao-saas-criar
+    .criar-empresa-v2-submit {
+        width: 100%;
+    }
+
+
+    .criar-empresa-v2-checklist {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 460px) {
+
+    .criar-empresa-v2-topo {
+        padding: 16px;
+    }
+
+
+    .criar-empresa-v2-topo h2 {
+        font-size: 22px;
+    }
+
+
+    .criar-empresa-v2-aside {
+        padding: 15px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #secao-saas-criar
+    .criar-empresa-v2-campo input,
+
+    #secao-saas-criar
+    .criar-empresa-v2-submit {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   SAAS V2 - HEADER PWA + SEM FOOTER
+   Move o CTA do PWA para o topo e remove o footer do SaaS
+   ========================================================= */
+
+
+/* ---------- BOTAO PWA NO TOPO ---------- */
+
+.btn-pwa-install-saas {
+    position: static !important;
+
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    gap: 8px;
+
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+
+    margin: 0 !important;
+    padding: 0 14px !important;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.22) !important;
+
+    border-radius:
+        12px !important;
+
+    background:
+        rgba(8, 27, 43, 0.92) !important;
+
+    color:
+        #E5FFF8 !important;
+
+    box-shadow:
+        none !important;
+
+    backdrop-filter:
+        blur(10px);
+
+    font-size: 10px !important;
+    font-weight: 800 !important;
+
+    white-space: nowrap !important;
+
+    transition:
+        transform 150ms ease,
+        border-color 150ms ease,
+        background 150ms ease;
+}
+
+
+.btn-pwa-install-saas::before {
+    content: "+" !important;
+
+    display: grid;
+    place-items: center;
+
+    width: 20px;
+    height: 20px;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.18);
+
+    border-radius: 7px;
+
+    background:
+        rgba(100, 255, 218, 0.08);
+
+    color: #64FFDA;
+
+    font-size: 12px;
+    font-weight: 900;
+}
+
+
+.btn-pwa-install-saas:hover {
+    transform: translateY(-1px);
+
+    border-color:
+        rgba(100, 255, 218, 0.42) !important;
+
+    background:
+        rgba(10, 34, 49, 0.98) !important;
+}
+
+
+/* ---------- ESCONDE FOOTER DO PAINEL SAAS ---------- */
+
+footer,
+.footer,
+.footer-saas,
+.rodape,
+.rodape-saas {
+    display: none !important;
+}
+
+
+/* ---------- AJUSTES MOBILE ---------- */
+
+@media (max-width: 640px) {
+
+    .btn-pwa-install-saas {
+        min-height: 38px !important;
+
+        padding:
+            0 12px !important;
+
+        font-size: 9px !important;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn-pwa-install-saas {
+        transition: none;
+    }
+}

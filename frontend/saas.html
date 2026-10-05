@@ -14,7 +14,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
         rel="stylesheet"
     >
-   <link rel="stylesheet" href="./css/saas.css?v=104">
+   <link rel="stylesheet" href="./css/saas.css?v=106">
 <link rel="stylesheet" href="./css/pwa.css?v=1">
 
 <link rel="manifest" href="./manifest-saas.webmanifest?v=1">
@@ -39,13 +39,7 @@ href="./icons/bitsagenda-icon-192.png"
 </head>
 
 <body>
-    <button
-        type="button"
-        class="btn-pwa-install btn-pwa-install-saas"
-        data-pwa-install
-    >
-        Instalar app
-    </button>
+
     <section id="tela-login-saas">
         <div class="login-box">
             <h2>Painel Mestre</h2>
@@ -107,6 +101,13 @@ href="./icons/bitsagenda-icon-192.png"
 
     <div class="header-acoes-saas">
         <button
+        type="button"
+        class="btn-pwa-install btn-pwa-install-saas"
+        data-pwa-install
+    >
+        Instalar app
+    </button>
+                    <button
         type="button"
         class="btn-secundario-saas"
         onclick="atualizarPainelSaas()"
@@ -528,11 +529,53 @@ data-secao="secao-saas-criar"
             id="secao-saas-criar"
         >
 
-        <form
+
+        <div class="criar-empresa-v2-topo">
+            <div class="criar-empresa-v2-topo-conteudo">
+                <span class="criar-empresa-v2-kicker">
+                    NOVO CLIENTE
+                </span>
+
+                <h2>
+                    Criar empresa
+                </h2>
+
+                <p>
+                    Cadastre um novo cliente e gere a estrutura inicial
+                    de acesso ao BitsAgenda OS.
+                </p>
+            </div>
+
+            <div class="criar-empresa-v2-status">
+                <span class="criar-empresa-v2-status-dot"></span>
+
+                <div>
+                    <strong>Provisionamento inicial</strong>
+                    <small>
+                        Tenant, acesso e agenda preparados para o cliente
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="criar-empresa-v2-layout">
+            <div class="criar-empresa-v2-principal">
+                <div class="criar-empresa-v2-bloco-topo">
+                    <div>
+                        <span>DADOS DA EMPRESA</span>
+                        <h3>Configura&ccedil;&atilde;o inicial</h3>
+                    </div>
+
+                    <p>
+                        Preencha os dados essenciais para ativar o novo cliente.
+                    </p>
+                </div>
+
+<form
             id="form-nova-barbearia"
-            class="form-nova-barbearia"
+            class="form-nova-barbearia criar-empresa-v2-form"
         >
-            <div class="form-group">
+            <div class="form-group criar-empresa-v2-campo">
                 <label for="novo-nome">
                     Nome comercial
                 </label>
@@ -543,9 +586,13 @@ data-secao="secao-saas-criar"
                     placeholder="Ex: Clínica Vida Leve, Studio Bella ou Espaço Alfa"
                     required
                 >
+
+                <small class="criar-empresa-v2-ajuda">
+                    Nome que aparecer&aacute; na gest&atilde;o e identifica&ccedil;&atilde;o do cliente.
+                </small>
             </div>
 
-            <div class="form-group">
+            <div class="form-group criar-empresa-v2-campo">
                 <label for="novo-slug">
                     Slug do link público
                 </label>
@@ -556,9 +603,13 @@ data-secao="secao-saas-criar"
                     placeholder="Ex: Nome do estabelecimento"
                     required
                 >
+
+                <small class="criar-empresa-v2-ajuda">
+                    Ser&aacute; usado no link p&uacute;blico da empresa.
+                </small>
             </div>
 
-            <div class="form-group">
+            <div class="form-group criar-empresa-v2-campo">
                 <label for="novo-email">
                     E-mail de acesso
                 </label>
@@ -569,9 +620,13 @@ data-secao="secao-saas-criar"
                     placeholder="cliente@empresa.com"
                     required
                 >
+
+                <small class="criar-empresa-v2-ajuda">
+                    Credencial principal para acesso administrativo.
+                </small>
             </div>
 
-            <div class="form-group">
+            <div class="form-group criar-empresa-v2-campo">
                 <label for="nova-senha">
                     Senha inicial
                 </label>
@@ -583,15 +638,102 @@ data-secao="secao-saas-criar"
                     minlength="8"
                     required
                 >
+
+                <small class="criar-empresa-v2-ajuda">
+                    Use no m&iacute;nimo 8 caracteres e entregue ao cliente por um canal seguro.
+                </small>
             </div>
 
+            <div class="criar-empresa-v2-acoes">
+                <div class="criar-empresa-v2-acoes-texto">
+                    <strong>Pronto para ativar?</strong>
+                    <small>
+                        Revise os dados antes de criar o tenant.
+                    </small>
+                </div>
+
             <button
-                class="btn-criar"
+                class="btn-criar criar-empresa-v2-submit"
                 type="submit"
             >
                 Ativar cliente
             </button>
+            </div>
         </form>
+            </div>
+
+            <aside class="criar-empresa-v2-aside">
+                <div class="criar-empresa-v2-aside-topo">
+                    <span class="criar-empresa-v2-aside-icone">
+                        +
+                    </span>
+
+                    <div>
+                        <strong>Antes de ativar</strong>
+                        <small>
+                            Confira estes quatro pontos
+                        </small>
+                    </div>
+                </div>
+
+                <div class="criar-empresa-v2-checklist">
+                    <div class="criar-empresa-v2-check">
+                        <span>01</span>
+
+                        <div>
+                            <strong>Nome comercial</strong>
+                            <small>
+                                Use o nome reconhecido pelo cliente.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="criar-empresa-v2-check">
+                        <span>02</span>
+
+                        <div>
+                            <strong>Slug limpo</strong>
+                            <small>
+                                Evite termos longos ou dif&iacute;ceis de compartilhar.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="criar-empresa-v2-check">
+                        <span>03</span>
+
+                        <div>
+                            <strong>E-mail v&aacute;lido</strong>
+                            <small>
+                                Ser&aacute; usado no acesso administrativo.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="criar-empresa-v2-check">
+                        <span>04</span>
+
+                        <div>
+                            <strong>Senha inicial segura</strong>
+                            <small>
+                                O sistema exige pelo menos 8 caracteres.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="criar-empresa-v2-aside-nota">
+                    <span>i</span>
+
+                    <p>
+                        Depois da cria&ccedil;&atilde;o, configura&ccedil;&otilde;es financeiras
+                        e operacionais podem ser ajustadas na &aacute;rea
+                        <strong>Empresas</strong>.
+                    </p>
+                </div>
+            </aside>
+        </div>
+
 
     </section>
 

@@ -1,134 +1,392 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Criar conta grátis | BitsAgenda OS</title>
+<head>
+    <meta charset="UTF-8">
 
     <meta
-      name="description"
-      content="Crie sua conta grátis no BitsAgenda OS e comece a organizar agendamentos, clientes e atendimentos."
-    />
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <link rel="manifest" href="./manifest.webmanifest?v=60" />
-    <link rel="stylesheet" href="./css/landing.css?v=1" />
-    <link rel="stylesheet" href="./css/ui-clean.css?v=1" />
-    <link rel="stylesheet" href="./css/pwa.css?v=1" />
+    <meta
+        name="description"
+        content="Crie sua conta no BitsAgenda OS e comece a organizar agenda, clientes, equipe e atendimentos."
+    >
 
-    <meta name="theme-color" content="#0A192F" />
-    <meta name="apple-mobile-web-app-title" content="BitsAgenda" />
+    <meta
+        name="theme-color"
+        content="#0A192F"
+    >
 
-    <link rel="icon" href="./icons/bitsagenda-icon-192.png" />
-    <link rel="apple-touch-icon" href="./icons/bitsagenda-icon-192.png" />
-  </head>
-  <body>
-    <main class="cadastro-publico-page">
-      <section class="cadastro-publico-card">
-        <a class="cadastro-voltar" href="./index.html">
-          ← Voltar para o site
-        </a>
+    <meta
+        name="apple-mobile-web-app-title"
+        content="BitsAgenda OS"
+    >
 
-        <div class="offline-badge">Teste grátis</div>
+    <title>
+        Criar conta | BitsAgenda OS
+    </title>
 
-        <div id="cadastro-plano-selecionado" class="cadastro-plano-selecionado">
+    <link
+        rel="manifest"
+        href="./manifest-admin.webmanifest?v=1"
+    >
 
-            Plano selecionado: Teste grátis
-        </div>
+    <link
+        rel="stylesheet"
+        href="./css/cadastro.css?v=1"
+    >
 
-        <h1>Crie sua conta no BitsAgenda OS</h1>
+    <link
+        rel="stylesheet"
+        href="./css/pwa.css?v=4"
+    >
 
-        <p>
-          Cadastre seu negócio e acesse o painel administrativo para configurar
-          serviços, equipe e começar a receber agendamentos.
-        </p>
+    <link
+        rel="icon"
+        href="./icons/bitsagenda-icon-192.png"
+    >
 
-        <form id="form-cadastro-publico" class="cadastro-publico-form">
-          <label>
-            Nome do negócio
-            <input
-              type="text"
-              id="cadastro-nome"
-              placeholder="Ex: Clínica Vida Leve"
-              minlength="3"
-              required
-            />
-          </label>
+    <link
+        rel="apple-touch-icon"
+        href="./icons/bitsagenda-icon-192.png"
+    >
+</head>
 
-          <label>
-            Responsável
-            <input
-              type="text"
-              id="cadastro-responsavel"
-              placeholder="Ex: Ana Souza"
-              minlength="3"
-              required
-            />
-          </label>
+<body class="cadastro-page">
 
-          <label>
-            E-mail de acesso
-            <input
-              type="email"
-              id="cadastro-email"
-              placeholder="exemplo@email.com"
-              required
-            />
-          </label>
+    <main class="cadastro-shell">
 
-          <label>
-            WhatsApp
-            <input
-              type="tel"
-              id="cadastro-telefone"
-              placeholder="Ex: 81999999999"
-              minlength="8"
-              required
-            />
-          </label>
+        <section class="cadastro-contexto">
 
-          <label>
-            Tipo de negócio
-            <select id="cadastro-tipo-negocio">
-              <option value="">Selecione</option>
-              <option value="Clínica">Clínica</option>
-              <option value="Salão de beleza">Salão de beleza</option>
-              <option value="Barbearia">Barbearia</option>
-              <option value="Studio de estética">Studio de estética</option>
-              <option value="Consultório">Consultório</option>
-              <option value="Outro">Outro</option>
-            </select>
-          </label>
+            <a
+                class="cadastro-brand"
+                href="./index.html"
+                aria-label="Voltar para BitsAgenda OS"
+            >
+                <span class="cadastro-brand-icon">
+                    B
+                </span>
 
-          <label>
-            Senha
-            <input
-              type="password"
-              id="cadastro-senha"
-              placeholder="Crie uma senha"
-              minlength="6"
-              required
-            />
-          </label>
+                <span>
+                    <strong>BitsAgenda OS</strong>
+                    <small>Engenharia de Bits</small>
+                </span>
+            </a>
 
-          <input type="hidden" id="cadastro-plano-codigo" value="teste" />
 
-        <button type="submit" id="btn-cadastro-publico">
-            Criar minha conta grátis
-        </button>
+            <div class="cadastro-contexto-copy">
 
-          <p
-            id="mensagem-cadastro-publico"
-            class="cadastro-publico-mensagem"
-          ></p>
-        </form>
-      </section>
+                <span class="cadastro-kicker">
+                    Comece sua opera&ccedil;&atilde;o
+                </span>
+
+                <h1>
+                    Sua agenda organizada
+                    come&ccedil;a aqui.
+                </h1>
+
+                <p>
+                    Crie sua conta, configure seu neg&oacute;cio
+                    e prepare sua agenda para receber clientes
+                    em um ambiente centralizado.
+                </p>
+
+            </div>
+
+
+            <div class="cadastro-beneficios">
+
+                <article>
+                    <span>01</span>
+
+                    <div>
+                        <strong>
+                            Agenda online 24h
+                        </strong>
+
+                        <p>
+                            Compartilhe seu link p&uacute;blico
+                            e permita reservas online.
+                        </p>
+                    </div>
+                </article>
+
+
+                <article>
+                    <span>02</span>
+
+                    <div>
+                        <strong>
+                            Clientes e CRM
+                        </strong>
+
+                        <p>
+                            Hist&oacute;rico e informa&ccedil;&otilde;es
+                            importantes em um s&oacute; lugar.
+                        </p>
+                    </div>
+                </article>
+
+
+                <article>
+                    <span>03</span>
+
+                    <div>
+                        <strong>
+                            Equipe e servi&ccedil;os
+                        </strong>
+
+                        <p>
+                            Organize profissionais,
+                            servi&ccedil;os e disponibilidade.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+
+
+            <div class="cadastro-trial-info">
+
+                <span class="cadastro-trial-icon">
+                    &#10003;
+                </span>
+
+                <div>
+                    <strong>
+                        Teste gr&aacute;tis inclu&iacute;do
+                    </strong>
+
+                    <p>
+                        7 dias ou at&eacute; 30 agendamentos
+                        para conhecer o BitsAgenda.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="cadastro-form-panel">
+
+            <div class="cadastro-form-top">
+
+                <a
+                    class="cadastro-voltar"
+                    href="./index.html"
+                >
+                    &larr; Voltar para o site
+                </a>
+
+                <span class="cadastro-seguro">
+                    Cadastro seguro
+                </span>
+
+            </div>
+
+
+            <div class="cadastro-form-header">
+
+                <div
+                    id="cadastro-plano-selecionado"
+                    class="cadastro-plano-selecionado"
+                >
+                    Plano selecionado: Teste gr&aacute;tis
+                </div>
+
+                <h2>
+                    Crie sua conta
+                </h2>
+
+                <p>
+                    Leva poucos minutos. Depois voc&ecirc;
+                    segue para o painel e configura sua agenda.
+                </p>
+
+            </div>
+
+
+            <form
+                id="form-cadastro-publico"
+                class="cadastro-publico-form"
+            >
+
+                <div class="campo campo-largo">
+
+                    <label for="cadastro-nome">
+                        Nome do neg&oacute;cio
+                    </label>
+
+                    <input
+                        type="text"
+                        id="cadastro-nome"
+                        placeholder="Ex: Cl&iacute;nica Vida Leve"
+                        minlength="3"
+                        autocomplete="organization"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="cadastro-responsavel">
+                        Respons&aacute;vel
+                    </label>
+
+                    <input
+                        type="text"
+                        id="cadastro-responsavel"
+                        placeholder="Ex: Ana Souza"
+                        minlength="3"
+                        autocomplete="name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="cadastro-tipo-negocio">
+                        Tipo de neg&oacute;cio
+                    </label>
+
+                    <select id="cadastro-tipo-negocio">
+                        <option value="">Selecione</option>
+                        <option value="Cl?nica">Cl&iacute;nica</option>
+                        <option value="Sal?o de beleza">Sal&atilde;o de beleza</option>
+                        <option value="Barbearia">Barbearia</option>
+                        <option value="Studio de est?tica">Studio de est&eacute;tica</option>
+                        <option value="Consult?rio">Consult&oacute;rio</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="cadastro-email">
+                        E-mail de acesso
+                    </label>
+
+                    <input
+                        type="email"
+                        id="cadastro-email"
+                        placeholder="voce@empresa.com"
+                        autocomplete="email"
+                        inputmode="email"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="cadastro-telefone">
+                        WhatsApp
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="cadastro-telefone"
+                        placeholder="Ex: 81999999999"
+                        minlength="8"
+                        autocomplete="tel"
+                        inputmode="tel"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="campo campo-largo">
+
+                    <label for="cadastro-senha">
+                        Crie uma senha
+                    </label>
+
+                    <input
+                        type="password"
+                        id="cadastro-senha"
+                        placeholder="M&iacute;nimo de 6 caracteres"
+                        minlength="6"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <small>
+                        Use pelo menos 6 caracteres.
+                    </small>
+
+                </div>
+
+
+                <input
+                    type="hidden"
+                    id="cadastro-plano-codigo"
+                    value="teste"
+                >
+
+
+                <div class="cadastro-submit-area">
+
+                    <button
+                        type="submit"
+                        id="btn-cadastro-publico"
+                    >
+                        Criar minha conta
+                        <span aria-hidden="true">
+                            &rarr;
+                        </span>
+                    </button>
+
+                    <p class="cadastro-submit-nota">
+                        Ao continuar, seu per&iacute;odo de teste
+                        &eacute; iniciado. Planos pagos seguem para
+                        o checkout seguro quando aplic&aacute;vel.
+                    </p>
+
+                </div>
+
+
+                <p
+                    id="mensagem-cadastro-publico"
+                    class="cadastro-publico-mensagem"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+
+            <div class="cadastro-ja-conta">
+
+                <span>
+                    J&aacute; possui uma conta?
+                </span>
+
+                <a href="./admin.html">
+                    Entrar no painel
+                </a>
+
+            </div>
+
+        </section>
+
     </main>
 
-    <script src="./js/config.js?v=94"></script>
-    <script src="./js/api.js?v=95"></script>
+
+    <script src="./js/config.js?v=95"></script>
+    <script src="./js/api.js?v=96"></script>
     <script src="./js/diagnostico.js?v=1"></script>
     <script src="./js/cadastro.js?v=3"></script>
-    <script src="./js/pwa.js?v=1"></script>
-  </body>
+    <script src="./js/pwa.js?v=8"></script>
+
+</body>
 </html>

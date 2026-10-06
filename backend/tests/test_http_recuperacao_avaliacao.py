@@ -618,3 +618,96 @@ def test_recuperacao_nao_encontra_avaliacao_de_outro_tenant(
     )
 
     assert resposta.status_code == 404
+
+
+def test_resumo_expoe_estado_persistente_da_recuperacao(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    resposta_inicial = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resposta_inicial.status_code == 200
+
+    fila_inicial = resposta_inicial.json()[
+        "recuperacoes_prioritarias"
+    ]
+
+    item_inicial = fila_inicial[0]
+
+    assert item_inicial["recuperacao"] is None
+
+    avaliacao_id = item_inicial["avaliacao_id"]
+
+    inicio = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert inicio.status_code == 201
+
+    resposta_em_contato = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resposta_em_contato.status_code == 200
+
+    item_em_contato = next(
+        item
+        for item in resposta_em_contato.json()[
+            "recuperacoes_prioritarias"
+        ]
+        if item["avaliacao_id"] == avaliacao_id
+    )
+
+    assert (
+        item_em_contato["recuperacao"]["status"]
+        == "em_contato"
+    )
+
+    conclusao = client.put(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao/status"
+        ),
+        headers=headers(),
+        json={
+            "status": "recuperado",
+        },
+    )
+
+    assert conclusao.status_code == 200
+
+    resposta_final = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resposta_final.status_code == 200
+
+    item_final = next(
+        item
+        for item in resposta_final.json()[
+            "recuperacoes_prioritarias"
+        ]
+        if item["avaliacao_id"] == avaliacao_id
+    )
+
+    assert (
+        item_final["recuperacao"]["status"]
+        == "recuperado"
+    )
+
+    assert (
+        item_final["recuperacao"]["concluido_em"]
+        is not None
+    )

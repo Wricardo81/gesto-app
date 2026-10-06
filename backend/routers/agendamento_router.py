@@ -2086,6 +2086,32 @@ def obter_resumo_avaliacoes_admin(
             in agendamentos_insatisfeitos
         }
 
+    ids_avaliacoes_insatisfeitas = [
+        avaliacao.id
+        for avaliacao in avaliacoes
+        if int(avaliacao.nota or 0) in (1, 2)
+    ]
+
+    recuperacoes_por_avaliacao = {}
+
+    if ids_avaliacoes_insatisfeitas:
+        recuperacoes = (
+            db.query(models.RecuperacaoAvaliacao)
+            .filter(
+                models.RecuperacaoAvaliacao.barbearia_slug
+                == tenant_slug,
+                models.RecuperacaoAvaliacao.avaliacao_id.in_(
+                    ids_avaliacoes_insatisfeitas
+                ),
+            )
+            .all()
+        )
+
+        recuperacoes_por_avaliacao = {
+            recuperacao.avaliacao_id: recuperacao
+            for recuperacao in recuperacoes
+        }
+
     recuperacoes_prioritarias = []
 
     for avaliacao in avaliacoes:
@@ -2118,6 +2144,17 @@ def obter_resumo_avaliacoes_admin(
                 "criado_em": (
                     avaliacao.criado_em.isoformat()
                     if avaliacao.criado_em
+                    else None
+                ),
+                "recuperacao": (
+                    serializar_recuperacao_avaliacao_admin(
+                        recuperacoes_por_avaliacao.get(
+                            avaliacao.id
+                        )
+                    )
+                    if recuperacoes_por_avaliacao.get(
+                        avaliacao.id
+                    )
                     else None
                 ),
             }

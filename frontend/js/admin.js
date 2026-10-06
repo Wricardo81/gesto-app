@@ -2127,6 +2127,38 @@ function renderizarComentariosSatisfacaoAdmin(
 
 
 
+function obterEstadoRecuperacaoSatisfacaoAdmin(
+    item
+) {
+    const status = String(
+        item?.recuperacao?.status || ""
+    ).trim().toLowerCase();
+
+    const estados = {
+        em_contato: {
+            codigo: "em-contato",
+            rotulo: "Em contato",
+        },
+        recuperado: {
+            codigo: "recuperado",
+            rotulo: "Recuperado",
+        },
+        nao_recuperado: {
+            codigo: "nao-recuperado",
+            rotulo: "N\u00e3o recuperado",
+        },
+    };
+
+    return (
+        estados[status]
+        || {
+            codigo: "nao-iniciado",
+            rotulo: "N\u00e3o iniciado",
+        }
+    );
+}
+
+
 function renderizarRecuperacoesSatisfacaoAdmin(
     recuperacoes
 ) {
@@ -2146,8 +2178,30 @@ function renderizarRecuperacoesSatisfacaoAdmin(
         ? recuperacoes
         : [];
 
+    const pendentes = itens.filter((item) => {
+        const status = String(
+            item?.recuperacao?.status || ""
+        ).trim().toLowerCase();
+
+        return (
+            status !== "recuperado"
+            && status !== "nao_recuperado"
+        );
+    });
+
     if (total) {
-        total.textContent = String(itens.length);
+        total.textContent = String(
+            pendentes.length
+        );
+
+        total.title = (
+            `${pendentes.length} recupera\u00e7\u00e3o`
+            + (
+                pendentes.length === 1
+                    ? " pendente"
+                    : " pendentes"
+            )
+        );
     }
 
     if (itens.length === 0) {
@@ -2197,24 +2251,15 @@ function renderizarRecuperacoesSatisfacaoAdmin(
                 )
             );
 
-            return `
-                <article class="satisfacao-admin-recuperacao-item">
-                    <div class="satisfacao-admin-recuperacao-conteudo">
-                        <div class="satisfacao-admin-recuperacao-identidade">
-                            <strong>${nota}/5</strong>
+            const estado =
+                obterEstadoRecuperacaoSatisfacaoAdmin(
+                    item
+                );
 
-                            <div>
-                                <b>${nome}</b>
+            let acoes = "";
 
-                                <small>
-                                    Atendimento #${agendamentoId}
-                                </small>
-                            </div>
-                        </div>
-
-                        <p>${comentario}</p>
-                    </div>
-
+            if (estado.codigo === "nao-iniciado") {
+                acoes = `
                     <button
                         type="button"
                         id="btn-recuperacao-avaliacao-${avaliacaoId}"
@@ -2227,6 +2272,91 @@ function renderizarRecuperacoesSatisfacaoAdmin(
                     >
                         Recuperar no WhatsApp
                     </button>
+                `;
+            }
+            else if (estado.codigo === "em-contato") {
+                acoes = `
+                    <div
+                        class="satisfacao-admin-recuperacao-acoes"
+                        id="acoes-recuperacao-avaliacao-${avaliacaoId}"
+                    >
+                        <button
+                            type="button"
+                            class="satisfacao-admin-recuperacao-acao recuperacao-continuar"
+                            onclick="abrirRecuperacaoAvaliacaoAdmin(
+                                '${telefone}',
+                                '${nomeCodificado}',
+                                ${avaliacaoId}
+                            )"
+                        >
+                            Continuar no WhatsApp
+                        </button>
+
+                        <button
+                            type="button"
+                            class="satisfacao-admin-recuperacao-resultado recuperacao-sucesso"
+                            onclick="atualizarResultadoRecuperacaoAvaliacaoAdmin(
+                                ${avaliacaoId},
+                                'recuperado'
+                            )"
+                        >
+                            Recuperado
+                        </button>
+
+                        <button
+                            type="button"
+                            class="satisfacao-admin-recuperacao-resultado recuperacao-sem-sucesso"
+                            onclick="atualizarResultadoRecuperacaoAvaliacaoAdmin(
+                                ${avaliacaoId},
+                                'nao_recuperado'
+                            )"
+                        >
+                            N\u00e3o recuperado
+                        </button>
+                    </div>
+                `;
+            }
+            else {
+                acoes = `
+                    <span
+                        class="satisfacao-admin-recuperacao-finalizada estado-${estado.codigo}"
+                    >
+                        ${estado.rotulo}
+                    </span>
+                `;
+            }
+
+            return `
+                <article
+                    class="satisfacao-admin-recuperacao-item estado-${estado.codigo}"
+                >
+                    <div
+                        class="satisfacao-admin-recuperacao-conteudo"
+                    >
+                        <div
+                            class="satisfacao-admin-recuperacao-identidade"
+                        >
+                            <strong>${nota}/5</strong>
+
+                            <div>
+                                <b>${nome}</b>
+
+                                <small>
+                                    Atendimento #${agendamentoId}
+                                </small>
+                            </div>
+
+                            <span
+                                class="satisfacao-admin-recuperacao-status estado-${estado.codigo}"
+                            >
+                                ${estado.rotulo}
+                            </span>
+                        </div>
+
+                        <p>${comentario}</p>
+                    </div>
+
+                    ${acoes}
                 </article>
             `;
         })
@@ -10283,6 +10413,132 @@ async function abrirWhatsAppClienteCRM(
 
 
 
+async function requisitarRecuperacaoAvaliacaoAdmin(
+    avaliacaoId,
+    {
+        method = "GET",
+        body = null,
+    } = {}
+) {
+    const token = obterToken();
+
+    const opcoes = {
+        method,
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    };
+
+    if (body !== null) {
+        opcoes.headers["Content-Type"] =
+            "application/json";
+
+        opcoes.body = JSON.stringify(body);
+    }
+
+    const sufixo = (
+        method === "PUT"
+            ? "/recuperacao/status"
+            : "/recuperacao"
+    );
+
+    const resposta = await fetch(
+        (
+            `${API_BASE_URL}/api/${tenantSlugLogado}`
+            + `/admin/avaliacoes/${Number(avaliacaoId)}`
+            + sufixo
+        ),
+        opcoes
+    );
+
+    let dados = {};
+
+    try {
+        dados = await resposta.json();
+    }
+    catch (_erro) {
+        dados = {};
+    }
+
+    if (!resposta.ok) {
+        throw new Error(
+            dados?.detail
+            || "N\u00e3o foi poss\u00edvel atualizar a recupera\u00e7\u00e3o."
+        );
+    }
+
+    return dados;
+}
+
+
+async function atualizarResultadoRecuperacaoAvaliacaoAdmin(
+    avaliacaoId,
+    status
+) {
+    const statusNormalizado =
+        String(status || "").trim();
+
+    if (
+        statusNormalizado !== "recuperado"
+        && statusNormalizado !== "nao_recuperado"
+    ) {
+        return;
+    }
+
+    const acoes = document.getElementById(
+        `acoes-recuperacao-avaliacao-${Number(
+            avaliacaoId || 0
+        )}`
+    );
+
+    const botoes = acoes
+        ? Array.from(
+            acoes.querySelectorAll("button")
+        )
+        : [];
+
+    botoes.forEach((botao) => {
+        botao.disabled = true;
+    });
+
+    try {
+        await requisitarRecuperacaoAvaliacaoAdmin(
+            avaliacaoId,
+            {
+                method: "PUT",
+                body: {
+                    status: statusNormalizado,
+                },
+            }
+        );
+
+        exibirMensagemAdmin(
+            statusNormalizado === "recuperado"
+                ? "Cliente marcado como recuperado."
+                : "Recupera\u00e7\u00e3o encerrada sem sucesso."
+        );
+
+        await carregarResumoSatisfacaoAdmin();
+    }
+    catch (erro) {
+        console.error(
+            "Falha ao atualizar resultado da recuperacao:",
+            erro
+        );
+
+        botoes.forEach((botao) => {
+            botao.disabled = false;
+        });
+
+        exibirMensagemAdmin(
+            erro?.message
+            || "N\u00e3o foi poss\u00edvel atualizar a recupera\u00e7\u00e3o.",
+            "erro"
+        );
+    }
+}
+
+
 async function abrirRecuperacaoAvaliacaoAdmin(
     telefoneCodificado,
     nomeCodificado,
@@ -10340,27 +10596,42 @@ async function abrirRecuperacaoAvaliacaoAdmin(
     if (botao) {
         botao.disabled = true;
         botao.textContent =
-            "Registrando no CRM...";
+            "Registrando recupera\u00e7\u00e3o...";
     }
 
     try {
-        await registrarInteracaoReativacaoClienteCRM(
-            telefoneOriginal,
-            nomeCliente,
-            "recuperacao_avaliacao"
+        await requisitarRecuperacaoAvaliacaoAdmin(
+            avaliacaoId,
+            {
+                method: "POST",
+            }
         );
 
-        if (botao) {
-            botao.textContent =
-                "Recupera\u00e7\u00e3o iniciada";
-            botao.classList.add(
-                "recuperacao-registrada"
+        let crmRegistrado = true;
+
+        try {
+            await registrarInteracaoReativacaoClienteCRM(
+                telefoneOriginal,
+                nomeCliente,
+                "recuperacao_avaliacao"
+            );
+        }
+        catch (erroCRM) {
+            crmRegistrado = false;
+
+            console.error(
+                "Recuperacao iniciada, mas CRM falhou:",
+                erroCRM
             );
         }
 
         exibirMensagemAdmin(
-            "Recupera\u00e7\u00e3o registrada no CRM."
+            crmRegistrado
+                ? "Recupera\u00e7\u00e3o iniciada e registrada no CRM."
+                : "Recupera\u00e7\u00e3o iniciada. O registro complementar no CRM falhou."
         );
+
+        await carregarResumoSatisfacaoAdmin();
 
         const buscaAtual =
             document.getElementById(
@@ -10368,7 +10639,8 @@ async function abrirRecuperacaoAvaliacaoAdmin(
             )?.value || "";
 
         if (
-            typeof carregarClientesCRM
+            crmRegistrado
+            && typeof carregarClientesCRM
             === "function"
         ) {
             await carregarClientesCRM(
@@ -10378,7 +10650,7 @@ async function abrirRecuperacaoAvaliacaoAdmin(
     }
     catch (erro) {
         console.error(
-            "Falha ao registrar recuperacao no CRM:",
+            "Falha ao iniciar recuperacao:",
             erro
         );
 
@@ -10389,11 +10661,21 @@ async function abrirRecuperacaoAvaliacaoAdmin(
         }
 
         exibirMensagemAdmin(
-            "O WhatsApp foi aberto, mas n\u00e3o foi poss\u00edvel registrar a recupera\u00e7\u00e3o no CRM.",
+            (
+                "O WhatsApp foi aberto, mas "
+                + (
+                    erro?.message
+                    || "n\u00e3o foi poss\u00edvel persistir a recupera\u00e7\u00e3o."
+                )
+            ),
             "erro"
         );
     }
 }
+
+
+window.atualizarResultadoRecuperacaoAvaliacaoAdmin =
+    atualizarResultadoRecuperacaoAvaliacaoAdmin;
 
 
 window.abrirRecuperacaoAvaliacaoAdmin =

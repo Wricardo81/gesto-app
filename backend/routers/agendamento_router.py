@@ -28,6 +28,10 @@ class CancelarAgendamentoCliente(BaseModel):
     motivo_cancelamento: str | None = None
 
 
+class ConfirmarPresencaCliente(BaseModel):
+    telefone_cliente: str
+
+
 class ReagendarAgendamentoCliente(BaseModel):
     telefone_cliente: str
     data: str
@@ -224,6 +228,14 @@ def serializar_agendamento_publico(
         "horario": agendamento.horario,
         "valor": float(agendamento.valor or 0),
         "status": agendamento.status or "confirmado",
+        "confirmado_cliente_em": (
+            agendamento.confirmado_cliente_em.isoformat()
+            if agendamento.confirmado_cliente_em
+            else None
+        ),
+        "confirmacao_cliente_origem": (
+            agendamento.confirmacao_cliente_origem
+        ),
         "motivo_cancelamento": agendamento.motivo_cancelamento,
         "cancelado_por": agendamento.cancelado_por,
         "cancelado_em": (
@@ -2943,6 +2955,142 @@ def reagendar_agendamento_cliente_publico(
                 limite_horas,
             ),
         },
+    }
+
+
+@router.put(
+    "/api/{tenant_slug}/agendamentos/publico/"
+    "{codigo_publico}/confirmar-presenca"
+)
+def confirmar_presenca_cliente_publico(
+    tenant_slug: str,
+    codigo_publico: str,
+    dados: ConfirmarPresencaCliente,
+    db: Session = Depends(get_db),
+):
+    telefone_normalizado = (
+        normalizar_telefone_cliente(
+            dados.telefone_cliente
+        )
+    )
+
+    if not telefone_normalizado:
+        raise HTTPException(
+            status_code=422,
+            detail="Telefone invalido.",
+        )
+
+    agendamento = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+            models.Agendamento.codigo_publico
+            == codigo_publico,
+        )
+        .first()
+    )
+
+    if not agendamento:
+        raise HTTPException(
+            status_code=404,
+            detail="Agendamento nao encontrado.",
+        )
+
+    telefone_agendamento = (
+        normalizar_telefone_cliente(
+            agendamento.telefone_cliente
+        )
+    )
+
+    if (
+        telefone_agendamento
+        != telefone_normalizado
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Telefone nao corresponde "
+                "ao agendamento."
+            ),
+        )
+
+    status = str(
+        agendamento.status
+        or "confirmado"
+    ).strip().lower()
+
+    if status == "cancelado":
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Agendamento cancelado nao pode "
+                "ter presenca confirmada."
+            ),
+        )
+
+    if status in {
+        "concluido",
+        "faltou",
+    }:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Este agendamento nao pode mais "
+                "ter presenca confirmada."
+            ),
+        )
+
+    data_hora_agendada = (
+        obter_data_hora_agendamento(
+            agendamento
+        )
+    )
+
+    agora = datetime.now()
+
+    if agora >= data_hora_agendada:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Este agendamento ja passou."
+            ),
+        )
+
+    if agendamento.confirmado_cliente_em:
+        return {
+            "mensagem": (
+                "Presenca ja estava confirmada."
+            ),
+            "agendamento": (
+                serializar_agendamento_publico(
+                    agendamento
+                )
+            ),
+        }
+
+    agendamento.confirmado_cliente_em = (
+        datetime.now(UTC).replace(
+            tzinfo=None
+        )
+    )
+
+    agendamento.confirmacao_cliente_origem = (
+        "publico"
+    )
+
+    db.commit()
+    db.refresh(agendamento)
+
+    return {
+        "mensagem": (
+            "Presenca confirmada com sucesso."
+        ),
+        "agendamento": (
+            serializar_agendamento_publico(
+                agendamento
+            )
+        ),
     }
 
 

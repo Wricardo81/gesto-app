@@ -129,6 +129,16 @@ class Agendamento(Base):
     telefone_cliente = Column(String, default="")
     status = Column(String, default="confirmado", nullable=False, index=True)
 
+    confirmado_cliente_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    confirmacao_cliente_origem = Column(
+        String(30),
+        nullable=True,
+    )
+
     motivo_cancelamento = Column(String, nullable=True)
     cancelado_por = Column(String, nullable=True)
     cancelado_em = Column(DateTime, nullable=True)

@@ -7,7 +7,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/admin.css?v=155">
+    <link rel="stylesheet" href="./css/admin.css?v=156">
     <link rel="stylesheet" href="./css/pwa.css?v=4">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -34,54 +34,272 @@
 
 <body>
     <div id="tela-login">
-        <div class="login-box">
-            <h2 style="color: var(--destaque); margin-bottom: 10px;">
-                BitsAgenda OS — Admin
-            </h2>
 
-            <p style="color: var(--texto-secundario); font-size: 14px; margin-bottom: 30px;">
-                Faça login para gerenciar sua empresa
-            </p>
+        <div class="login-experiencia">
 
-            <form onsubmit="realizarLogin(event)">
-                <input type="email" id="login-email" placeholder="Seu e-mail" required>
-                <div class="campo-senha-login">
-                    <input
-                        type="password"
-                        id="login-senha"
-                        placeholder="Sua senha"
-                        required
-                        autocomplete="current-password"
-                    >
-
-                    <button
-                        type="button"
-                        id="btn-toggle-login-senha"
-                        class="btn-toggle-senha"
-                        aria-label="Mostrar senha"
-                        aria-pressed="false"
-                        onclick="alternarVisibilidadeSenhaLogin()"
-                    >
-                        Mostrar
-                    </button>
-                </div>
-
-                <button type="submit" class="btn-login" id="btn-submit-login">
-                    Entrar no Sistema
-                </button>
+            <section class="login-contexto">
 
                 <a
-                    href="./esqueci-senha.html"
-                    class="link-recuperar-senha"
+                    class="login-brand"
+                    href="./index.html"
+                    aria-label="BitsAgenda OS"
                 >
-                    Esqueci minha senha
-                </a>
-</form>
+                    <span class="login-brand-icon">
+                        B
+                    </span>
 
-            <p id="msg-erro-login" style="color: var(--cor-perigo); font-size: 14px; margin-top: 15px; display: none;">
-                Credenciais inválidas.
-            </p>
+                    <span class="login-brand-copy">
+                        <strong>BitsAgenda OS</strong>
+                        <small>Engenharia de Bits</small>
+                    </span>
+                </a>
+
+
+                <div class="login-contexto-copy">
+
+                    <span class="login-kicker">
+                        Gest&atilde;o do seu neg&oacute;cio
+                    </span>
+
+                    <h1>
+                        Sua opera&ccedil;&atilde;o,
+                        <span>sempre sob controle.</span>
+                    </h1>
+
+                    <p>
+                        Acesse agenda, clientes, equipe,
+                        servi&ccedil;os, financeiro e indicadores
+                        em um &uacute;nico painel.
+                    </p>
+
+                </div>
+
+
+                <div class="login-beneficios">
+
+                    <article>
+                        <span>01</span>
+
+                        <div>
+                            <strong>
+                                Agenda centralizada
+                            </strong>
+
+                            <p>
+                                Visualize atendimentos,
+                                hor&aacute;rios e profissionais.
+                            </p>
+                        </div>
+                    </article>
+
+
+                    <article>
+                        <span>02</span>
+
+                        <div>
+                            <strong>
+                                Clientes e CRM
+                            </strong>
+
+                            <p>
+                                Hist&oacute;rico e relacionamento
+                                organizados em um s&oacute; lugar.
+                            </p>
+                        </div>
+                    </article>
+
+
+                    <article>
+                        <span>03</span>
+
+                        <div>
+                            <strong>
+                                Vis&atilde;o financeira
+                            </strong>
+
+                            <p>
+                                Acompanhe resultados, comiss&otilde;es
+                                e oportunidades da opera&ccedil;&atilde;o.
+                            </p>
+                        </div>
+                    </article>
+
+                </div>
+
+
+                <div class="login-contexto-footer">
+
+                    <span class="login-status-dot"></span>
+
+                    <div>
+                        <strong>
+                            Ambiente seguro
+                        </strong>
+
+                        <small>
+                            Acesso exclusivo para sua empresa.
+                        </small>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="login-form-area">
+
+                <div class="login-form-top">
+
+                    <a href="./index.html">
+                        &larr; Voltar para o site
+                    </a>
+
+                    <span>
+                        Acesso ao painel
+                    </span>
+
+                </div>
+
+
+                <div class="login-box">
+
+                    <div class="login-box-header">
+
+                        <span class="login-box-badge">
+                            Bem-vindo de volta
+                        </span>
+
+                        <h2>
+                            Entre na sua conta
+                        </h2>
+
+                        <p>
+                            Use o e-mail e a senha cadastrados
+                            para acessar o BitsAgenda.
+                        </p>
+
+                    </div>
+
+
+                    <form onsubmit="realizarLogin(event)">
+
+                        <div class="login-campo">
+
+                            <label for="login-email">
+                                E-mail
+                            </label>
+
+                            <input
+                                type="email"
+                                id="login-email"
+                                placeholder="voce@empresa.com"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="login-campo">
+
+                            <div class="login-label-linha">
+
+                                <label for="login-senha">
+                                    Senha
+                                </label>
+
+                                <a
+                                    href="./esqueci-senha.html"
+                                    class="link-recuperar-senha"
+                                >
+                                    Esqueci minha senha
+                                </a>
+
+                            </div>
+
+
+                            <div class="campo-senha-login">
+
+                                <input
+                                    type="password"
+                                    id="login-senha"
+                                    placeholder="Digite sua senha"
+                                    required
+                                    autocomplete="current-password"
+                                >
+
+                                <button
+                                    type="button"
+                                    id="btn-toggle-login-senha"
+                                    class="btn-toggle-senha"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                    onclick="alternarVisibilidadeSenhaLogin()"
+                                >
+                                    Mostrar
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="btn-login"
+                            id="btn-submit-login"
+                        >
+                            Entrar no painel
+                        </button>
+
+                    </form>
+
+
+                    <p
+                        id="msg-erro-login"
+                        class="login-mensagem-erro"
+                        style="display: none;"
+                        role="alert"
+                    >
+                        Credenciais inv&aacute;lidas.
+                    </p>
+
+
+                    <div class="login-criar-conta">
+
+                        <span>
+                            Ainda n&atilde;o usa o BitsAgenda?
+                        </span>
+
+                        <a href="./cadastro.html?plano=teste">
+                            Criar conta gr&aacute;tis
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <div class="login-form-footer">
+
+                    <span>
+                        BitsAgenda OS
+                    </span>
+
+                    <span>
+                        &bull;
+                    </span>
+
+                    <span>
+                        Engenharia de Bits
+                    </span>
+
+                </div>
+
+            </section>
+
         </div>
+
     </div>
 
     <main class="container" id="painel-principal" style="display: none;">

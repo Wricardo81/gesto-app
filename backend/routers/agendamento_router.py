@@ -32,6 +32,12 @@ class ReagendarAgendamentoCliente(BaseModel):
     data: str
     horario: str
 
+
+class CriarAvaliacaoAtendimentoCliente(BaseModel):
+    telefone_cliente: str
+    nota: int
+    comentario: str | None = None
+
 class AtualizarStatusAgendamento(BaseModel):
     status: str
 
@@ -2017,4 +2023,133 @@ def cancelar_agendamento_cliente_publico(
     return {
         "mensagem": "Agendamento cancelado com sucesso.",
         "agendamento": serializar_agendamento_publico(agendamento),
+    }
+
+@router.post(
+    "/api/{tenant_slug}/agendamentos/publico/"
+    "{codigo_publico}/avaliacao"
+)
+def criar_avaliacao_atendimento_cliente_publico(
+    tenant_slug: str,
+    codigo_publico: str,
+    dados: CriarAvaliacaoAtendimentoCliente,
+    db: Session = Depends(get_db),
+):
+    telefone_normalizado = normalizar_telefone_cliente(
+        dados.telefone_cliente
+    )
+
+    if not telefone_normalizado:
+        raise HTTPException(
+            status_code=422,
+            detail="Telefone invalido.",
+        )
+
+    if dados.nota < 1 or dados.nota > 5:
+        raise HTTPException(
+            status_code=422,
+            detail="A nota deve estar entre 1 e 5.",
+        )
+
+    agendamento = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+
+            models.Agendamento.codigo_publico
+            == codigo_publico,
+
+            models.Agendamento.telefone_cliente
+            == telefone_normalizado,
+        )
+        .first()
+    )
+
+    if not agendamento:
+        raise HTTPException(
+            status_code=404,
+            detail="Agendamento nao encontrado.",
+        )
+
+    if (
+        agendamento.status
+        or "confirmado"
+    ) != "concluido":
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "A avaliacao so pode ser enviada "
+                "apos a conclusao do atendimento."
+            ),
+        )
+
+    existente = (
+        db.query(models.AvaliacaoAtendimento)
+        .filter(
+            models.AvaliacaoAtendimento.barbearia_slug
+            == tenant_slug,
+
+            models.AvaliacaoAtendimento.agendamento_id
+            == agendamento.id,
+        )
+        .first()
+    )
+
+    if existente:
+        raise HTTPException(
+            status_code=409,
+            detail="Este atendimento ja foi avaliado.",
+        )
+
+    comentario = (
+        dados.comentario.strip()
+        if dados.comentario
+        else None
+    )
+
+    if comentario == "":
+        comentario = None
+
+    avaliacao = models.AvaliacaoAtendimento(
+        barbearia_slug=tenant_slug,
+        agendamento_id=agendamento.id,
+        nota=dados.nota,
+        comentario=comentario,
+    )
+
+    db.add(avaliacao)
+
+    try:
+        db.commit()
+        db.refresh(avaliacao)
+
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "mensagem":
+            "Avaliacao registrada com sucesso.",
+
+        "avaliacao": {
+            "id":
+                avaliacao.id,
+
+            "agendamento_id":
+                avaliacao.agendamento_id,
+
+            "nota":
+                avaliacao.nota,
+
+            "comentario":
+                avaliacao.comentario,
+
+            "criado_em":
+                (
+                    avaliacao.criado_em.isoformat()
+                    if avaliacao.criado_em
+                    else None
+                ),
+        },
     }

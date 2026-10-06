@@ -20493,3 +20493,32 @@ and (
         flex: 0 0 auto;
     }
 }
+
+/* CONTADORES FILTROS RECUPERACAO ADMIN V1 */
+
+.satisfacao-recuperacao-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.satisfacao-recuperacao-filtro
+[data-contador-recuperacao] {
+    display: inline-grid;
+    place-items: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.1);
+    color: #aeb9c8;
+    font-size: 0.62rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.satisfacao-recuperacao-filtro.ativo
+[data-contador-recuperacao] {
+    background: rgba(100, 255, 218, 0.13);
+    color: #64ffda;
+}

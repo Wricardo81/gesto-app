@@ -2179,6 +2179,80 @@ function itemPassaFiltroRecuperacaoSatisfacaoAdmin(
 }
 
 
+
+function obterContagensFiltrosRecuperacaoSatisfacaoAdmin(
+    itens
+) {
+    const contagens = {
+        pendentes: 0,
+        "em-contato": 0,
+        recuperados: 0,
+        "nao-recuperados": 0,
+        todos: 0,
+    };
+
+    const lista = Array.isArray(itens)
+        ? itens
+        : [];
+
+    lista.forEach((item) => {
+        const codigo =
+            obterCodigoFiltroRecuperacaoSatisfacaoAdmin(
+                item
+            );
+
+        contagens.todos += 1;
+
+        if (
+            codigo === "nao-iniciado"
+            || codigo === "em-contato"
+        ) {
+            contagens.pendentes += 1;
+        }
+
+        if (codigo === "em-contato") {
+            contagens["em-contato"] += 1;
+        }
+
+        if (codigo === "recuperados") {
+            contagens.recuperados += 1;
+        }
+
+        if (codigo === "nao-recuperados") {
+            contagens["nao-recuperados"] += 1;
+        }
+    });
+
+    return contagens;
+}
+
+
+function atualizarContadoresFiltrosRecuperacaoSatisfacaoAdmin(
+    itens
+) {
+    const contagens =
+        obterContagensFiltrosRecuperacaoSatisfacaoAdmin(
+            itens
+        );
+
+    const contadores = document.querySelectorAll(
+        "[data-contador-recuperacao]"
+    );
+
+    contadores.forEach((contador) => {
+        const filtro = String(
+            contador.dataset.contadorRecuperacao || ""
+        );
+
+        contador.textContent = String(
+            Number(
+                contagens[filtro] || 0
+            )
+        );
+    });
+}
+
+
 function atualizarEstadoFiltrosRecuperacaoSatisfacaoAdmin() {
     const botoes = document.querySelectorAll(
         "[data-filtro-recuperacao]"
@@ -2301,6 +2375,10 @@ function renderizarRecuperacoesSatisfacaoAdmin(
     }
 
     atualizarEstadoFiltrosRecuperacaoSatisfacaoAdmin();
+
+    atualizarContadoresFiltrosRecuperacaoSatisfacaoAdmin(
+        itens
+    );
 
     const itensFiltrados = itens.filter(
         (item) =>

@@ -605,20 +605,48 @@ def test_recuperacao_nao_encontra_avaliacao_de_outro_tenant(
         "client"
     ]
 
-    avaliacao_id = obter_avaliacao_negativa_da_fila(
-        client
-    )
+    Session = ambiente_recuperacao_avaliacao[
+        "Session"
+    ]
+
+    db = Session()
+
+    try:
+        avaliacao_outro_tenant = (
+            db.query(models.AvaliacaoAtendimento)
+            .filter(
+                models.AvaliacaoAtendimento.barbearia_slug
+                == "tenant-b",
+            )
+            .first()
+        )
+
+        assert avaliacao_outro_tenant is not None
+
+        avaliacao_id = avaliacao_outro_tenant.id
+
+    finally:
+        db.close()
 
     resposta = client.post(
         (
             f"/api/tenant-a/admin/avaliacoes/"
-            f"{avaliacao_id + 999999}/recuperacao"
+            f"{avaliacao_id}/recuperacao"
         ),
         headers=headers(),
     )
 
     assert resposta.status_code == 404
 
+    consulta = client.get(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert consulta.status_code == 404
 
 def test_resumo_expoe_estado_persistente_da_recuperacao(
     ambiente_recuperacao_avaliacao,

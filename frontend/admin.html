@@ -2151,11 +2151,33 @@
 
 
         <section class="bloco-config secao-admin" id="secao-agenda">
-            <h3>Agenda e faturamento 📊</h3>
+            <div class="agenda-admin-topo">
+                    <div>
+                        <h3>Agenda e faturamento 📊</h3>
 
                 <p class="descricao-bloco">
                     Consulte os agendamentos recebidos e o faturamento previsto.
                 </p>
+                    </div>
+
+                    <div class="agenda-publica-acoes-admin">
+                        <button
+                            type="button"
+                            class="btn-secundario"
+                            onclick="abrirLinkPublicoAdmin()"
+                        >
+                            Abrir agenda p&uacute;blica
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-add"
+                            onclick="copiarLinkPublicoAdmin()"
+                        >
+                            Copiar link
+                        </button>
+                    </div>
+                </div>
 
                 <div class="agenda-dia-box">
                     <div class="agenda-dia-cabecalho">

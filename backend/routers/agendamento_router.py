@@ -5,6 +5,7 @@ from services.trial_service import tenant_pode_receber_agendamento
 
 from services.acesso_empresa_service import validar_empresa_pode_operar
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 import models
 from database import SessaoLocal
 from security import validar_tenant_logado, obter_contexto_usuario_logado
@@ -1713,7 +1714,7 @@ def iniciar_recuperacao_avaliacao_admin(
         .first()
     )
 
-    agora = datetime.now()
+    agora = datetime.now(UTC).replace(tzinfo=None)
 
     if recuperacao:
         status_atual = str(
@@ -1750,6 +1751,41 @@ def iniciar_recuperacao_avaliacao_admin(
     try:
         db.commit()
         db.refresh(recuperacao)
+
+    except IntegrityError:
+        db.rollback()
+
+        recuperacao_concorrente = (
+            db.query(models.RecuperacaoAvaliacao)
+            .filter(
+                models.RecuperacaoAvaliacao.barbearia_slug
+                == tenant_slug,
+                models.RecuperacaoAvaliacao.avaliacao_id
+                == avaliacao.id,
+            )
+            .first()
+        )
+
+        if not recuperacao_concorrente:
+            raise
+
+        status_concorrente = str(
+            recuperacao_concorrente.status or ""
+        ).strip().lower()
+
+        if status_concorrente in (
+            STATUS_RECUPERACAO_CONCLUIDOS
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Esta recuperacao ja foi "
+                    "encerrada."
+                ),
+            )
+
+        recuperacao = recuperacao_concorrente
+
     except Exception:
         db.rollback()
         raise
@@ -1918,7 +1954,7 @@ def atualizar_status_recuperacao_avaliacao_admin(
             ),
         )
 
-    agora = datetime.now()
+    agora = datetime.now(UTC).replace(tzinfo=None)
 
     if novo_status == "em_contato":
         recuperacao.status = "em_contato"

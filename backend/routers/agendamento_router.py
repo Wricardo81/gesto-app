@@ -1665,12 +1665,81 @@ def obter_resumo_avaliacoes_admin(
         if len(comentarios_recentes) >= 5:
             break
 
+    ids_agendamentos_insatisfeitos = [
+        avaliacao.agendamento_id
+        for avaliacao in avaliacoes
+        if int(avaliacao.nota or 0) in (1, 2)
+    ]
+
+    agendamentos_por_id = {}
+
+    if ids_agendamentos_insatisfeitos:
+        agendamentos_insatisfeitos = (
+            db.query(models.Agendamento)
+            .filter(
+                models.Agendamento.barbearia_slug
+                == tenant_slug,
+                models.Agendamento.id.in_(
+                    ids_agendamentos_insatisfeitos
+                ),
+            )
+            .all()
+        )
+
+        agendamentos_por_id = {
+            agendamento.id: agendamento
+            for agendamento
+            in agendamentos_insatisfeitos
+        }
+
+    recuperacoes_prioritarias = []
+
+    for avaliacao in avaliacoes:
+        nota = int(avaliacao.nota or 0)
+
+        if nota not in (1, 2):
+            continue
+
+        agendamento = agendamentos_por_id.get(
+            avaliacao.agendamento_id
+        )
+
+        if not agendamento:
+            continue
+
+        recuperacoes_prioritarias.append(
+            {
+                "avaliacao_id": avaliacao.id,
+                "agendamento_id":
+                    avaliacao.agendamento_id,
+                "nota": nota,
+                "comentario":
+                    avaliacao.comentario,
+                "cliente_nome":
+                    agendamento.cliente_nome,
+                "telefone_cliente":
+                    normalizar_telefone_cliente(
+                        agendamento.telefone_cliente
+                    ),
+                "criado_em": (
+                    avaliacao.criado_em.isoformat()
+                    if avaliacao.criado_em
+                    else None
+                ),
+            }
+        )
+
+        if len(recuperacoes_prioritarias) >= 10:
+            break
+
     return {
         "total_avaliacoes": total,
         "nota_media": media,
         "distribuicao": distribuicao,
         "comentarios_recentes":
             comentarios_recentes,
+        "recuperacoes_prioritarias":
+            recuperacoes_prioritarias,
     }
 
 

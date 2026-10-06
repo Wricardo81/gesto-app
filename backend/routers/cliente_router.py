@@ -61,6 +61,7 @@ class RegistrarInteracaoClienteCRM(BaseModel):
 TIPOS_INTERACAO_REATIVACAO_CRM = {
     "reativacao_risco",
     "reativacao_inativo",
+    "recuperacao_avaliacao",
 }
 
 

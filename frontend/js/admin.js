@@ -2126,6 +2126,114 @@ function renderizarComentariosSatisfacaoAdmin(
 }
 
 
+
+function renderizarRecuperacoesSatisfacaoAdmin(
+    recuperacoes
+) {
+    const container = document.getElementById(
+        "satisfacao-admin-recuperacoes"
+    );
+
+    const total = document.getElementById(
+        "satisfacao-admin-recuperacao-total"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    const itens = Array.isArray(recuperacoes)
+        ? recuperacoes
+        : [];
+
+    if (total) {
+        total.textContent = String(itens.length);
+    }
+
+    if (itens.length === 0) {
+        container.innerHTML = `
+            <p class="satisfacao-admin-vazio">
+                Nenhum cliente precisa de recupera\u00e7\u00e3o agora.
+            </p>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = itens
+        .map((item) => {
+            const avaliacaoId = Number(
+                item?.avaliacao_id || 0
+            );
+
+            const agendamentoId = Number(
+                item?.agendamento_id || 0
+            );
+
+            const nota = Number(
+                item?.nota || 0
+            );
+
+            const nome =
+                escaparHtmlSatisfacaoAdmin(
+                    item?.cliente_nome || "Cliente"
+                );
+
+            const comentario =
+                escaparHtmlSatisfacaoAdmin(
+                    item?.comentario
+                    || "Sem coment\u00e1rio adicional."
+                );
+
+            const telefone = encodeURIComponent(
+                String(
+                    item?.telefone_cliente || ""
+                )
+            );
+
+            const nomeCodificado = encodeURIComponent(
+                String(
+                    item?.cliente_nome || "Cliente"
+                )
+            );
+
+            return `
+                <article class="satisfacao-admin-recuperacao-item">
+                    <div class="satisfacao-admin-recuperacao-conteudo">
+                        <div class="satisfacao-admin-recuperacao-identidade">
+                            <strong>${nota}/5</strong>
+
+                            <div>
+                                <b>${nome}</b>
+
+                                <small>
+                                    Atendimento #${agendamentoId}
+                                </small>
+                            </div>
+                        </div>
+
+                        <p>${comentario}</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="btn-recuperacao-avaliacao-${avaliacaoId}"
+                        class="satisfacao-admin-recuperacao-acao"
+                        onclick="abrirRecuperacaoAvaliacaoAdmin(
+                            '${telefone}',
+                            '${nomeCodificado}',
+                            ${avaliacaoId}
+                        )"
+                    >
+                        Recuperar no WhatsApp
+                    </button>
+                </article>
+            `;
+        })
+        .join("");
+}
+
+
 async function carregarResumoSatisfacaoAdmin() {
     const painel = document.getElementById(
         "painel-satisfacao-admin"
@@ -2205,6 +2313,10 @@ async function carregarResumoSatisfacaoAdmin() {
 
         renderizarComentariosSatisfacaoAdmin(
             resposta?.comentarios_recentes || []
+        );
+
+        renderizarRecuperacoesSatisfacaoAdmin(
+            resposta?.recuperacoes_prioritarias || []
         );
 
         if (status) {
@@ -9736,6 +9848,18 @@ function montarMensagemWhatsAppClienteCRM(
         || tenantSlugLogado
         || "nossa empresa";
 
+    if (tipo === "recuperacao_avaliacao") {
+        return (
+            `Ol\u00e1, ${nome}! Aqui \u00e9 da ${nomeEmpresa}.\n\n`
+            + "Vimos seu feedback sobre seu \u00faltimo atendimento "
+            + "e gostar\u00edamos de entender melhor o que aconteceu.\n\n"
+            + "Sua experi\u00eancia \u00e9 importante para n\u00f3s "
+            + "e queremos buscar a melhor forma de resolver a situa\u00e7\u00e3o.\n\n"
+            + "Podemos conversar por aqui?"
+        );
+    }
+
+
     if (
         tipo === "reativacao_risco"
         || tipo === "reativacao_inativo"
@@ -10156,6 +10280,124 @@ async function abrirWhatsAppClienteCRM(
         );
     }
 }
+
+
+
+async function abrirRecuperacaoAvaliacaoAdmin(
+    telefoneCodificado,
+    nomeCodificado,
+    avaliacaoId
+) {
+    const telefoneOriginal =
+        decodeURIComponent(
+            String(
+                telefoneCodificado || ""
+            )
+        );
+
+    const nomeCliente =
+        decodeURIComponent(
+            String(
+                nomeCodificado || ""
+            )
+        );
+
+    const telefone =
+        normalizarTelefoneWhatsApp(
+            telefoneOriginal
+        );
+
+    if (!telefone) {
+        exibirMensagemAdmin(
+            "Este cliente n\u00e3o possui telefone v\u00e1lido."
+        );
+
+        return;
+    }
+
+    const mensagem =
+        montarMensagemWhatsAppClienteCRM(
+            nomeCliente,
+            "recuperacao_avaliacao"
+        );
+
+    const url =
+        `https://wa.me/${telefone}`
+        + `?text=${encodeURIComponent(mensagem)}`;
+
+    window.open(
+        url,
+        "_blank",
+        "noopener,noreferrer"
+    );
+
+    const botao = document.getElementById(
+        `btn-recuperacao-avaliacao-${Number(
+            avaliacaoId || 0
+        )}`
+    );
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent =
+            "Registrando no CRM...";
+    }
+
+    try {
+        await registrarInteracaoReativacaoClienteCRM(
+            telefoneOriginal,
+            nomeCliente,
+            "recuperacao_avaliacao"
+        );
+
+        if (botao) {
+            botao.textContent =
+                "Recupera\u00e7\u00e3o iniciada";
+            botao.classList.add(
+                "recuperacao-registrada"
+            );
+        }
+
+        exibirMensagemAdmin(
+            "Recupera\u00e7\u00e3o registrada no CRM."
+        );
+
+        const buscaAtual =
+            document.getElementById(
+                "busca-clientes-crm"
+            )?.value || "";
+
+        if (
+            typeof carregarClientesCRM
+            === "function"
+        ) {
+            await carregarClientesCRM(
+                buscaAtual
+            );
+        }
+    }
+    catch (erro) {
+        console.error(
+            "Falha ao registrar recuperacao no CRM:",
+            erro
+        );
+
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent =
+                "Recuperar no WhatsApp";
+        }
+
+        exibirMensagemAdmin(
+            "O WhatsApp foi aberto, mas n\u00e3o foi poss\u00edvel registrar a recupera\u00e7\u00e3o no CRM.",
+            "erro"
+        );
+    }
+}
+
+
+window.abrirRecuperacaoAvaliacaoAdmin =
+    abrirRecuperacaoAvaliacaoAdmin;
 
 
 window.abrirWhatsAppClienteCRM =

@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 
 from database import Base
 from datetime import UTC, datetime
@@ -154,6 +154,66 @@ class Agendamento(Base):
         ),
         nullable=True,
         index=True,
+    )
+
+
+
+# ==========================================
+# 1.1 AVALIACOES POS-ATENDIMENTO
+# ==========================================
+class AvaliacaoAtendimento(Base):
+    __tablename__ = "avaliacoes_atendimentos"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "barbearia_slug",
+            "agendamento_id",
+            name="uq_avaliacao_atendimento_tenant_agendamento",
+        ),
+        CheckConstraint(
+            "nota >= 1 AND nota <= 5",
+            name="ck_avaliacao_atendimento_nota_1_5",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    agendamento_id = Column(
+        Integer,
+        ForeignKey(
+            "agendamentos.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    nota = Column(
+        Integer,
+        nullable=False,
+    )
+
+    comentario = Column(
+        Text,
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
     )
 
 

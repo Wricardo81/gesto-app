@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -895,3 +895,204 @@ def test_metricas_recuperacao_registram_nao_recuperado(
     assert metricas["nao_recuperados"] == 1
     assert metricas["encerrados"] == 1
     assert metricas["taxa_recuperacao"] == 0.0
+
+
+def test_retorno_pos_recuperacao_acompanha_novo_agendamento_e_conclusao(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    Session = ambiente_recuperacao_avaliacao[
+        "Session"
+    ]
+
+    resumo_inicial = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resumo_inicial.status_code == 200
+
+    item_inicial = resumo_inicial.json()[
+        "recuperacoes_prioritarias"
+    ][0]
+
+    avaliacao_id = item_inicial["avaliacao_id"]
+
+    inicio = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert inicio.status_code == 201
+
+    resumo_aguardando = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resumo_aguardando.status_code == 200
+
+    item_aguardando = next(
+        item
+        for item in resumo_aguardando.json()[
+            "recuperacoes_prioritarias"
+        ]
+        if item["avaliacao_id"] == avaliacao_id
+    )
+
+    assert (
+        item_aguardando[
+            "retorno_pos_recuperacao"
+        ]["codigo"]
+        == "aguardando"
+    )
+
+    iniciado_em = datetime.fromisoformat(
+        inicio.json()["recuperacao"]["iniciado_em"]
+    )
+
+    db = Session()
+
+    try:
+        novo_agendamento = models.Agendamento(
+            barbearia_slug="tenant-a",
+            cliente_nome=item_aguardando[
+                "cliente_nome"
+            ],
+            telefone_cliente=item_aguardando[
+                "telefone_cliente"
+            ],
+            servico="Retorno",
+            profissional="Ana",
+            data=date(2026, 10, 20),
+            horario="14:00",
+            valor=100,
+            status="confirmado",
+            criado_em=(
+                iniciado_em
+                + timedelta(minutes=5)
+            ),
+        )
+
+        db.add(novo_agendamento)
+        db.commit()
+        db.refresh(novo_agendamento)
+
+        novo_agendamento_id = (
+            novo_agendamento.id
+        )
+
+    finally:
+        db.close()
+
+    resumo_agendado = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resumo_agendado.status_code == 200
+
+    item_agendado = next(
+        item
+        for item in resumo_agendado.json()[
+            "recuperacoes_prioritarias"
+        ]
+        if item["avaliacao_id"] == avaliacao_id
+    )
+
+    retorno_agendado = item_agendado[
+        "retorno_pos_recuperacao"
+    ]
+
+    assert retorno_agendado["codigo"] == "agendado"
+    assert (
+        retorno_agendado["agendamento_id"]
+        == novo_agendamento_id
+    )
+
+    metricas_agendado = resumo_agendado.json()[
+        "metricas_retorno_recuperacao"
+    ]
+
+    assert metricas_agendado["acompanhadas"] == 1
+    assert metricas_agendado["aguardando"] == 0
+    assert metricas_agendado["novo_agendamento"] == 1
+    assert metricas_agendado["conclusao_posterior"] == 0
+    assert metricas_agendado["sinal_retorno"] == 1
+    assert (
+        metricas_agendado["taxa_sinal_retorno"]
+        == 100.0
+    )
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(models.Agendamento)
+            .filter(
+                models.Agendamento.id
+                == novo_agendamento_id
+            )
+            .first()
+        )
+
+        assert agendamento is not None
+
+        agendamento.status = "concluido"
+
+        db.commit()
+
+    finally:
+        db.close()
+
+    resumo_concluido = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resumo_concluido.status_code == 200
+
+    item_concluido = next(
+        item
+        for item in resumo_concluido.json()[
+            "recuperacoes_prioritarias"
+        ]
+        if item["avaliacao_id"] == avaliacao_id
+    )
+
+    retorno_concluido = item_concluido[
+        "retorno_pos_recuperacao"
+    ]
+
+    assert (
+        retorno_concluido["codigo"]
+        == "concluido"
+    )
+
+    assert (
+        retorno_concluido["agendamento_id"]
+        == novo_agendamento_id
+    )
+
+    metricas_concluido = resumo_concluido.json()[
+        "metricas_retorno_recuperacao"
+    ]
+
+    assert metricas_concluido["acompanhadas"] == 1
+    assert metricas_concluido["aguardando"] == 0
+    assert metricas_concluido["novo_agendamento"] == 0
+    assert (
+        metricas_concluido["conclusao_posterior"]
+        == 1
+    )
+    assert metricas_concluido["sinal_retorno"] == 1
+    assert (
+        metricas_concluido["taxa_sinal_retorno"]
+        == 100.0
+    )

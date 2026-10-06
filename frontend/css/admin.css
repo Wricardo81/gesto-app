@@ -20320,3 +20320,117 @@ and (
         font-size: 1.2rem;
     }
 }
+
+/* RETORNO POS RECUPERACAO ADMIN V1 */
+
+.satisfacao-retorno-metricas {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid rgba(100, 255, 218, 0.12);
+    border-radius: 16px;
+    background: rgba(100, 255, 218, 0.025);
+}
+
+.satisfacao-retorno-topo span {
+    display: block;
+    color: #64ffda;
+    font-size: 0.75rem;
+    font-weight: 900;
+}
+
+.satisfacao-retorno-topo small {
+    display: block;
+    margin-top: 3px;
+    color: #7f8da3;
+    font-size: 0.7rem;
+    line-height: 1.35;
+}
+
+.satisfacao-retorno-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 11px;
+}
+
+.satisfacao-retorno-metrica {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.satisfacao-retorno-metrica span {
+    display: block;
+    margin-bottom: 5px;
+    color: #9aa7b8;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.satisfacao-retorno-metrica strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+#satisfacao-retorno-aguardando {
+    color: #fbbf24;
+}
+
+#satisfacao-retorno-agendado,
+#satisfacao-retorno-concluido,
+#satisfacao-retorno-taxa {
+    color: #64ffda;
+}
+
+.satisfacao-retorno-nota {
+    margin: 10px 0 0;
+    color: #6f7d92;
+    font-size: 0.68rem;
+    line-height: 1.4;
+}
+
+.satisfacao-recuperacao-retorno {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin-top: 7px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.satisfacao-recuperacao-retorno-aguardando {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.08);
+}
+
+.satisfacao-recuperacao-retorno-agendado,
+.satisfacao-recuperacao-retorno-concluido {
+    color: #64ffda;
+    background: rgba(100, 255, 218, 0.08);
+}
+
+@media (max-width: 900px) {
+    .satisfacao-retorno-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .satisfacao-retorno-metricas {
+        padding: 12px;
+    }
+
+    .satisfacao-retorno-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+}

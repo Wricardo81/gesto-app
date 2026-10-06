@@ -2256,6 +2256,33 @@ function renderizarRecuperacoesSatisfacaoAdmin(
                     item
                 );
 
+            const retornoPosRecuperacao =
+                item?.retorno_pos_recuperacao || null;
+
+            let retornoHtml = "";
+
+            if (retornoPosRecuperacao?.codigo) {
+                const retornoCodigo = String(
+                    retornoPosRecuperacao.codigo
+                ).trim();
+
+                const retornoRotulo =
+                    escaparHtmlSatisfacaoAdmin(
+                        retornoPosRecuperacao.rotulo
+                        || "Aguardando retorno"
+                    );
+
+                retornoHtml = `
+                    <span
+                        class="satisfacao-recuperacao-retorno satisfacao-recuperacao-retorno-${retornoCodigo}"
+                        title="Evento cronologico observado apos o inicio da recuperacao"
+                    >
+                        Pós-recuperação:
+                        ${retornoRotulo}
+                    </span>
+                `;
+            }
+
             let acoes = "";
 
             if (estado.codigo === "nao-iniciado") {
@@ -2354,6 +2381,8 @@ function renderizarRecuperacoesSatisfacaoAdmin(
                         </div>
 
                         <p>${comentario}</p>
+
+                        ${retornoHtml}
                     </div>
 
                     ${acoes}
@@ -2439,6 +2468,9 @@ async function carregarResumoSatisfacaoAdmin() {
         const metricasRecuperacao =
             resposta?.metricas_recuperacao || {};
 
+        const metricasRetornoRecuperacao =
+            resposta?.metricas_retorno_recuperacao || {};
+
         const recuperacaoEmContato =
             document.getElementById(
                 "satisfacao-recuperacao-em-contato"
@@ -2490,6 +2522,65 @@ async function carregarResumoSatisfacaoAdmin() {
 
             recuperacaoTaxa.textContent =
                 `${taxaRecuperacao.toLocaleString(
+                    "pt-BR",
+                    {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                    }
+                )}%`;
+        }
+
+        const retornoAguardando =
+            document.getElementById(
+                "satisfacao-retorno-aguardando"
+            );
+
+        const retornoAgendado =
+            document.getElementById(
+                "satisfacao-retorno-agendado"
+            );
+
+        const retornoConcluido =
+            document.getElementById(
+                "satisfacao-retorno-concluido"
+            );
+
+        const retornoTaxa =
+            document.getElementById(
+                "satisfacao-retorno-taxa"
+            );
+
+        if (retornoAguardando) {
+            retornoAguardando.textContent = String(
+                Number(
+                    metricasRetornoRecuperacao.aguardando || 0
+                )
+            );
+        }
+
+        if (retornoAgendado) {
+            retornoAgendado.textContent = String(
+                Number(
+                    metricasRetornoRecuperacao.novo_agendamento || 0
+                )
+            );
+        }
+
+        if (retornoConcluido) {
+            retornoConcluido.textContent = String(
+                Number(
+                    metricasRetornoRecuperacao.conclusao_posterior || 0
+                )
+            );
+        }
+
+        if (retornoTaxa) {
+            const taxaSinalRetorno = Number(
+                metricasRetornoRecuperacao.taxa_sinal_retorno || 0
+            );
+
+            retornoTaxa.textContent =
+                `${taxaSinalRetorno.toLocaleString(
                     "pt-BR",
                     {
                         minimumFractionDigits: 1,

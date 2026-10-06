@@ -1641,6 +1641,127 @@ def serializar_recuperacao_avaliacao_admin(
     }
 
 
+
+def obter_retorno_pos_recuperacao_admin(
+    recuperacao: models.RecuperacaoAvaliacao | None,
+    telefone_cliente: str,
+    agendamento_origem_id: int,
+    agendamentos_tenant: list,
+) -> dict | None:
+    if (
+        not recuperacao
+        or not recuperacao.iniciado_em
+    ):
+        return None
+
+    telefone_normalizado = (
+        normalizar_telefone_cliente(
+            telefone_cliente
+        )
+    )
+
+    if not telefone_normalizado:
+        return {
+            "codigo": "aguardando",
+            "rotulo": "Aguardando retorno",
+            "agendamento_id": None,
+            "criado_em": None,
+        }
+
+    posteriores = []
+
+    for agendamento in agendamentos_tenant:
+        if agendamento.id == agendamento_origem_id:
+            continue
+
+        if (
+            normalizar_telefone_cliente(
+                agendamento.telefone_cliente
+            )
+            != telefone_normalizado
+        ):
+            continue
+
+        if not agendamento.criado_em:
+            continue
+
+        if (
+            agendamento.criado_em
+            <= recuperacao.iniciado_em
+        ):
+            continue
+
+        posteriores.append(agendamento)
+
+    concluidos = [
+        agendamento
+        for agendamento in posteriores
+        if str(
+            agendamento.status or ""
+        ).strip().lower() == "concluido"
+    ]
+
+    if concluidos:
+        agendamento = max(
+            concluidos,
+            key=lambda item: (
+                item.criado_em,
+                item.id,
+            ),
+        )
+
+        return {
+            "codigo": "concluido",
+            "rotulo":
+                "Conclusao posterior observada",
+            "agendamento_id": agendamento.id,
+            "criado_em": (
+                agendamento.criado_em.isoformat()
+                if agendamento.criado_em
+                else None
+            ),
+        }
+
+    ativos = [
+        agendamento
+        for agendamento in posteriores
+        if str(
+            agendamento.status or ""
+        ).strip().lower()
+        not in {
+            "cancelado",
+            "faltou",
+        }
+    ]
+
+    if ativos:
+        agendamento = max(
+            ativos,
+            key=lambda item: (
+                item.criado_em,
+                item.id,
+            ),
+        )
+
+        return {
+            "codigo": "agendado",
+            "rotulo":
+                "Novo agendamento observado",
+            "agendamento_id": agendamento.id,
+            "criado_em": (
+                agendamento.criado_em.isoformat()
+                if agendamento.criado_em
+                else None
+            ),
+        }
+
+    return {
+        "codigo": "aguardando",
+        "rotulo": "Aguardando retorno",
+        "agendamento_id": None,
+        "criado_em": None,
+    }
+
 def obter_avaliacao_para_recuperacao_admin(
     db: Session,
     tenant_slug: str,
@@ -2148,6 +2269,112 @@ def obter_resumo_avaliacoes_admin(
             for recuperacao in recuperacoes
         }
 
+    retornos_pos_recuperacao_por_avaliacao = {}
+
+    agendamentos_tenant_retorno = []
+
+    if recuperacoes_por_avaliacao:
+        agendamentos_tenant_retorno = (
+            db.query(models.Agendamento)
+            .filter(
+                models.Agendamento.barbearia_slug
+                == tenant_slug
+            )
+            .all()
+        )
+
+        for avaliacao in avaliacoes:
+            recuperacao = (
+                recuperacoes_por_avaliacao.get(
+                    avaliacao.id
+                )
+            )
+
+            if not recuperacao:
+                continue
+
+            agendamento_origem = (
+                agendamentos_por_id.get(
+                    avaliacao.agendamento_id
+                )
+            )
+
+            if not agendamento_origem:
+                continue
+
+            retorno = (
+                obter_retorno_pos_recuperacao_admin(
+                    recuperacao,
+                    agendamento_origem.telefone_cliente,
+                    agendamento_origem.id,
+                    agendamentos_tenant_retorno,
+                )
+            )
+
+            if retorno:
+                retornos_pos_recuperacao_por_avaliacao[
+                    avaliacao.id
+                ] = retorno
+
+    retornos_acompanhados = list(
+        retornos_pos_recuperacao_por_avaliacao.values()
+    )
+
+    total_retorno_aguardando = sum(
+        1
+        for retorno in retornos_acompanhados
+        if retorno.get("codigo") == "aguardando"
+    )
+
+    total_retorno_agendado = sum(
+        1
+        for retorno in retornos_acompanhados
+        if retorno.get("codigo") == "agendado"
+    )
+
+    total_retorno_concluido = sum(
+        1
+        for retorno in retornos_acompanhados
+        if retorno.get("codigo") == "concluido"
+    )
+
+    total_retorno_com_sinal = (
+        total_retorno_agendado
+        + total_retorno_concluido
+    )
+
+    total_retorno_acompanhado = len(
+        retornos_acompanhados
+    )
+
+    taxa_sinal_retorno = (
+        round(
+            (
+                total_retorno_com_sinal
+                / total_retorno_acompanhado
+            )
+            * 100,
+            1,
+        )
+        if total_retorno_acompanhado
+        else 0.0
+    )
+
+    metricas_retorno_recuperacao = {
+        "acompanhadas":
+            total_retorno_acompanhado,
+        "aguardando":
+            total_retorno_aguardando,
+        "novo_agendamento":
+            total_retorno_agendado,
+        "conclusao_posterior":
+            total_retorno_concluido,
+        "sinal_retorno":
+            total_retorno_com_sinal,
+        "taxa_sinal_retorno":
+            taxa_sinal_retorno,
+    }
+
     recuperacoes_registradas = list(
         recuperacoes_por_avaliacao.values()
     )
@@ -2236,6 +2463,10 @@ def obter_resumo_avaliacoes_admin(
                     if avaliacao.criado_em
                     else None
                 ),
+                "retorno_pos_recuperacao":
+                    retornos_pos_recuperacao_por_avaliacao.get(
+                        avaliacao.id
+                    ),
                 "recuperacao": (
                     serializar_recuperacao_avaliacao_admin(
                         recuperacoes_por_avaliacao.get(
@@ -2263,6 +2494,8 @@ def obter_resumo_avaliacoes_admin(
             recuperacoes_prioritarias,
         "metricas_recuperacao":
             metricas_recuperacao,
+        "metricas_retorno_recuperacao":
+            metricas_retorno_recuperacao,
     }
 
 

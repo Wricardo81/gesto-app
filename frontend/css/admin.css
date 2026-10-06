@@ -20630,3 +20630,545 @@ and (
         width: 100%;
     }
 }
+
+/* AGENDA ADMIN TABLE UX - FATIA 13D */
+
+/*
+   A tabela possui nove colunas operacionais.
+   Em desktop ela ganha largura real e usa scroll
+   horizontal somente quando o viewport exigir.
+*/
+
+#secao-agenda .tabela-container {
+    position: relative;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-gutter: stable;
+}
+
+#secao-agenda .tabela-container > table {
+    width: 100%;
+    min-width: 1120px;
+    table-layout: fixed;
+}
+
+
+/* Larguras por responsabilidade */
+
+#secao-agenda th:nth-child(1),
+#secao-agenda td:nth-child(1) {
+    width: 84px;
+}
+
+#secao-agenda th:nth-child(2),
+#secao-agenda td:nth-child(2) {
+    width: 62px;
+}
+
+#secao-agenda th:nth-child(3),
+#secao-agenda td:nth-child(3) {
+    width: 128px;
+}
+
+#secao-agenda th:nth-child(4),
+#secao-agenda td:nth-child(4) {
+    width: 118px;
+}
+
+#secao-agenda th:nth-child(5),
+#secao-agenda td:nth-child(5) {
+    width: 180px;
+}
+
+#secao-agenda th:nth-child(6),
+#secao-agenda td:nth-child(6) {
+    width: 130px;
+}
+
+#secao-agenda th:nth-child(7),
+#secao-agenda td:nth-child(7) {
+    width: 92px;
+}
+
+#secao-agenda th:nth-child(8),
+#secao-agenda td:nth-child(8) {
+    width: 146px;
+}
+
+#secao-agenda th:nth-child(9),
+#secao-agenda td:nth-child(9) {
+    width: 180px;
+}
+
+
+/* Cabecalho e linhas */
+
+#secao-agenda .tabela-container thead th {
+    padding: 9px 8px;
+    font-size: 8px;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+#secao-agenda .tabela-container tbody td {
+    padding: 10px 8px;
+    line-height: 1.35;
+    vertical-align: middle;
+}
+
+#secao-agenda
+.tabela-container
+tbody
+tr:not(:has(.linha-detalhes-agendamento)) {
+    transition:
+        background 160ms ease,
+        box-shadow 160ms ease;
+}
+
+#secao-agenda
+.tabela-container
+tbody
+tr:not(:has(.linha-detalhes-agendamento)):hover {
+    background:
+        rgba(100, 255, 218, 0.035);
+}
+
+
+/* Campos operacionais */
+
+#secao-agenda td:nth-child(1),
+#secao-agenda td:nth-child(2),
+#secao-agenda td:nth-child(4),
+#secao-agenda td:nth-child(7) {
+    white-space: nowrap;
+}
+
+#secao-agenda td:nth-child(3),
+#secao-agenda td:nth-child(5),
+#secao-agenda td:nth-child(6) {
+    overflow-wrap: anywhere;
+}
+
+#secao-agenda td:nth-child(7) {
+    font-weight: 700;
+}
+
+
+/* Status mais compacto */
+
+#secao-agenda
+#lista-agendamentos
+.status-agendamento-admin {
+    gap: 4px;
+}
+
+#secao-agenda
+#lista-agendamentos
+.badge-status {
+    min-height: 20px;
+    padding: 3px 7px;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+#secao-agenda
+#lista-agendamentos
+.badge-confirmacao-cliente {
+    min-height: 20px;
+    padding: 3px 7px;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+
+/*
+   Acoes:
+   preservamos o organizador JS existente.
+   Apenas mudamos a apresentacao da tabela.
+*/
+
+#secao-agenda
+#lista-agendamentos
+.acoes-agendamento {
+    display: flex;
+    align-items: flex-start;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    gap: 5px;
+    width: 100%;
+}
+
+#secao-agenda
+#lista-agendamentos
+.acao-agenda-principal {
+    min-height: 29px;
+    margin: 0;
+    padding: 5px 8px;
+    white-space: nowrap;
+}
+
+
+/*
+   Na tabela, Mais acoes deixa de ser um popup absoluto.
+   Ao abrir, a propria linha cresce.
+   Isso evita menus cortados pelo scroll da tabela.
+*/
+
+#secao-agenda
+#lista-agendamentos
+.agenda-mais-acoes-admin {
+    position: static;
+    flex-basis: 100%;
+    width: 100%;
+}
+
+#secao-agenda
+#lista-agendamentos
+.agenda-mais-acoes-admin > summary {
+    width: 100%;
+    min-height: 29px;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+
+#secao-agenda
+#lista-agendamentos
+.agenda-mais-acoes-conteudo {
+    position: static;
+    top: auto;
+    right: auto;
+    left: auto;
+    z-index: auto;
+
+    width: 100%;
+    max-height: none;
+
+    margin-top: 6px;
+    padding: 6px;
+
+    box-sizing: border-box;
+
+    border-radius: 9px;
+
+    box-shadow: none;
+
+    overflow: visible;
+}
+
+#secao-agenda
+#lista-agendamentos
+.agenda-mais-acoes-conteudo
+.acao-agenda-secundaria {
+    min-height: 30px;
+    padding: 6px 8px;
+    font-size: 8px;
+}
+
+
+/* Linha de observacoes/cancelamento */
+
+#secao-agenda
+.linha-detalhes-agendamento {
+    padding: 10px 12px !important;
+    line-height: 1.5;
+}
+
+
+/* Notebook */
+
+@media (max-width: 1180px) {
+    #secao-agenda
+    .tabela-container > table {
+        min-width: 1040px;
+    }
+}
+
+
+/*
+   Tablet/mobile:
+   telefone e valor deixam de ocupar espaco na consulta
+   rapida. As informacoes principais permanecem:
+   data, hora, cliente, servico, profissional,
+   status e acoes.
+*/
+
+@media (max-width: 780px) {
+    #secao-agenda
+    .tabela-container > table {
+        min-width: 790px;
+    }
+
+    #secao-agenda th:nth-child(4),
+    #secao-agenda td:nth-child(4),
+    #secao-agenda th:nth-child(7),
+    #secao-agenda td:nth-child(7) {
+        display: none;
+    }
+
+    #secao-agenda th:nth-child(1),
+    #secao-agenda td:nth-child(1) {
+        width: 80px;
+    }
+
+    #secao-agenda th:nth-child(2),
+    #secao-agenda td:nth-child(2) {
+        width: 56px;
+    }
+
+    #secao-agenda th:nth-child(3),
+    #secao-agenda td:nth-child(3) {
+        width: 120px;
+    }
+
+    #secao-agenda th:nth-child(5),
+    #secao-agenda td:nth-child(5) {
+        width: 150px;
+    }
+
+    #secao-agenda th:nth-child(6),
+    #secao-agenda td:nth-child(6) {
+        width: 120px;
+    }
+
+    #secao-agenda th:nth-child(8),
+    #secao-agenda td:nth-child(8) {
+        width: 130px;
+    }
+
+    #secao-agenda th:nth-child(9),
+    #secao-agenda td:nth-child(9) {
+        width: 160px;
+    }
+}
+
+
+@media (max-width: 520px) {
+    #secao-agenda
+    .tabela-container {
+        margin-left: -4px;
+        margin-right: -4px;
+    }
+
+    #secao-agenda
+    .tabela-container > table {
+        min-width: 750px;
+    }
+
+    #secao-agenda
+    .tabela-container
+    tbody td {
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+}
+
+/* AGENDA ADMIN TABLE WIDTH - FATIA 13D.1 */
+
+/*
+   Desktop:
+   usa melhor toda a largura disponivel.
+   As colunas deixam de ficar artificialmente travadas.
+*/
+
+#secao-agenda
+.tabela-container > table {
+    width: 100%;
+    min-width: 1000px;
+    table-layout: auto;
+}
+
+
+/* Data */
+
+#secao-agenda th:nth-child(1),
+#secao-agenda td:nth-child(1) {
+    width: 86px;
+    min-width: 86px;
+}
+
+
+/* Hora */
+
+#secao-agenda th:nth-child(2),
+#secao-agenda td:nth-child(2) {
+    width: 64px;
+    min-width: 64px;
+}
+
+
+/* Cliente */
+
+#secao-agenda th:nth-child(3),
+#secao-agenda td:nth-child(3) {
+    width: 14%;
+    min-width: 120px;
+}
+
+
+/* Telefone */
+
+#secao-agenda th:nth-child(4),
+#secao-agenda td:nth-child(4) {
+    width: 116px;
+    min-width: 116px;
+}
+
+
+/* Servico recebe mais espaco */
+
+#secao-agenda th:nth-child(5),
+#secao-agenda td:nth-child(5) {
+    width: 22%;
+    min-width: 170px;
+}
+
+
+/* Profissional */
+
+#secao-agenda th:nth-child(6),
+#secao-agenda td:nth-child(6) {
+    width: 15%;
+    min-width: 130px;
+}
+
+
+/* Valor */
+
+#secao-agenda th:nth-child(7),
+#secao-agenda td:nth-child(7) {
+    width: 100px;
+    min-width: 100px;
+}
+
+
+/* Status */
+
+#secao-agenda th:nth-child(8),
+#secao-agenda td:nth-child(8) {
+    width: 150px;
+    min-width: 150px;
+}
+
+
+/* Acoes ganha area operacional real */
+
+#secao-agenda th:nth-child(9),
+#secao-agenda td:nth-child(9) {
+    width: 190px;
+    min-width: 190px;
+}
+
+
+/*
+   Remove compressao excessiva de texto.
+*/
+
+#secao-agenda
+#lista-agendamentos
+td:nth-child(3),
+
+#secao-agenda
+#lista-agendamentos
+td:nth-child(5),
+
+#secao-agenda
+#lista-agendamentos
+td:nth-child(6) {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+
+/*
+   Acoes principais lado a lado.
+*/
+
+#secao-agenda
+#lista-agendamentos
+.acoes-agendamento {
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+#secao-agenda
+#lista-agendamentos
+.acao-agenda-principal {
+    flex: 0 0 auto;
+}
+
+
+/*
+   Em monitores maiores, permite aproveitar ainda melhor
+   o espaco sem criar largura artificial.
+*/
+
+@media (min-width: 1280px) {
+    #secao-agenda
+    .tabela-container > table {
+        min-width: 0;
+    }
+
+    #secao-agenda th:nth-child(5),
+    #secao-agenda td:nth-child(5) {
+        width: 24%;
+    }
+
+    #secao-agenda th:nth-child(6),
+    #secao-agenda td:nth-child(6) {
+        width: 16%;
+    }
+
+    #secao-agenda th:nth-child(9),
+    #secao-agenda td:nth-child(9) {
+        width: 200px;
+        min-width: 200px;
+    }
+}
+
+
+/*
+   Notebook:
+   ainda permite scroll, mas sem exagerar a largura.
+*/
+
+@media (max-width: 1180px) {
+    #secao-agenda
+    .tabela-container > table {
+        min-width: 960px;
+    }
+}
+
+
+/*
+   Mantem a estrategia ja definida para tablet/mobile.
+*/
+
+@media (max-width: 780px) {
+    #secao-agenda
+    .tabela-container > table {
+        min-width: 790px;
+    }
+}
+
+@media (max-width: 520px) {
+    #secao-agenda
+    .tabela-container > table {
+        min-width: 750px;
+    }
+}
+
+/* ADMIN DESKTOP WIDTH - FATIA 13D.2 */
+
+/*
+   O layout moderno da sidebar ja trabalha com uma
+   referencia de 1480px. O container antigo de 1180px
+   estava comprimindo desnecessariamente a area util.
+*/
+
+@media (min-width: 1101px) {
+    #painel-principal.container {
+        width: 100%;
+        max-width: 1480px;
+    }
+}

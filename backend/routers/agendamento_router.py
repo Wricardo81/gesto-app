@@ -38,6 +38,10 @@ class CriarAvaliacaoAtendimentoCliente(BaseModel):
     nota: int
     comentario: str | None = None
 
+class AtualizarStatusRecuperacaoAvaliacao(BaseModel):
+    status: str
+
+
 class AtualizarStatusAgendamento(BaseModel):
     status: str
 
@@ -1556,6 +1560,396 @@ def obter_historico_cliente_admin(
             )
             for agendamento in historico
         ],
+    }
+
+
+# ==========================================
+# AVALIACOES - RECUPERACAO ADMIN
+# ==========================================
+
+STATUS_RECUPERACAO_AVALIACAO = {
+    "pendente",
+    "em_contato",
+    "recuperado",
+    "nao_recuperado",
+}
+
+STATUS_RECUPERACAO_CONCLUIDOS = {
+    "recuperado",
+    "nao_recuperado",
+}
+
+
+def validar_acesso_recuperacao_avaliacao_admin(
+    contexto_usuario: dict,
+) -> None:
+    papel_operacional = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        contexto_usuario.get("permissoes")
+        or []
+    )
+
+    acesso_total = (
+        papel_operacional == "gestor"
+        or "*" in permissoes
+    )
+
+    if not acesso_total:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "gerenciar recuperacoes "
+                "de satisfacao."
+            ),
+        )
+
+
+def serializar_recuperacao_avaliacao_admin(
+    recuperacao: models.RecuperacaoAvaliacao,
+) -> dict:
+    return {
+        "id": recuperacao.id,
+        "avaliacao_id":
+            recuperacao.avaliacao_id,
+        "status": recuperacao.status,
+        "iniciado_em": (
+            recuperacao.iniciado_em.isoformat()
+            if recuperacao.iniciado_em
+            else None
+        ),
+        "concluido_em": (
+            recuperacao.concluido_em.isoformat()
+            if recuperacao.concluido_em
+            else None
+        ),
+        "criado_em": (
+            recuperacao.criado_em.isoformat()
+            if recuperacao.criado_em
+            else None
+        ),
+        "atualizado_em": (
+            recuperacao.atualizado_em.isoformat()
+            if recuperacao.atualizado_em
+            else None
+        ),
+    }
+
+
+def obter_avaliacao_para_recuperacao_admin(
+    db: Session,
+    tenant_slug: str,
+    avaliacao_id: int,
+) -> models.AvaliacaoAtendimento:
+    avaliacao = (
+        db.query(models.AvaliacaoAtendimento)
+        .filter(
+            models.AvaliacaoAtendimento.id
+            == avaliacao_id,
+            models.AvaliacaoAtendimento.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not avaliacao:
+        raise HTTPException(
+            status_code=404,
+            detail="Avaliacao nao encontrada.",
+        )
+
+    return avaliacao
+
+
+@router.post(
+    "/api/{tenant_slug}/admin/avaliacoes/"
+    "{avaliacao_id}/recuperacao",
+    status_code=201,
+)
+def iniciar_recuperacao_avaliacao_admin(
+    tenant_slug: str,
+    avaliacao_id: int,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    validar_acesso_recuperacao_avaliacao_admin(
+        contexto_usuario
+    )
+
+    avaliacao = (
+        obter_avaliacao_para_recuperacao_admin(
+            db,
+            tenant_slug,
+            avaliacao_id,
+        )
+    )
+
+    if int(avaliacao.nota or 0) not in (1, 2):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Somente avaliacoes com nota "
+                "1 ou 2 podem iniciar recuperacao."
+            ),
+        )
+
+    recuperacao = (
+        db.query(models.RecuperacaoAvaliacao)
+        .filter(
+            models.RecuperacaoAvaliacao.barbearia_slug
+            == tenant_slug,
+            models.RecuperacaoAvaliacao.avaliacao_id
+            == avaliacao.id,
+        )
+        .first()
+    )
+
+    agora = datetime.now()
+
+    if recuperacao:
+        status_atual = str(
+            recuperacao.status or ""
+        ).strip().lower()
+
+        if status_atual in (
+            STATUS_RECUPERACAO_CONCLUIDOS
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Esta recuperacao ja foi "
+                    "encerrada."
+                ),
+            )
+
+        if status_atual == "pendente":
+            recuperacao.status = "em_contato"
+
+        if recuperacao.iniciado_em is None:
+            recuperacao.iniciado_em = agora
+
+    else:
+        recuperacao = models.RecuperacaoAvaliacao(
+            barbearia_slug=tenant_slug,
+            avaliacao_id=avaliacao.id,
+            status="em_contato",
+            iniciado_em=agora,
+        )
+
+        db.add(recuperacao)
+
+    try:
+        db.commit()
+        db.refresh(recuperacao)
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "mensagem":
+            "Recuperacao iniciada com sucesso.",
+        "recuperacao":
+            serializar_recuperacao_avaliacao_admin(
+                recuperacao
+            ),
+    }
+
+
+@router.get(
+    "/api/{tenant_slug}/admin/avaliacoes/"
+    "{avaliacao_id}/recuperacao"
+)
+def obter_recuperacao_avaliacao_admin(
+    tenant_slug: str,
+    avaliacao_id: int,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    validar_acesso_recuperacao_avaliacao_admin(
+        contexto_usuario
+    )
+
+    obter_avaliacao_para_recuperacao_admin(
+        db,
+        tenant_slug,
+        avaliacao_id,
+    )
+
+    recuperacao = (
+        db.query(models.RecuperacaoAvaliacao)
+        .filter(
+            models.RecuperacaoAvaliacao.barbearia_slug
+            == tenant_slug,
+            models.RecuperacaoAvaliacao.avaliacao_id
+            == avaliacao_id,
+        )
+        .first()
+    )
+
+    if not recuperacao:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Recuperacao ainda nao iniciada."
+            ),
+        )
+
+    return {
+        "recuperacao":
+            serializar_recuperacao_avaliacao_admin(
+                recuperacao
+            ),
+    }
+
+
+@router.put(
+    "/api/{tenant_slug}/admin/avaliacoes/"
+    "{avaliacao_id}/recuperacao/status"
+)
+def atualizar_status_recuperacao_avaliacao_admin(
+    tenant_slug: str,
+    avaliacao_id: int,
+    dados: AtualizarStatusRecuperacaoAvaliacao,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    validar_acesso_recuperacao_avaliacao_admin(
+        contexto_usuario
+    )
+
+    novo_status = str(
+        dados.status or ""
+    ).strip().lower()
+
+    status_atualizaveis = {
+        "em_contato",
+        "recuperado",
+        "nao_recuperado",
+    }
+
+    if novo_status not in status_atualizaveis:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Status de recuperacao invalido."
+            ),
+        )
+
+    obter_avaliacao_para_recuperacao_admin(
+        db,
+        tenant_slug,
+        avaliacao_id,
+    )
+
+    recuperacao = (
+        db.query(models.RecuperacaoAvaliacao)
+        .filter(
+            models.RecuperacaoAvaliacao.barbearia_slug
+            == tenant_slug,
+            models.RecuperacaoAvaliacao.avaliacao_id
+            == avaliacao_id,
+        )
+        .first()
+    )
+
+    if not recuperacao:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Recuperacao ainda nao iniciada."
+            ),
+        )
+
+    status_atual = str(
+        recuperacao.status or ""
+    ).strip().lower()
+
+    if (
+        status_atual
+        in STATUS_RECUPERACAO_CONCLUIDOS
+    ):
+        if novo_status == status_atual:
+            return {
+                "mensagem":
+                    "Status de recuperacao mantido.",
+                "recuperacao":
+                    serializar_recuperacao_avaliacao_admin(
+                        recuperacao
+                    ),
+            }
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Uma recuperacao encerrada "
+                "nao pode mudar de resultado."
+            ),
+        )
+
+    if (
+        status_atual == "pendente"
+        and novo_status
+        in STATUS_RECUPERACAO_CONCLUIDOS
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Inicie o contato antes de "
+                "encerrar a recuperacao."
+            ),
+        )
+
+    agora = datetime.now()
+
+    if novo_status == "em_contato":
+        recuperacao.status = "em_contato"
+
+        if recuperacao.iniciado_em is None:
+            recuperacao.iniciado_em = agora
+
+        recuperacao.concluido_em = None
+
+    else:
+        recuperacao.status = novo_status
+
+        if recuperacao.iniciado_em is None:
+            recuperacao.iniciado_em = agora
+
+        recuperacao.concluido_em = agora
+
+    try:
+        db.commit()
+        db.refresh(recuperacao)
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "mensagem":
+            "Status de recuperacao atualizado.",
+        "recuperacao":
+            serializar_recuperacao_avaliacao_admin(
+                recuperacao
+            ),
     }
 
 

@@ -32,6 +32,11 @@ def ambiente_recuperacao_avaliacao():
         checkfirst=True,
     )
 
+    models.RecuperacaoAvaliacao.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+
     models.InteracaoClienteCRM.__table__.create(
         bind=engine,
         checkfirst=True,
@@ -361,3 +366,255 @@ def test_prestador_sem_permissao_nao_registra_recuperacao(
     )
 
     assert resposta.status_code == 403
+
+
+def obter_avaliacao_negativa_da_fila(
+    client,
+):
+    resposta = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resposta.status_code == 200
+
+    fila = resposta.json()[
+        "recuperacoes_prioritarias"
+    ]
+
+    assert fila
+
+    return fila[0]["avaliacao_id"]
+
+
+def test_inicia_consulta_e_conclui_recuperacao_avaliacao(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    avaliacao_id = obter_avaliacao_negativa_da_fila(
+        client
+    )
+
+    inicio = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert inicio.status_code == 201
+
+    recuperacao = inicio.json()["recuperacao"]
+
+    assert recuperacao["avaliacao_id"] == avaliacao_id
+    assert recuperacao["status"] == "em_contato"
+    assert recuperacao["iniciado_em"]
+    assert recuperacao["concluido_em"] is None
+
+    consulta = client.get(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert consulta.status_code == 200
+    assert (
+        consulta.json()["recuperacao"]["status"]
+        == "em_contato"
+    )
+
+    conclusao = client.put(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao/status"
+        ),
+        headers=headers(),
+        json={
+            "status": "recuperado",
+        },
+    )
+
+    assert conclusao.status_code == 200
+
+    recuperacao_final = (
+        conclusao.json()["recuperacao"]
+    )
+
+    assert (
+        recuperacao_final["status"]
+        == "recuperado"
+    )
+
+    assert recuperacao_final["concluido_em"]
+
+
+def test_inicio_recuperacao_e_idempotente_enquanto_em_contato(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    avaliacao_id = obter_avaliacao_negativa_da_fila(
+        client
+    )
+
+    primeira = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    segunda = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert primeira.status_code == 201
+    assert segunda.status_code == 201
+
+    assert (
+        primeira.json()["recuperacao"]["id"]
+        == segunda.json()["recuperacao"]["id"]
+    )
+
+
+def test_rejeita_status_de_recuperacao_invalido(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    avaliacao_id = obter_avaliacao_negativa_da_fila(
+        client
+    )
+
+    inicio = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert inicio.status_code == 201
+
+    resposta = client.put(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao/status"
+        ),
+        headers=headers(),
+        json={
+            "status": "talvez",
+        },
+    )
+
+    assert resposta.status_code == 422
+
+
+def test_nao_altera_recuperacao_ja_encerrada(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    avaliacao_id = obter_avaliacao_negativa_da_fila(
+        client
+    )
+
+    inicio = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert inicio.status_code == 201
+
+    encerramento = client.put(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao/status"
+        ),
+        headers=headers(),
+        json={
+            "status": "nao_recuperado",
+        },
+    )
+
+    assert encerramento.status_code == 200
+
+    tentativa = client.put(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao/status"
+        ),
+        headers=headers(),
+        json={
+            "status": "recuperado",
+        },
+    )
+
+    assert tentativa.status_code == 409
+
+
+def test_recuperacao_respeita_permissao_admin(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    avaliacao_id = obter_avaliacao_negativa_da_fila(
+        client
+    )
+
+    resposta = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(
+            papel="prestador",
+            permissoes=[],
+        ),
+    )
+
+    assert resposta.status_code == 403
+
+
+def test_recuperacao_nao_encontra_avaliacao_de_outro_tenant(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    avaliacao_id = obter_avaliacao_negativa_da_fila(
+        client
+    )
+
+    resposta = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id + 999999}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert resposta.status_code == 404

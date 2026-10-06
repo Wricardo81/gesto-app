@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
 
 import pytest
 
@@ -929,6 +929,7 @@ def criar_agendamento_para_reagendamento(
     horario="09:00",
     telefone="81999999999",
     status="confirmado",
+    confirmado_cliente_em=None,
 ):
     db = Session()
 
@@ -944,6 +945,12 @@ def criar_agendamento_para_reagendamento(
             valor=50,
             telefone_cliente=telefone,
             status=status,
+            confirmado_cliente_em=confirmado_cliente_em,
+            confirmacao_cliente_origem=(
+                "publico"
+                if confirmado_cliente_em
+                else None
+            ),
         )
 
         db.add(
@@ -1151,6 +1158,90 @@ def test_reagendamento_publico_valido_preserva_identidade(
     finally:
         db.close()
 
+
+
+def test_reagendamento_publico_limpa_confirmacao_cliente(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico[
+        "client"
+    ]
+
+    Session = ambiente_booking_publico[
+        "Session"
+    ]
+
+    data_alvo = ambiente_booking_publico[
+        "data"
+    ]
+
+    original = (
+        criar_agendamento_para_reagendamento(
+            Session,
+            data_alvo,
+            horario="09:00",
+            confirmado_cliente_em=datetime(
+                2026,
+                10,
+                6,
+                12,
+                0,
+            ),
+        )
+    )
+
+    nova_data = (
+        data_alvo
+        + timedelta(days=1)
+    )
+
+    resposta = client.put(
+        url_reagendamento(
+            original["codigo_publico"]
+        ),
+        json=payload_reagendamento(
+            nova_data,
+            "10:00",
+        ),
+    )
+
+    assert resposta.status_code == 200
+
+    dados = resposta.json()[
+        "agendamento"
+    ]
+
+    assert dados["confirmado_cliente_em"] is None
+    assert dados["confirmacao_cliente_origem"] is None
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(
+                models.Agendamento
+            )
+            .filter(
+                models.Agendamento.id
+                == original["id"]
+            )
+            .first()
+        )
+
+        assert agendamento is not None
+
+        assert (
+            agendamento.confirmado_cliente_em
+            is None
+        )
+
+        assert (
+            agendamento.confirmacao_cliente_origem
+            is None
+        )
+
+    finally:
+        db.close()
 
 def test_reagendamento_publico_recusa_telefone_incorreto(
     ambiente_booking_publico,

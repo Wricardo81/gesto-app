@@ -545,6 +545,9 @@ def reagendar_agendamento_existente(
     agendamento.data = data_formatada
     agendamento.horario = novo_horario
 
+    agendamento.confirmado_cliente_em = None
+    agendamento.confirmacao_cliente_origem = None
+
     db.commit()
     db.refresh(
         agendamento

@@ -20434,3 +20434,62 @@ and (
         gap: 8px;
     }
 }
+
+/* FILTROS RECUPERACAO ADMIN V1 */
+
+.satisfacao-admin-recuperacao-filtros {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.satisfacao-admin-recuperacao-filtros::-webkit-scrollbar {
+    display: none;
+}
+
+.satisfacao-recuperacao-filtro {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.045);
+    color: #8fa0b6;
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.satisfacao-recuperacao-filtro:hover {
+    border-color: rgba(100, 255, 218, 0.25);
+    color: #c5d2df;
+}
+
+.satisfacao-recuperacao-filtro.ativo {
+    border-color: rgba(100, 255, 218, 0.32);
+    background: rgba(100, 255, 218, 0.09);
+    color: #64ffda;
+}
+
+@media (max-width: 560px) {
+    .satisfacao-admin-recuperacao-filtros {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        margin-right: 0;
+        padding-bottom: 0;
+    }
+
+    .satisfacao-recuperacao-filtro {
+        flex: 0 0 auto;
+    }
+}

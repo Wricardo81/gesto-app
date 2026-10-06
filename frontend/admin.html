@@ -837,6 +837,62 @@
                     </div>
 
                     <div
+                        id="satisfacao-admin-recuperacao-filtros"
+                        class="satisfacao-admin-recuperacao-filtros"
+                        aria-label="Filtros da fila de recuperacao"
+                    >
+                        <button
+                            type="button"
+                            class="satisfacao-recuperacao-filtro ativo"
+                            data-filtro-recuperacao="pendentes"
+                            onclick="selecionarFiltroRecuperacaoSatisfacaoAdmin('pendentes')"
+                            aria-pressed="true"
+                        >
+                            Pendentes
+                        </button>
+
+                        <button
+                            type="button"
+                            class="satisfacao-recuperacao-filtro"
+                            data-filtro-recuperacao="em-contato"
+                            onclick="selecionarFiltroRecuperacaoSatisfacaoAdmin('em-contato')"
+                            aria-pressed="false"
+                        >
+                            Em contato
+                        </button>
+
+                        <button
+                            type="button"
+                            class="satisfacao-recuperacao-filtro"
+                            data-filtro-recuperacao="recuperados"
+                            onclick="selecionarFiltroRecuperacaoSatisfacaoAdmin('recuperados')"
+                            aria-pressed="false"
+                        >
+                            Recuperados
+                        </button>
+
+                        <button
+                            type="button"
+                            class="satisfacao-recuperacao-filtro"
+                            data-filtro-recuperacao="nao-recuperados"
+                            onclick="selecionarFiltroRecuperacaoSatisfacaoAdmin('nao-recuperados')"
+                            aria-pressed="false"
+                        >
+                            N&atilde;o recuperados
+                        </button>
+
+                        <button
+                            type="button"
+                            class="satisfacao-recuperacao-filtro"
+                            data-filtro-recuperacao="todos"
+                            onclick="selecionarFiltroRecuperacaoSatisfacaoAdmin('todos')"
+                            aria-pressed="false"
+                        >
+                            Todos
+                        </button>
+                    </div>
+
+                    <div
                         id="satisfacao-admin-recuperacoes"
                         class="satisfacao-admin-recuperacao-lista"
                     >

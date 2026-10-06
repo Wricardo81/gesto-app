@@ -2127,6 +2127,123 @@ function renderizarComentariosSatisfacaoAdmin(
 
 
 
+
+let filtroRecuperacaoSatisfacaoAdmin = "pendentes";
+let recuperacoesSatisfacaoAdminCache = [];
+
+
+function obterCodigoFiltroRecuperacaoSatisfacaoAdmin(
+    item
+) {
+    const status = String(
+        item?.recuperacao?.status || ""
+    ).trim().toLowerCase();
+
+    if (status === "em_contato") {
+        return "em-contato";
+    }
+
+    if (status === "recuperado") {
+        return "recuperados";
+    }
+
+    if (status === "nao_recuperado") {
+        return "nao-recuperados";
+    }
+
+    return "nao-iniciado";
+}
+
+
+function itemPassaFiltroRecuperacaoSatisfacaoAdmin(
+    item,
+    filtro
+) {
+    const codigo =
+        obterCodigoFiltroRecuperacaoSatisfacaoAdmin(
+            item
+        );
+
+    if (filtro === "todos") {
+        return true;
+    }
+
+    if (filtro === "pendentes") {
+        return (
+            codigo === "nao-iniciado"
+            || codigo === "em-contato"
+        );
+    }
+
+    return codigo === filtro;
+}
+
+
+function atualizarEstadoFiltrosRecuperacaoSatisfacaoAdmin() {
+    const botoes = document.querySelectorAll(
+        "[data-filtro-recuperacao]"
+    );
+
+    botoes.forEach((botao) => {
+        const filtro = String(
+            botao.dataset.filtroRecuperacao || ""
+        );
+
+        const ativo = (
+            filtro
+            === filtroRecuperacaoSatisfacaoAdmin
+        );
+
+        botao.classList.toggle(
+            "ativo",
+            ativo
+        );
+
+        botao.setAttribute(
+            "aria-pressed",
+            ativo ? "true" : "false"
+        );
+    });
+}
+
+
+function selecionarFiltroRecuperacaoSatisfacaoAdmin(
+    filtro
+) {
+    const filtrosValidos = new Set([
+        "pendentes",
+        "em-contato",
+        "recuperados",
+        "nao-recuperados",
+        "todos",
+    ]);
+
+    const filtroNormalizado = String(
+        filtro || ""
+    ).trim();
+
+    if (!filtrosValidos.has(filtroNormalizado)) {
+        return;
+    }
+
+    filtroRecuperacaoSatisfacaoAdmin =
+        filtroNormalizado;
+
+    atualizarEstadoFiltrosRecuperacaoSatisfacaoAdmin();
+
+    renderizarRecuperacoesSatisfacaoAdmin(
+        recuperacoesSatisfacaoAdminCache,
+        {
+            preservarCache: true,
+        }
+    );
+}
+
+
+window.selecionarFiltroRecuperacaoSatisfacaoAdmin =
+    selecionarFiltroRecuperacaoSatisfacaoAdmin;
+
+
 function obterEstadoRecuperacaoSatisfacaoAdmin(
     item
 ) {
@@ -2160,7 +2277,8 @@ function obterEstadoRecuperacaoSatisfacaoAdmin(
 
 
 function renderizarRecuperacoesSatisfacaoAdmin(
-    recuperacoes
+    recuperacoes,
+    opcoes = {}
 ) {
     const container = document.getElementById(
         "satisfacao-admin-recuperacoes"
@@ -2177,6 +2295,20 @@ function renderizarRecuperacoesSatisfacaoAdmin(
     const itens = Array.isArray(recuperacoes)
         ? recuperacoes
         : [];
+
+    if (!opcoes?.preservarCache) {
+        recuperacoesSatisfacaoAdminCache = itens;
+    }
+
+    atualizarEstadoFiltrosRecuperacaoSatisfacaoAdmin();
+
+    const itensFiltrados = itens.filter(
+        (item) =>
+            itemPassaFiltroRecuperacaoSatisfacaoAdmin(
+                item,
+                filtroRecuperacaoSatisfacaoAdmin
+            )
+    );
 
     const pendentes = itens.filter((item) => {
         const status = String(
@@ -2204,17 +2336,35 @@ function renderizarRecuperacoesSatisfacaoAdmin(
         );
     }
 
-    if (itens.length === 0) {
+    if (itensFiltrados.length === 0) {
+        const mensagensVazias = {
+            pendentes:
+                "Nenhum cliente exige a\u00e7\u00e3o de recupera\u00e7\u00e3o agora.",
+            "em-contato":
+                "Nenhuma recupera\u00e7\u00e3o est\u00e1 em contato.",
+            recuperados:
+                "Nenhum caso foi marcado como recuperado.",
+            "nao-recuperados":
+                "Nenhum caso foi encerrado sem recupera\u00e7\u00e3o.",
+            todos:
+                "Nenhum caso de recupera\u00e7\u00e3o registrado.",
+        };
+
         container.innerHTML = `
             <p class="satisfacao-admin-vazio">
-                Nenhum cliente precisa de recupera\u00e7\u00e3o agora.
+                ${
+                    mensagensVazias[
+                        filtroRecuperacaoSatisfacaoAdmin
+                    ]
+                    || mensagensVazias.pendentes
+                }
             </p>
         `;
 
         return;
     }
 
-    container.innerHTML = itens
+    container.innerHTML = itensFiltrados
         .map((item) => {
             const avaliacaoId = Number(
                 item?.avaliacao_id || 0

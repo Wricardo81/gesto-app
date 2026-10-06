@@ -20555,3 +20555,27 @@ and (
     background: rgba(136, 146, 176, 0.08);
     border: 1px solid rgba(136, 146, 176, 0.22);
 }
+
+/* CONFIRMACAO ATIVA NA AGENDA VISUAL - ADMIN 1.0 */
+
+#secao-agenda .agenda-evento-status-cliente {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+#secao-agenda
+.agenda-evento-card
+.badge-confirmacao-cliente {
+    min-height: 20px;
+    padding: 3px 6px;
+    font-size: 8px;
+}
+
+@media (max-width: 560px) {
+    #secao-agenda .agenda-evento-status-cliente {
+        align-items: flex-start;
+    }
+}

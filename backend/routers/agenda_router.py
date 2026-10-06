@@ -229,6 +229,14 @@ def serializar_agendamento_agenda(
             else None
         ),
         "status": agendamento.status or "confirmado",
+        "confirmado_cliente_em": (
+            agendamento.confirmado_cliente_em.isoformat()
+            if agendamento.confirmado_cliente_em
+            else None
+        ),
+        "confirmacao_cliente_origem":
+            agendamento.confirmacao_cliente_origem,
+
         "motivo_cancelamento": agendamento.motivo_cancelamento,
         "cancelado_por": agendamento.cancelado_por,
         "cancelado_em": (

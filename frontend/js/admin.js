@@ -13079,6 +13079,25 @@ function renderizarEventoAgendaVisual(evento) {
 
     const status = evento.status || "confirmado";
 
+    const confirmacaoCliente = (
+        status === "confirmado"
+            ? (
+                evento.confirmado_cliente_em
+                    ? `
+                        <span class="badge-confirmacao-cliente confirmado">
+                            &#10003; Cliente confirmou
+                        </span>
+                    `
+                    : `
+                        <span class="badge-confirmacao-cliente aguardando">
+                            Aguardando cliente
+                        </span>
+                    `
+            )
+            : ""
+    );
+
+
     return `
         <article class="agenda-evento-card agendamento">
             <div class="agenda-evento-topo">
@@ -13094,9 +13113,13 @@ function renderizarEventoAgendaVisual(evento) {
                     </small>
                 </div>
 
-                <span class="badge-status ${classeStatusAgendamento(status)}">
-                    ${traduzirStatusAgendamento(status)}
-                </span>
+                <div class="agenda-evento-status-cliente">
+                    <span class="badge-status ${classeStatusAgendamento(status)}">
+                        ${traduzirStatusAgendamento(status)}
+                    </span>
+
+                    ${confirmacaoCliente}
+                </div>
             </div>
 
             <div class="agenda-evento-info">

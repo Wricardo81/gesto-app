@@ -9423,11 +9423,33 @@ async function carregarAgendamentos() {
 
             const status = agendamento.status || "confirmado";
 
+            const confirmacaoCliente = (
+                status === "confirmado"
+                    ? (
+                        agendamento.confirmado_cliente_em
+                            ? `
+                                <span class="badge-confirmacao-cliente confirmado">
+                                    &#10003; Cliente confirmou
+                                </span>
+                            `
+                            : `
+                                <span class="badge-confirmacao-cliente aguardando">
+                                    Aguardando cliente
+                                </span>
+                            `
+                    )
+                    : ""
+            );
+
             const tdStatus = document.createElement("td");
             tdStatus.innerHTML = `
-                <span class="badge-status ${classeStatusAgendamento(status)}">
-                    ${traduzirStatusAgendamento(status)}
-                </span>
+                <div class="status-agendamento-admin">
+                    <span class="badge-status ${classeStatusAgendamento(status)}">
+                        ${traduzirStatusAgendamento(status)}
+                    </span>
+
+                    ${confirmacaoCliente}
+                </div>
             `;
             tr.appendChild(tdStatus);
 

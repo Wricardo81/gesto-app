@@ -445,6 +445,13 @@ def serializar_agendamento_admin(
             agendamento
             .aceita_promocoes_whatsapp
         ),
+        "confirmado_cliente_em": (
+            agendamento.confirmado_cliente_em.isoformat()
+            if agendamento.confirmado_cliente_em
+            else None
+        ),
+        "confirmacao_cliente_origem":
+            agendamento.confirmacao_cliente_origem,
         "motivo_cancelamento":
             agendamento.motivo_cancelamento,
         "cancelado_por":

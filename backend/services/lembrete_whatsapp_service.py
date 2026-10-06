@@ -188,17 +188,36 @@ def montar_texto_lembrete_24h(
         )
     )
 
-    instrucao_gestao = (
-        (
-            "Para ver, reagendar ou cancelar: "
-            f"{url_meus_agendamentos}"
-        )
-        if url_meus_agendamentos
-        else (
-            "Se precisar alterar seu horario, "
-            "entre em contato com o estabelecimento."
-        )
+    presenca_confirmada = bool(
+        agendamento.confirmado_cliente_em
     )
+
+    if url_meus_agendamentos:
+        if presenca_confirmada:
+            instrucao_gestao = (
+                "Sua presenca ja esta confirmada. "
+                "Para ver, reagendar ou cancelar: "
+                f"{url_meus_agendamentos}"
+            )
+        else:
+            instrucao_gestao = (
+                "Confirme sua presenca e, se precisar, "
+                "reagende ou cancele por aqui: "
+                f"{url_meus_agendamentos}"
+            )
+    else:
+        if presenca_confirmada:
+            instrucao_gestao = (
+                "Sua presenca ja esta confirmada. "
+                "Se precisar alterar seu horario, "
+                "entre em contato com o estabelecimento."
+            )
+        else:
+            instrucao_gestao = (
+                "Para confirmar sua presenca ou alterar "
+                "seu horario, entre em contato com o "
+                "estabelecimento."
+            )
 
     return (
         f"Ola{nome_cliente}! "

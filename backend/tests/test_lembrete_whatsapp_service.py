@@ -91,6 +91,7 @@ def criar_agendamento(
     aceita=True,
     status="confirmado",
     telefone="81999999999",
+    confirmado_cliente_em=None,
 ):
     db = Session()
 
@@ -129,6 +130,9 @@ def criar_agendamento(
 
             aceita_lembrete_whatsapp=
                 aceita,
+
+            confirmado_cliente_em=
+                confirmado_cliente_em,
         )
 
         db.add(
@@ -474,7 +478,7 @@ def test_lembrete_inclui_link_publico_de_gestao(
         )
 
         assert (
-            "Para ver, reagendar ou cancelar:"
+            "Confirme sua presenca"
             in registro.texto
         )
 
@@ -510,3 +514,111 @@ def test_url_meus_agendamentos_remove_barra_final(
         "meus-agendamentos.html"
         "?tenant=empresa-teste"
     )
+
+def test_lembrete_pede_confirmacao_quando_pendente(
+    ambiente_lembrete,
+    monkeypatch,
+):
+    Session = ambiente_lembrete
+
+    monkeypatch.setattr(
+        lembrete_whatsapp_service.settings,
+        "frontend_base_url",
+        "https://app.example.com/frontend/",
+    )
+
+    criar_agendamento(
+        Session
+    )
+
+    resultado = executar(
+        Session
+    )
+
+    assert resultado["enfileirados"] == 1
+
+    db = Session()
+
+    try:
+        registro = (
+            db.query(
+                models.OutboxMensagemWhatsApp
+            )
+            .one()
+        )
+
+        assert (
+            "Confirme sua presenca"
+            in registro.texto
+        )
+
+        assert (
+            "meus-agendamentos.html"
+            in registro.texto
+        )
+
+        assert (
+            "Sua presenca ja esta confirmada."
+            not in registro.texto
+        )
+
+    finally:
+        db.close()
+
+
+def test_lembrete_reconhece_presenca_confirmada(
+    ambiente_lembrete,
+    monkeypatch,
+):
+    Session = ambiente_lembrete
+
+    monkeypatch.setattr(
+        lembrete_whatsapp_service.settings,
+        "frontend_base_url",
+        "https://app.example.com/frontend/",
+    )
+
+    criar_agendamento(
+        Session,
+        confirmado_cliente_em=datetime(
+            2026,
+            9,
+            28,
+            8,
+            30,
+        ),
+    )
+
+    resultado = executar(
+        Session
+    )
+
+    assert resultado["enfileirados"] == 1
+
+    db = Session()
+
+    try:
+        registro = (
+            db.query(
+                models.OutboxMensagemWhatsApp
+            )
+            .one()
+        )
+
+        assert (
+            "Sua presenca ja esta confirmada."
+            in registro.texto
+        )
+
+        assert (
+            "Para ver, reagendar ou cancelar:"
+            in registro.texto
+        )
+
+        assert (
+            "Confirme sua presenca"
+            not in registro.texto
+        )
+
+    finally:
+        db.close()

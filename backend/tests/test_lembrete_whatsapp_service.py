@@ -439,3 +439,74 @@ def test_chave_muda_quando_horario_muda(
 
     finally:
         db.close()
+
+
+def test_lembrete_inclui_link_publico_de_gestao(
+    ambiente_lembrete,
+    monkeypatch,
+):
+    Session = ambiente_lembrete
+
+    monkeypatch.setattr(
+        lembrete_whatsapp_service.settings,
+        "frontend_base_url",
+        "https://app.example.com/frontend/",
+    )
+
+    criar_agendamento(
+        Session
+    )
+
+    resultado = executar(
+        Session
+    )
+
+    assert resultado["enfileirados"] == 1
+
+    db = Session()
+
+    try:
+        registro = (
+            db.query(
+                models.OutboxMensagemWhatsApp
+            )
+            .one()
+        )
+
+        assert (
+            "Para ver, reagendar ou cancelar:"
+            in registro.texto
+        )
+
+        assert (
+            "https://app.example.com/frontend/"
+            "meus-agendamentos.html"
+            "?tenant=empresa-teste"
+            in registro.texto
+        )
+
+    finally:
+        db.close()
+
+
+def test_url_meus_agendamentos_remove_barra_final(
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        lembrete_whatsapp_service.settings,
+        "frontend_base_url",
+        "https://app.example.com/frontend///",
+    )
+
+    url = (
+        lembrete_whatsapp_service
+        .montar_url_meus_agendamentos(
+            "empresa-teste"
+        )
+    )
+
+    assert url == (
+        "https://app.example.com/frontend/"
+        "meus-agendamentos.html"
+        "?tenant=empresa-teste"
+    )

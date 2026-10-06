@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 
 import models
 
+from settings import settings
+
 from services import whatsapp_outbox_service
 
 
@@ -114,6 +116,30 @@ def montar_chave_lembrete_24h(
     )
 
 
+
+def montar_url_meus_agendamentos(
+    tenant_slug: str,
+) -> str:
+    base_url = str(
+        settings.frontend_base_url
+        or settings.frontend_public_url
+        or ""
+    ).strip().rstrip("/")
+
+    tenant = str(
+        tenant_slug or ""
+    ).strip()
+
+    if not base_url or not tenant:
+        return ""
+
+    return (
+        f"{base_url}/"
+        "meus-agendamentos.html"
+        f"?tenant={tenant}"
+    )
+
+
 def montar_texto_lembrete_24h(
     agendamento: models.Agendamento,
 ) -> str:
@@ -156,13 +182,30 @@ def montar_texto_lembrete_24h(
         else ""
     )
 
+    url_meus_agendamentos = (
+        montar_url_meus_agendamentos(
+            agendamento.barbearia_slug
+        )
+    )
+
+    instrucao_gestao = (
+        (
+            "Para ver, reagendar ou cancelar: "
+            f"{url_meus_agendamentos}"
+        )
+        if url_meus_agendamentos
+        else (
+            "Se precisar alterar seu horario, "
+            "entre em contato com o estabelecimento."
+        )
+    )
+
     return (
         f"Ola{nome_cliente}! "
         "Este e um lembrete do seu agendamento "
         f"de {servico}{detalhes_profissional} "
         f"em {data_texto} as {horario}. "
-        "Se precisar alterar seu horario, "
-        "entre em contato com o estabelecimento."
+        f"{instrucao_gestao}"
     )
 
 

@@ -61,6 +61,10 @@ class RegistrarInteracaoClienteCRM(BaseModel):
 TIPOS_INTERACAO_REATIVACAO_CRM = {
     "reativacao_risco",
     "reativacao_inativo",
+}
+
+TIPOS_INTERACAO_CRM = {
+    *TIPOS_INTERACAO_REATIVACAO_CRM,
     "recuperacao_avaliacao",
 }
 
@@ -267,7 +271,7 @@ def registrar_interacao_cliente_crm(
         dados.tipo or ""
     ).strip().lower()
 
-    if tipo not in TIPOS_INTERACAO_REATIVACAO_CRM:
+    if tipo not in TIPOS_INTERACAO_CRM:
         raise HTTPException(
             status_code=422,
             detail=(
@@ -450,18 +454,31 @@ def listar_clientes_admin(
     )
 
     ultima_interacao_por_telefone = {}
+    ultima_interacao_reativacao_por_telefone = {}
 
     for interacao in interacoes_crm:
         telefone_interacao = normalizar_telefone(
             interacao.telefone_cliente
         )
 
+        if not telefone_interacao:
+            continue
+
         if (
             telefone_interacao
-            and telefone_interacao
             not in ultima_interacao_por_telefone
         ):
             ultima_interacao_por_telefone[
+                telefone_interacao
+            ] = interacao
+
+        if (
+            interacao.tipo
+            in TIPOS_INTERACAO_REATIVACAO_CRM
+            and telefone_interacao
+            not in ultima_interacao_reativacao_por_telefone
+        ):
+            ultima_interacao_reativacao_por_telefone[
                 telefone_interacao
             ] = interacao
 
@@ -618,6 +635,20 @@ def listar_clientes_admin(
                 ultima_interacao
             )
             if ultima_interacao
+            else None
+        )
+
+        ultima_interacao_reativacao = (
+            ultima_interacao_reativacao_por_telefone.get(
+                cliente["telefone"]
+            )
+        )
+
+        cliente["ultima_interacao_reativacao_crm"] = (
+            serializar_interacao_cliente_crm(
+                ultima_interacao_reativacao
+            )
+            if ultima_interacao_reativacao
             else None
         )
 

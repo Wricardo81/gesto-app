@@ -399,3 +399,61 @@ def test_usuario_sem_permissao_clientes_nao_le_interacoes(
     )
 
     assert resposta.status_code == 403
+
+
+def test_recuperacao_nao_substitui_ultima_reativacao_crm(
+    ambiente_interacoes_crm,
+):
+    client = ambiente_interacoes_crm["client"]
+
+    endpoint_interacoes = (
+        "/api/tenant-a/admin/clientes/"
+        "81999999999/interacoes"
+    )
+
+    reativacao = client.post(
+        endpoint_interacoes,
+        headers=headers(),
+        json={
+            "tipo": "reativacao_risco",
+            "cliente_nome": "Cliente CRM",
+        },
+    )
+
+    assert reativacao.status_code == 201
+
+    recuperacao = client.post(
+        endpoint_interacoes,
+        headers=headers(),
+        json={
+            "tipo": "recuperacao_avaliacao",
+            "cliente_nome": "Cliente CRM",
+        },
+    )
+
+    assert recuperacao.status_code == 201
+
+    resposta = client.get(
+        "/api/tenant-a/admin/clientes",
+        headers=headers(),
+    )
+
+    assert resposta.status_code == 200
+
+    clientes = resposta.json()["clientes"]
+
+    cliente = next(
+        item
+        for item in clientes
+        if item["telefone"] == "81999999999"
+    )
+
+    assert (
+        cliente["ultima_interacao_crm"]["tipo"]
+        == "recuperacao_avaliacao"
+    )
+
+    assert (
+        cliente["ultima_interacao_reativacao_crm"]["tipo"]
+        == "reativacao_risco"
+    )

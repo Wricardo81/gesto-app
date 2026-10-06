@@ -10175,7 +10175,7 @@ function obterResultadoReativacaoCRM(
     cliente
 ) {
     const interacao =
-        cliente?.ultima_interacao_crm;
+        cliente?.ultima_interacao_reativacao_crm;
 
     if (!interacao?.criado_em) {
         return null;
@@ -10265,7 +10265,7 @@ function montarResumoUltimaInteracaoCRM(
     cliente
 ) {
     const interacao =
-        cliente?.ultima_interacao_crm;
+        cliente?.ultima_interacao_reativacao_crm;
 
     if (!interacao?.criado_em) {
         return "";
@@ -10693,7 +10693,7 @@ function calcularDiasDesdeUltimaInteracaoCRM(
     cliente
 ) {
     const criadoEm =
-        cliente?.ultima_interacao_crm?.criado_em;
+        cliente?.ultima_interacao_reativacao_crm?.criado_em;
 
     if (!criadoEm) {
         return null;

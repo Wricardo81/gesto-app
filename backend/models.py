@@ -218,6 +218,88 @@ class AvaliacaoAtendimento(Base):
 
 
 # ==========================================
+# 1.2 RECUPERACAO DE AVALIACOES NEGATIVAS
+# ==========================================
+class RecuperacaoAvaliacao(Base):
+    __tablename__ = "recuperacoes_avaliacoes"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "barbearia_slug",
+            "avaliacao_id",
+            name="uq_recuperacao_avaliacao_tenant_avaliacao",
+        ),
+        CheckConstraint(
+            "status IN ("
+            "'pendente', "
+            "'em_contato', "
+            "'recuperado', "
+            "'nao_recuperado'"
+            ")",
+            name="ck_recuperacao_avaliacao_status",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    avaliacao_id = Column(
+        Integer,
+        ForeignKey(
+            "avaliacoes_atendimentos.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    status = Column(
+        String(30),
+        default="pendente",
+        nullable=False,
+        index=True,
+    )
+
+    iniciado_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    concluido_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )
+
+    atualizado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        onupdate=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )
+
+
+# ==========================================
 # 2. TABELA DE SERVIÇOS
 # ==========================================
 class ServicoBarbearia(Base):

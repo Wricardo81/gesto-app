@@ -20243,3 +20243,80 @@ and (
         grid-column: auto;
     }
 }
+
+/* METRICAS RECUPERACAO ADMIN V1 */
+
+.satisfacao-recuperacao-metricas {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.satisfacao-recuperacao-metrica {
+    min-width: 0;
+    padding: 13px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.satisfacao-recuperacao-metrica span {
+    display: block;
+    margin-bottom: 6px;
+    color: #9aa7b8;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.satisfacao-recuperacao-metrica strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 1.35rem;
+    line-height: 1.1;
+}
+
+.satisfacao-recuperacao-metrica small {
+    display: block;
+    margin-top: 6px;
+    color: #7f8da3;
+    font-size: 0.68rem;
+    line-height: 1.35;
+}
+
+#satisfacao-recuperacao-em-contato {
+    color: #fbbf24;
+}
+
+#satisfacao-recuperacao-recuperados,
+#satisfacao-recuperacao-taxa {
+    color: #64ffda;
+}
+
+#satisfacao-recuperacao-nao-recuperados {
+    color: #fda4af;
+}
+
+@media (max-width: 900px) {
+    .satisfacao-recuperacao-metricas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .satisfacao-recuperacao-metricas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .satisfacao-recuperacao-metrica {
+        padding: 11px 12px;
+    }
+
+    .satisfacao-recuperacao-metrica strong {
+        font-size: 1.2rem;
+    }
+}

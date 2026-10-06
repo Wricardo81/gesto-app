@@ -2148,6 +2148,60 @@ def obter_resumo_avaliacoes_admin(
             for recuperacao in recuperacoes
         }
 
+    recuperacoes_registradas = list(
+        recuperacoes_por_avaliacao.values()
+    )
+
+    total_em_contato = sum(
+        1
+        for recuperacao in recuperacoes_registradas
+        if str(
+            recuperacao.status or ""
+        ).strip().lower() == "em_contato"
+    )
+
+    total_recuperados = sum(
+        1
+        for recuperacao in recuperacoes_registradas
+        if str(
+            recuperacao.status or ""
+        ).strip().lower() == "recuperado"
+    )
+
+    total_nao_recuperados = sum(
+        1
+        for recuperacao in recuperacoes_registradas
+        if str(
+            recuperacao.status or ""
+        ).strip().lower() == "nao_recuperado"
+    )
+
+    total_encerrados = (
+        total_recuperados
+        + total_nao_recuperados
+    )
+
+    taxa_recuperacao = (
+        round(
+            (
+                total_recuperados
+                / total_encerrados
+            )
+            * 100,
+            1,
+        )
+        if total_encerrados
+        else 0.0
+    )
+
+    metricas_recuperacao = {
+        "em_contato": total_em_contato,
+        "recuperados": total_recuperados,
+        "nao_recuperados": total_nao_recuperados,
+        "encerrados": total_encerrados,
+        "taxa_recuperacao": taxa_recuperacao,
+    }
+
     recuperacoes_prioritarias = []
 
     for avaliacao in avaliacoes:
@@ -2207,6 +2261,8 @@ def obter_resumo_avaliacoes_admin(
             comentarios_recentes,
         "recuperacoes_prioritarias":
             recuperacoes_prioritarias,
+        "metricas_recuperacao":
+            metricas_recuperacao,
     }
 
 

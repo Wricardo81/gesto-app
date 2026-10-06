@@ -2436,6 +2436,68 @@ async function carregarResumoSatisfacaoAdmin() {
             );
         }
 
+        const metricasRecuperacao =
+            resposta?.metricas_recuperacao || {};
+
+        const recuperacaoEmContato =
+            document.getElementById(
+                "satisfacao-recuperacao-em-contato"
+            );
+
+        const recuperacaoRecuperados =
+            document.getElementById(
+                "satisfacao-recuperacao-recuperados"
+            );
+
+        const recuperacaoNaoRecuperados =
+            document.getElementById(
+                "satisfacao-recuperacao-nao-recuperados"
+            );
+
+        const recuperacaoTaxa =
+            document.getElementById(
+                "satisfacao-recuperacao-taxa"
+            );
+
+        if (recuperacaoEmContato) {
+            recuperacaoEmContato.textContent = String(
+                Number(
+                    metricasRecuperacao.em_contato || 0
+                )
+            );
+        }
+
+        if (recuperacaoRecuperados) {
+            recuperacaoRecuperados.textContent = String(
+                Number(
+                    metricasRecuperacao.recuperados || 0
+                )
+            );
+        }
+
+        if (recuperacaoNaoRecuperados) {
+            recuperacaoNaoRecuperados.textContent = String(
+                Number(
+                    metricasRecuperacao.nao_recuperados || 0
+                )
+            );
+        }
+
+        if (recuperacaoTaxa) {
+            const taxaRecuperacao = Number(
+                metricasRecuperacao.taxa_recuperacao || 0
+            );
+
+            recuperacaoTaxa.textContent =
+                `${taxaRecuperacao.toLocaleString(
+                    "pt-BR",
+                    {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                    }
+                )}%`;
+        }
+
         renderizarDistribuicaoSatisfacaoAdmin(
             resposta?.distribuicao || {},
             totalAvaliacoes

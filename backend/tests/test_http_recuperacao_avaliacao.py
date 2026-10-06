@@ -711,3 +711,159 @@ def test_resumo_expoe_estado_persistente_da_recuperacao(
         item_final["recuperacao"]["concluido_em"]
         is not None
     )
+
+
+def test_metricas_recuperacao_acompanham_fluxo_recuperado(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    inicial = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert inicial.status_code == 200
+
+    metricas_iniciais = inicial.json()[
+        "metricas_recuperacao"
+    ]
+
+    assert metricas_iniciais == {
+        "em_contato": 0,
+        "recuperados": 0,
+        "nao_recuperados": 0,
+        "encerrados": 0,
+        "taxa_recuperacao": 0.0,
+    }
+
+    avaliacao_id = (
+        inicial.json()[
+            "recuperacoes_prioritarias"
+        ][0]["avaliacao_id"]
+    )
+
+    inicio = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert inicio.status_code == 201
+
+    em_contato = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert em_contato.status_code == 200
+
+    metricas_em_contato = em_contato.json()[
+        "metricas_recuperacao"
+    ]
+
+    assert metricas_em_contato["em_contato"] == 1
+    assert metricas_em_contato["recuperados"] == 0
+    assert metricas_em_contato["encerrados"] == 0
+    assert (
+        metricas_em_contato["taxa_recuperacao"]
+        == 0.0
+    )
+
+    conclusao = client.put(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao/status"
+        ),
+        headers=headers(),
+        json={
+            "status": "recuperado",
+        },
+    )
+
+    assert conclusao.status_code == 200
+
+    final = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert final.status_code == 200
+
+    metricas_finais = final.json()[
+        "metricas_recuperacao"
+    ]
+
+    assert metricas_finais["em_contato"] == 0
+    assert metricas_finais["recuperados"] == 1
+    assert metricas_finais["nao_recuperados"] == 0
+    assert metricas_finais["encerrados"] == 1
+    assert (
+        metricas_finais["taxa_recuperacao"]
+        == 100.0
+    )
+
+
+def test_metricas_recuperacao_registram_nao_recuperado(
+    ambiente_recuperacao_avaliacao,
+):
+    client = ambiente_recuperacao_avaliacao[
+        "client"
+    ]
+
+    resumo = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert resumo.status_code == 200
+
+    avaliacao_id = (
+        resumo.json()[
+            "recuperacoes_prioritarias"
+        ][0]["avaliacao_id"]
+    )
+
+    inicio = client.post(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao"
+        ),
+        headers=headers(),
+    )
+
+    assert inicio.status_code == 201
+
+    conclusao = client.put(
+        (
+            f"/api/tenant-a/admin/avaliacoes/"
+            f"{avaliacao_id}/recuperacao/status"
+        ),
+        headers=headers(),
+        json={
+            "status": "nao_recuperado",
+        },
+    )
+
+    assert conclusao.status_code == 200
+
+    final = client.get(
+        "/api/tenant-a/admin/avaliacoes/resumo",
+        headers=headers(),
+    )
+
+    assert final.status_code == 200
+
+    metricas = final.json()[
+        "metricas_recuperacao"
+    ]
+
+    assert metricas["em_contato"] == 0
+    assert metricas["recuperados"] == 0
+    assert metricas["nao_recuperados"] == 1
+    assert metricas["encerrados"] == 1
+    assert metricas["taxa_recuperacao"] == 0.0

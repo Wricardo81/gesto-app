@@ -238,6 +238,41 @@ function criarHtmlAcoesAgendamentoCliente(
 
     const acoes = [];
 
+    const presencaConfirmada = Boolean(
+        agendamento?.confirmado_cliente_em
+    );
+
+    const agendamentoFuturo = (
+        agendamentoEhFuturoConfirmado(
+            agendamento
+        )
+    );
+
+    if (
+        statusNormalizado === "confirmado"
+        && agendamentoFuturo
+        && codigoPublico
+    ) {
+        if (presencaConfirmada) {
+            acoes.push(`
+                <span class="presenca-confirmada-cliente">
+                    &#10003; Presen&ccedil;a confirmada
+                </span>
+            `);
+        }
+        else {
+            acoes.push(`
+                <button
+                    type="button"
+                    class="btn-confirmar-presenca-cliente"
+                    onclick="confirmarPresencaCliente('${codigoPublico}', this)"
+                >
+                    Confirmar presen&ccedil;a
+                </button>
+            `);
+        }
+    }
+
     if (
         statusNormalizado === "confirmado"
         && podeReagendar
@@ -1821,6 +1856,85 @@ async function confirmarReagendamentoCliente() {
     }
 }
 
+async function confirmarPresencaCliente(
+    codigoPublico,
+    botao
+) {
+    if (
+        !tenantSlug
+        || !telefoneAtual
+        || !codigoPublico
+    ) {
+        exibirMensagem(
+            "Busque seus agendamentos novamente antes de confirmar a presen\u00e7a.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const textoOriginal = (
+        botao?.textContent
+        || "Confirmar presen\u00e7a"
+    );
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Confirmando...";
+    }
+
+    try {
+        await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/agendamentos/publico/`
+            + `${encodeURIComponent(codigoPublico)}`
+            + `/confirmar-presenca`,
+            {
+                method: "PUT",
+                body: {
+                    telefone_cliente:
+                        telefoneAtual,
+                },
+            }
+        );
+
+        const dados = await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/agendamentos/publico`
+            + `?telefone=${encodeURIComponent(telefoneAtual)}`
+        );
+
+        renderizarAgendamentos(
+            dados
+        );
+
+        exibirMensagem(
+            "Presen\u00e7a confirmada com sucesso.",
+            "sucesso"
+        );
+    }
+    catch (erro) {
+        console.error(
+            erro
+        );
+
+        exibirMensagem(
+            erro.message
+            || "N\u00e3o foi poss\u00edvel confirmar sua presen\u00e7a.",
+            "erro"
+        );
+
+        if (
+            botao
+            && document.contains(botao)
+        ) {
+            botao.disabled = false;
+            botao.textContent = textoOriginal;
+        }
+    }
+}
+
+
 function abrirModalCancelamento(codigoPublico) {
     if (!codigoPublico) {
         exibirMensagem(
@@ -1988,6 +2102,7 @@ function inicializarPagina() {
 }
 
 
+window.confirmarPresencaCliente = confirmarPresencaCliente;
 window.abrirModalCancelamento = abrirModalCancelamento;
 window.fecharModalCancelamento = fecharModalCancelamento;
 window.confirmarCancelamentoCliente = confirmarCancelamentoCliente;

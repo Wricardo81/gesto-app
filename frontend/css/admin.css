@@ -18124,3 +18124,1488 @@ strong {
         margin-top: 30px;
     }
 }
+
+/* === SERVICES + COMMISSIONS UX V3 === */
+
+
+/* =========================================================
+   SERVICOS
+   ========================================================= */
+
+.card-servico-admin {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 20px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(13, 27, 48, 0.94),
+            rgba(8, 20, 36, 0.92)
+        );
+    box-shadow:
+        0 14px 38px rgba(2, 6, 23, 0.14);
+}
+
+.topo-card-servico-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto;
+    align-items: start;
+    gap: 18px;
+}
+
+.topo-card-servico-admin > div:first-child {
+    min-width: 0;
+}
+
+.rotulo-card-servico-admin {
+    display: block;
+    margin-bottom: 5px;
+    color: #64ffda;
+    font-size: 0.68rem;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.nome-card-servico-admin {
+    display: block;
+    max-width: 100%;
+    color: #f8fafc;
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
+}
+
+.acoes-card-servico-admin {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.acoes-card-servico-admin button {
+    min-height: 38px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: 11px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+
+.metricas-card-servico-admin {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 0;
+}
+
+.metricas-card-servico-admin > div {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.11);
+    border-radius: 14px;
+    background: rgba(2, 8, 23, 0.28);
+}
+
+.metricas-card-servico-admin span {
+    display: block;
+    margin-bottom: 4px;
+    color: #8fa0b7;
+    font-size: 0.68rem;
+    font-weight: 750;
+}
+
+.metricas-card-servico-admin strong {
+    display: block;
+    min-width: 0;
+    color: #f8fafc;
+    font-size: clamp(1rem, 2.1vw, 1.45rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+
+/* =========================================================
+   PROFISSIONAIS APTOS
+   ========================================================= */
+
+.servico-profissionais-admin {
+    display: grid;
+    gap: 11px;
+    padding: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.11);
+    border-radius: 16px;
+    background: rgba(5, 16, 30, 0.36);
+}
+
+.cabecalho-vinculo-servico-admin {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.cabecalho-vinculo-servico-admin small {
+    min-width: 0;
+    color: #b5c1d1;
+    font-size: 0.76rem;
+    line-height: 1.45;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+.selo-vinculo-servico-admin {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.ajuda-vinculo-servico-admin {
+    display: block;
+    margin: 0;
+    color: #8293aa;
+    font-size: 0.72rem;
+    line-height: 1.45;
+}
+
+.grid-vinculos-servico-admin {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+}
+
+.profissional-servico-linha-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(118px, 0.72fr);
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    border-radius: 13px;
+    background: rgba(7, 20, 36, 0.54);
+}
+
+.cabecalho-profissional-servico-admin {
+    min-width: 0;
+}
+
+.nome-profissional-servico-admin {
+    min-width: 0;
+    color: #f0f5fb;
+    font-size: 0.8rem;
+    font-weight: 780;
+    line-height: 1.35;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+.comissao-profissional-servico-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto;
+    align-items: center;
+    gap: 3px 8px;
+    min-width: 0;
+    padding: 8px 9px;
+    border: 1px solid rgba(100, 255, 218, 0.11);
+    border-radius: 11px;
+    background: rgba(100, 255, 218, 0.035);
+}
+
+.comissao-profissional-servico-admin > span {
+    grid-column: 1 / -1;
+    color: #8395ad;
+    font-size: 0.62rem;
+    line-height: 1.25;
+}
+
+.comissao-profissional-servico-admin > strong {
+    color: #f8fafc;
+    font-size: 0.88rem;
+    line-height: 1.2;
+}
+
+.btn-link-servico-admin {
+    justify-self: end;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #64ffda;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.btn-link-servico-admin:hover {
+    text-decoration: underline;
+}
+
+.servico-profissionais-admin > .btn-secundario {
+    width: fit-content;
+    min-height: 40px;
+    margin: 1px 0 0;
+    padding: 0 15px;
+    border-radius: 11px;
+    font-size: 0.75rem;
+}
+
+
+/* =========================================================
+   COMISSOES / REPASSES
+   ========================================================= */
+
+#comissoes-repasses-dashboard
+.lista-comissoes-pendentes-admin {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+#comissoes-repasses-dashboard
+.grupo-comissoes-profissional-admin {
+    padding: 13px;
+    border: 1px solid rgba(148, 163, 184, 0.10);
+    border-radius: 15px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(11, 27, 47, 0.72),
+            rgba(7, 18, 32, 0.64)
+        );
+}
+
+#comissoes-repasses-dashboard
+.grupo-comissoes-profissional-topo-admin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+
+#comissoes-repasses-dashboard
+.grupo-comissoes-profissional-topo-admin strong {
+    min-width: 0;
+    color: #f2f6fb;
+    font-size: 0.85rem;
+    line-height: 1.35;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+#comissoes-repasses-dashboard
+.grupo-comissoes-profissional-topo-admin span {
+    flex: 0 0 auto;
+    color: #64ffda;
+    font-size: 0.78rem;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+#comissoes-repasses-dashboard
+.grupo-comissoes-itens-admin {
+    display: grid;
+    gap: 6px;
+}
+
+#comissoes-repasses-dashboard
+.comissao-pendente-item-admin {
+    display: grid;
+    grid-template-columns:
+        auto
+        minmax(0, 1fr)
+        auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.08);
+    border-radius: 11px;
+    background: rgba(2, 8, 23, 0.26);
+}
+
+#comissoes-repasses-dashboard
+.comissao-pendente-item-admin:hover {
+    border-color: rgba(100, 255, 218, 0.20);
+    background: rgba(100, 255, 218, 0.025);
+}
+
+#comissoes-repasses-dashboard
+.comissao-pendente-item-admin > div {
+    min-width: 0;
+}
+
+#comissoes-repasses-dashboard
+.comissao-pendente-item-admin strong {
+    display: block;
+    min-width: 0;
+    color: #eaf1f8;
+    font-size: 0.76rem;
+    line-height: 1.35;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#comissoes-repasses-dashboard
+.comissao-pendente-item-admin span {
+    display: block;
+    margin-top: 2px;
+    color: #8293aa;
+    font-size: 0.67rem;
+    line-height: 1.35;
+}
+
+#comissoes-repasses-dashboard
+.comissao-pendente-valor-admin {
+    color: #64ffda;
+    font-size: 0.8rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+#comissoes-repasses-dashboard
+.checkbox-comissao-repasse-admin {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+}
+
+#comissoes-repasses-dashboard
+.financeiro-repasse-selecao-admin {
+    gap: 8px;
+    margin-top: 11px;
+}
+
+#comissoes-repasses-dashboard
+.financeiro-repasse-selecao-admin > div {
+    padding: 9px 10px;
+    border-radius: 11px;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 720px) {
+
+    .card-servico-admin {
+        gap: 13px;
+        padding: 14px;
+        border-radius: 17px;
+    }
+
+    .topo-card-servico-admin {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .nome-card-servico-admin {
+        font-size: 1.05rem;
+        line-height: 1.3;
+
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    .acoes-card-servico-admin {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+        width: 100%;
+    }
+
+    .acoes-card-servico-admin .btn-secundario {
+        width: 100%;
+    }
+
+    .acoes-card-servico-admin button {
+        min-height: 39px;
+        padding-inline: 12px;
+    }
+
+    .metricas-card-servico-admin {
+        gap: 7px;
+    }
+
+    .metricas-card-servico-admin > div {
+        padding: 10px 11px;
+        border-radius: 12px;
+    }
+
+    .metricas-card-servico-admin strong {
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .servico-profissionais-admin {
+        gap: 9px;
+        padding: 11px;
+        border-radius: 14px;
+    }
+
+    .cabecalho-vinculo-servico-admin {
+        align-items: flex-start;
+    }
+
+    .cabecalho-vinculo-servico-admin small {
+        flex: 1 1 170px;
+        font-size: 0.7rem;
+    }
+
+    .ajuda-vinculo-servico-admin {
+        font-size: 0.67rem;
+    }
+
+    .grid-vinculos-servico-admin {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .profissional-servico-linha-admin {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+        gap: 8px;
+        padding: 9px;
+        border-radius: 12px;
+    }
+
+    .nome-profissional-servico-admin {
+        font-size: 0.76rem;
+    }
+
+    .comissao-profissional-servico-admin {
+        width: min(150px, 100%);
+        grid-template-columns: 1fr;
+        gap: 2px;
+        padding: 7px 8px;
+    }
+
+    .comissao-profissional-servico-admin > span {
+        font-size: 0.58rem;
+    }
+
+    .comissao-profissional-servico-admin > strong {
+        font-size: 0.78rem;
+    }
+
+    .btn-link-servico-admin {
+        justify-self: start;
+        font-size: 0.62rem;
+    }
+
+    .servico-profissionais-admin > .btn-secundario {
+        width: 100%;
+        min-height: 39px;
+    }
+
+
+    /* REPASSES */
+
+    #comissoes-repasses-dashboard
+    .grupo-comissoes-profissional-admin {
+        padding: 10px;
+        border-radius: 13px;
+    }
+
+    #comissoes-repasses-dashboard
+    .grupo-comissoes-profissional-topo-admin {
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    #comissoes-repasses-dashboard
+    .grupo-comissoes-profissional-topo-admin strong {
+        font-size: 0.78rem;
+    }
+
+    #comissoes-repasses-dashboard
+    .grupo-comissoes-profissional-topo-admin span {
+        font-size: 0.7rem;
+    }
+
+    #comissoes-repasses-dashboard
+    .comissao-pendente-item-admin {
+        grid-template-columns:
+            auto
+            minmax(0, 1fr);
+        gap: 8px;
+        padding: 8px 9px;
+    }
+
+    #comissoes-repasses-dashboard
+    .comissao-pendente-valor-admin {
+        grid-column: 2;
+        justify-self: start;
+        margin-top: 2px;
+        font-size: 0.74rem;
+    }
+
+    #comissoes-repasses-dashboard
+    .financeiro-repasse-selecao-admin {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 420px) {
+
+    .metricas-card-servico-admin {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .metricas-card-servico-admin strong {
+        font-size: 0.92rem;
+    }
+
+    .profissional-servico-linha-admin {
+        grid-template-columns: 1fr;
+    }
+
+    .comissao-profissional-servico-admin {
+        width: 100%;
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+    }
+
+    .comissao-profissional-servico-admin > span {
+        grid-column: 1 / -1;
+    }
+
+    .btn-link-servico-admin {
+        justify-self: end;
+    }
+}
+
+/* === MOBILE SERVICES + COMMISSIONS HOTFIX V4 === */
+
+
+/* =========================================================
+   TABLET / MOBILE REAL
+   Abrange inclusive viewports entre 721px e 900px.
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+
+    /* -----------------------------------------------------
+       EQUIPE + COMISSAO
+       ----------------------------------------------------- */
+
+    #lista-equipe {
+        display: grid;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #lista-equipe .item-lista {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        gap: 11px;
+
+        width: 100%;
+        min-width: 0;
+
+        padding: 13px;
+
+        border-radius: 15px;
+    }
+
+    #lista-equipe .profissional-info-admin {
+        display: grid;
+        gap: 3px;
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    #lista-equipe .profissional-info-admin strong {
+        display: block;
+
+        min-width: 0;
+
+        font-size: 0.86rem;
+        line-height: 1.3;
+
+        overflow-wrap: break-word;
+        word-break: normal;
+    }
+
+    #lista-equipe .profissional-info-admin small {
+        display: block;
+
+        color: #9bacc0;
+
+        font-size: 0.71rem;
+        line-height: 1.45;
+
+        overflow-wrap: break-word;
+        word-break: normal;
+    }
+
+    #lista-equipe .profissional-comissao-admin {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 7px;
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    #lista-equipe .profissional-comissao-admin select,
+    #lista-equipe .profissional-comissao-admin input {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        margin: 0;
+    }
+
+    #lista-equipe .profissional-comissao-admin select {
+        grid-column: 1 / -1;
+    }
+
+    #lista-equipe .profissional-comissao-admin input {
+        grid-column: 1 / -1;
+    }
+
+    #lista-equipe .profissional-comissao-admin
+    .btn-secundario-mini,
+    #lista-equipe .profissional-comissao-admin
+    .btn-del-mini {
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+
+        margin: 0;
+        padding: 0 10px;
+
+        font-size: 0.72rem;
+        white-space: nowrap;
+    }
+
+
+    /* -----------------------------------------------------
+       SERVICO
+       ----------------------------------------------------- */
+
+    .card-servico-admin {
+        width: 100%;
+        min-width: 0;
+
+        padding: 14px;
+    }
+
+    .topo-card-servico-admin {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .nome-card-servico-admin {
+        width: 100%;
+        min-width: 0;
+
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+        white-space: normal;
+    }
+
+    .acoes-card-servico-admin {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+
+        width: 100%;
+        gap: 7px;
+    }
+
+    .acoes-card-servico-admin
+    .btn-secundario {
+        width: 100%;
+    }
+
+    .metricas-card-servico-admin {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        width: 100%;
+        gap: 7px;
+    }
+
+    .metricas-card-servico-admin > div {
+        min-width: 0;
+    }
+
+    .metricas-card-servico-admin strong {
+        min-width: 0;
+
+        font-size: 1rem;
+        line-height: 1.2;
+
+        overflow-wrap: break-word;
+        word-break: normal;
+    }
+
+
+    /* -----------------------------------------------------
+       VINCULO DOS PROFISSIONAIS AO SERVICO
+       ----------------------------------------------------- */
+
+    .servico-profissionais-admin {
+        width: 100%;
+        min-width: 0;
+
+        padding: 11px;
+    }
+
+    .cabecalho-vinculo-servico-admin {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .cabecalho-vinculo-servico-admin small {
+        min-width: 0;
+
+        overflow-wrap: break-word;
+        word-break: normal;
+    }
+
+    .grid-vinculos-servico-admin {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+
+        width: 100%;
+        min-width: 0;
+
+        gap: 7px;
+    }
+
+    .profissional-servico-linha-admin {
+        display: grid !important;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(125px, 155px) !important;
+
+        align-items: center;
+
+        width: 100%;
+        min-width: 0;
+        height: auto;
+
+        gap: 9px;
+        padding: 9px 10px;
+    }
+
+    .cabecalho-profissional-servico-admin {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .nome-profissional-servico-admin {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+
+        font-size: 0.77rem;
+        line-height: 1.3;
+
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+    }
+
+    .comissao-profissional-servico-admin {
+        display: grid;
+
+        grid-template-columns: 1fr;
+
+        width: 100%;
+        min-width: 0;
+
+        gap: 2px;
+
+        padding: 8px 9px;
+    }
+
+    .comissao-profissional-servico-admin > span {
+        grid-column: auto;
+
+        font-size: 0.58rem;
+    }
+
+    .comissao-profissional-servico-admin > strong {
+        font-size: 0.8rem;
+    }
+
+    .comissao-profissional-servico-admin
+    .btn-link-servico-admin {
+        justify-self: start;
+
+        font-size: 0.66rem;
+        line-height: 1.25;
+
+        white-space: normal;
+    }
+
+    .servico-profissionais-admin >
+    .btn-secundario {
+        width: 100%;
+    }
+
+
+    /* -----------------------------------------------------
+       REPASSES
+       ----------------------------------------------------- */
+
+    #comissoes-repasses-dashboard
+    .grupo-comissoes-profissional-topo-admin {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 4px;
+    }
+
+    #comissoes-repasses-dashboard
+    .comissao-pendente-item-admin {
+        grid-template-columns:
+            auto
+            minmax(0, 1fr);
+
+        gap: 8px;
+    }
+
+    #comissoes-repasses-dashboard
+    .comissao-pendente-valor-admin {
+        grid-column: 2;
+
+        justify-self: start;
+
+        margin-top: 2px;
+    }
+
+    #comissoes-repasses-dashboard
+    .financeiro-repasse-selecao-admin {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================================
+   CELULAR ESTREITO
+   ========================================================= */
+
+@media (max-width: 560px) {
+
+    #lista-equipe .item-lista {
+        padding: 11px;
+    }
+
+    #lista-equipe .profissional-comissao-admin {
+        grid-template-columns: 1fr 1fr;
+    }
+
+
+    .acoes-card-servico-admin {
+        grid-template-columns: 1fr auto;
+    }
+
+    .metricas-card-servico-admin {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .profissional-servico-linha-admin {
+        grid-template-columns: 1fr !important;
+
+        gap: 8px;
+    }
+
+    .comissao-profissional-servico-admin {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+
+        align-items: end;
+    }
+
+    .comissao-profissional-servico-admin > span {
+        grid-column: 1 / -1;
+    }
+
+    .comissao-profissional-servico-admin
+    .btn-link-servico-admin {
+        justify-self: end;
+    }
+}
+
+/* === SERVICES CONTAINER RESPONSIVE V5 === */
+
+
+/* =========================================================
+   PROFISSIONAIS APTOS
+   Agora o layout responde ao espa?o real dispon?vel.
+   ========================================================= */
+
+.grid-vinculos-servico-admin {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(
+                min(100%, 280px),
+                1fr
+            )
+        ) !important;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 9px;
+}
+
+
+.profissional-servico-linha-admin {
+    display: grid !important;
+
+    grid-template-columns: 1fr !important;
+
+    align-content: start;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 10px;
+
+    padding: 11px;
+
+    border-radius: 14px;
+}
+
+
+.cabecalho-profissional-servico-admin {
+    display: flex;
+
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 9px;
+}
+
+
+.cabecalho-profissional-servico-admin input[type="checkbox"] {
+    flex: 0 0 auto;
+
+    width: 18px;
+    height: 18px;
+
+    margin: 0;
+}
+
+
+.nome-profissional-servico-admin {
+    display: block;
+
+    flex: 1 1 auto;
+
+    width: auto;
+    min-width: 0;
+
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1.35;
+
+    white-space: normal !important;
+
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+
+    hyphens: none;
+}
+
+
+.comissao-profissional-servico-admin {
+    display: grid !important;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto !important;
+
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 3px 10px;
+
+    padding: 9px 10px;
+
+    border-radius: 11px;
+}
+
+
+.comissao-profissional-servico-admin > span {
+    grid-column: 1 / -1 !important;
+
+    min-width: 0;
+
+    font-size: 0.61rem;
+    line-height: 1.25;
+}
+
+
+.comissao-profissional-servico-admin > strong {
+    min-width: 0;
+
+    font-size: 0.82rem;
+    line-height: 1.25;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+
+.comissao-profissional-servico-admin
+.btn-link-servico-admin {
+    justify-self: end !important;
+
+    max-width: 115px;
+
+    font-size: 0.69rem;
+    line-height: 1.2;
+
+    text-align: right;
+
+    white-space: normal;
+}
+
+
+/* =========================================================
+   CARD DO SERVICO
+   ========================================================= */
+
+.card-servico-admin {
+    min-width: 0;
+}
+
+
+.topo-card-servico-admin {
+    min-width: 0;
+}
+
+
+.topo-card-servico-admin > div:first-child {
+    min-width: 0;
+}
+
+
+.nome-card-servico-admin {
+    max-width: 100%;
+
+    white-space: normal !important;
+
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+
+    hyphens: none;
+}
+
+
+.metricas-card-servico-admin {
+    min-width: 0;
+}
+
+
+.metricas-card-servico-admin > div {
+    min-width: 0;
+}
+
+
+.metricas-card-servico-admin strong {
+    white-space: normal;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+
+/* =========================================================
+   EQUIPE / COMISSAO
+   Mantem a versao mobile aprovada.
+   ========================================================= */
+
+#lista-equipe .profissional-info-admin {
+    min-width: 0;
+}
+
+
+#lista-equipe .profissional-info-admin strong,
+#lista-equipe .profissional-info-admin small {
+    overflow-wrap: break-word;
+    word-break: normal;
+
+    hyphens: none;
+}
+
+
+/* =========================================================
+   MOBILE
+   Mantemos o comportamento que ja ficou bom.
+   ========================================================= */
+
+@media (max-width: 560px) {
+
+    .grid-vinculos-servico-admin {
+        grid-template-columns: 1fr !important;
+    }
+
+
+    .profissional-servico-linha-admin {
+        grid-template-columns: 1fr !important;
+    }
+
+
+    .comissao-profissional-servico-admin {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto !important;
+    }
+
+
+    .comissao-profissional-servico-admin > span {
+        grid-column: 1 / -1 !important;
+    }
+}
+
+/* === SERVICE CARD FINAL POLISH V6 === */
+
+
+/* Evita o nome disputar largura com os botoes */
+
+.topo-card-servico-admin {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+}
+
+.nome-card-servico-admin {
+    max-width: 100%;
+
+    font-size: 1rem;
+    line-height: 1.3;
+
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    hyphens: none !important;
+}
+
+.acoes-card-servico-admin {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto;
+
+    width: 100%;
+    gap: 8px;
+}
+
+.acoes-card-servico-admin .btn-secundario {
+    width: 100%;
+}
+
+
+/* Preco e duracao mais compactos e sem quebra interna */
+
+.metricas-card-servico-admin {
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 9px;
+}
+
+.metricas-card-servico-admin > div {
+    min-width: 0;
+
+    padding: 12px;
+}
+
+.metricas-card-servico-admin strong {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    font-size: clamp(
+        0.95rem,
+        1.7vw,
+        1.25rem
+    );
+
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+
+    white-space: nowrap !important;
+
+    overflow: visible !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+
+
+/* Em colunas realmente estreitas, reduz mais um pouco */
+
+@media (max-width: 900px) {
+
+    .metricas-card-servico-admin strong {
+        font-size: 1rem;
+    }
+}
+
+
+@media (max-width: 560px) {
+
+    .nome-card-servico-admin {
+        font-size: 0.98rem;
+    }
+
+    .acoes-card-servico-admin {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+    }
+
+    .metricas-card-servico-admin > div {
+        padding: 10px;
+    }
+
+    .metricas-card-servico-admin strong {
+        font-size: 0.95rem;
+    }
+}
+
+/* === SERVICE METRICS OVERFLOW FIX V7 === */
+
+
+/* =========================================================
+   DESKTOP / TABLET
+   Impede preco e duracao de invadirem a celula vizinha.
+   ========================================================= */
+
+.metricas-card-servico-admin {
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 9px;
+}
+
+.metricas-card-servico-admin > div {
+    width: 100%;
+    min-width: 0;
+
+    overflow: hidden;
+}
+
+.metricas-card-servico-admin strong {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    font-size: clamp(
+        0.88rem,
+        1.45vw,
+        1.18rem
+    );
+
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+
+    white-space: nowrap !important;
+
+    overflow: hidden !important;
+    text-overflow: ellipsis;
+
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+
+
+/* Um pouco mais de espaco para telas largas */
+
+@media (min-width: 1200px) {
+
+    .metricas-card-servico-admin strong {
+        font-size: 1.15rem;
+    }
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (
+    min-width: 561px
+)
+and (
+    max-width: 1199px
+) {
+
+    .metricas-card-servico-admin strong {
+        font-size: 0.94rem;
+    }
+}
+
+
+/* =========================================================
+   MOBILE APROVADO
+   Mantem duas metricas lado a lado sem overflow.
+   ========================================================= */
+
+@media (max-width: 560px) {
+
+    .metricas-card-servico-admin {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 7px;
+    }
+
+    .metricas-card-servico-admin > div {
+        padding: 10px;
+    }
+
+    .metricas-card-servico-admin strong {
+        font-size: 0.95rem;
+
+        overflow: visible !important;
+        text-overflow: clip;
+
+        white-space: nowrap !important;
+    }
+}
+
+/* === SERVICE METRICS FINAL V8 === */
+
+
+/* Remove truncamento de informacoes importantes */
+
+.metricas-card-servico-admin {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(
+                min(100%, 180px),
+                1fr
+            )
+        );
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 9px;
+}
+
+
+.metricas-card-servico-admin > div {
+    width: 100%;
+    min-width: 0;
+
+    overflow: visible;
+}
+
+
+.metricas-card-servico-admin strong {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    font-size: clamp(
+        0.92rem,
+        1.35vw,
+        1.15rem
+    );
+
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+
+    white-space: normal !important;
+
+    overflow: visible !important;
+    text-overflow: clip !important;
+
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+
+
+/* Valores monetarios e duracoes devem ficar inteiros */
+
+.metricas-card-servico-admin strong {
+    hyphens: none;
+}
+
+
+/* Mobile ja aprovado */
+
+@media (max-width: 560px) {
+
+    .metricas-card-servico-admin {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 7px;
+    }
+
+    .metricas-card-servico-admin strong {
+        font-size: 0.95rem;
+
+        white-space: nowrap !important;
+    }
+}

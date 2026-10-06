@@ -2927,30 +2927,55 @@ window.fecharModalHistoricoChamadosAdmin = fecharModalHistoricoChamadosAdmin;
 
 
 function obterBasePublicaFrontendAdmin() {
-    const hostname = window.location.hostname;
-    const origin = window.location.origin;
+    const urlAtual = new URL(
+        window.location.href
+    );
 
-    const rodandoLocal =
-        hostname === "127.0.0.1" ||
-        hostname === "localhost";
+    urlAtual.search = "";
+    urlAtual.hash = "";
 
-    if (rodandoLocal) {
-        return `${origin}/frontend`;
+    if (
+        urlAtual.pathname.endsWith(
+            "/admin.html"
+        )
+    ) {
+        urlAtual.pathname =
+            urlAtual.pathname.replace(
+                /\/admin\.html$/,
+                "/"
+            );
+    }
+    else if (
+        !urlAtual.pathname.endsWith("/")
+    ) {
+        urlAtual.pathname =
+            urlAtual.pathname.replace(
+                /[^/]*$/,
+                ""
+            );
     }
 
-    return origin;
+    return urlAtual.href.replace(/\/$/, "");
 }
+
 
 function obterUrlPublicaTenantAdmin() {
     if (!tenantSlugLogado) {
         return "";
     }
 
-    const baseUrl = obterBasePublicaFrontendAdmin();
+    const url = new URL(
+        "agendamento.html",
+        `${obterBasePublicaFrontendAdmin()}/`
+    );
 
-    return `${baseUrl}/agendamento.html?tenant=${encodeURIComponent(tenantSlugLogado)}`;
+    url.searchParams.set(
+        "tenant",
+        tenantSlugLogado
+    );
+
+    return url.href;
 }
-
 
 function renderizarLinkPublicoAdmin() {
   const elemento = document.getElementById("link-publico-admin-url");

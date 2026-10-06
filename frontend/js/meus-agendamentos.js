@@ -3,6 +3,8 @@ let telefoneAtual = "";
 let codigoSelecionadoParaCancelar = "";
 let codigoSelecionadoParaReagendar = "";
 let horarioSelecionadoParaReagendar = "";
+let codigoSelecionadoParaAvaliar = "";
+let notaSelecionadaAvaliacao = 0;
 let agendamentosPorCodigo = new Map();
 let reagendamentoEmAndamento = false;
 let elementoFocoAntesReagendamento = null;
@@ -265,6 +267,37 @@ function criarHtmlAcoesAgendamentoCliente(
             >
                 Cancelar agendamento
             </button>
+        `);
+    }
+
+    if (
+        statusNormalizado === "concluido"
+        && agendamento?.pode_avaliar
+        && codigoPublico
+    ) {
+        acoes.push(`
+            <button
+                type="button"
+                class="btn-avaliar-atendimento"
+                onclick="abrirModalAvaliacao('${codigoPublico}')"
+            >
+                Avaliar atendimento
+            </button>
+        `);
+    }
+
+    if (
+        statusNormalizado === "concluido"
+        && agendamento?.avaliacao
+    ) {
+        const notaAvaliacao = Number(
+            agendamento.avaliacao.nota || 0
+        );
+
+        acoes.push(`
+            <span class="avaliacao-realizada">
+                Avaliado &middot; ${notaAvaliacao}/5
+            </span>
         `);
     }
 
@@ -904,6 +937,260 @@ function renderizarAgendamentos(dados) {
         "visivel"
     );
 }
+
+
+function limparEstadoAvaliacao() {
+    notaSelecionadaAvaliacao = 0;
+
+    const comentario = document.getElementById(
+        "comentario-avaliacao"
+    );
+
+    const mensagem = document.getElementById(
+        "mensagem-avaliacao"
+    );
+
+    const botaoEnviar = document.getElementById(
+        "btn-enviar-avaliacao"
+    );
+
+    if (comentario) {
+        comentario.value = "";
+    }
+
+    if (mensagem) {
+        mensagem.textContent = "";
+        mensagem.className = "mensagem-avaliacao";
+    }
+
+    if (botaoEnviar) {
+        botaoEnviar.disabled = true;
+        botaoEnviar.textContent = "Enviar avalia\u00e7\u00e3o";
+    }
+
+    document
+        .querySelectorAll("#notas-avaliacao button")
+        .forEach((botao) => {
+            botao.classList.remove("selecionada");
+            botao.setAttribute("aria-pressed", "false");
+        });
+}
+
+
+function abrirModalAvaliacao(codigoPublico) {
+    if (!codigoPublico) {
+        return;
+    }
+
+    codigoSelecionadoParaAvaliar = codigoPublico;
+
+    limparEstadoAvaliacao();
+
+    const modal = document.getElementById(
+        "modal-avaliacao"
+    );
+
+    if (!modal) {
+        return;
+    }
+
+    modal.style.display = "flex";
+
+    document.body.classList.add(
+        "modal-avaliacao-aberto"
+    );
+}
+
+
+function fecharModalAvaliacao() {
+    const modal = document.getElementById(
+        "modal-avaliacao"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    document.body.classList.remove(
+        "modal-avaliacao-aberto"
+    );
+
+    codigoSelecionadoParaAvaliar = "";
+    limparEstadoAvaliacao();
+}
+
+
+
+function registrarEventosModalAvaliacao() {
+    const modal = document.getElementById(
+        "modal-avaliacao"
+    );
+
+    if (!modal) {
+        return;
+    }
+
+    modal.addEventListener(
+        "click",
+        (event) => {
+            if (event.target === modal) {
+                fecharModalAvaliacao();
+            }
+        }
+    );
+
+    document.addEventListener(
+        "keydown",
+        (event) => {
+            if (event.key !== "Escape") {
+                return;
+            }
+
+            if (modal.style.display === "none") {
+                return;
+            }
+
+            fecharModalAvaliacao();
+        }
+    );
+}
+
+
+function selecionarNotaAvaliacao(nota, elemento) {
+    const valor = Number(nota);
+
+    if (
+        !Number.isInteger(valor)
+        || valor < 1
+        || valor > 5
+    ) {
+        return;
+    }
+
+    notaSelecionadaAvaliacao = valor;
+
+    document
+        .querySelectorAll("#notas-avaliacao button")
+        .forEach((botao) => {
+            botao.classList.remove("selecionada");
+            botao.setAttribute("aria-pressed", "false");
+        });
+
+    if (elemento) {
+        elemento.classList.add("selecionada");
+        elemento.setAttribute("aria-pressed", "true");
+    }
+
+    const botaoEnviar = document.getElementById(
+        "btn-enviar-avaliacao"
+    );
+
+    if (botaoEnviar) {
+        botaoEnviar.disabled = false;
+    }
+}
+
+
+async function enviarAvaliacaoCliente() {
+    if (
+        !tenantSlug
+        || !telefoneAtual
+        || !codigoSelecionadoParaAvaliar
+    ) {
+        return;
+    }
+
+    if (
+        notaSelecionadaAvaliacao < 1
+        || notaSelecionadaAvaliacao > 5
+    ) {
+        return;
+    }
+
+    const comentario = document.getElementById(
+        "comentario-avaliacao"
+    );
+
+    const mensagem = document.getElementById(
+        "mensagem-avaliacao"
+    );
+
+    const botao = document.getElementById(
+        "btn-enviar-avaliacao"
+    );
+
+    if (!botao) {
+        return;
+    }
+
+    const textoOriginal = botao.textContent;
+
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
+
+    if (mensagem) {
+        mensagem.textContent = "";
+        mensagem.className = "mensagem-avaliacao";
+    }
+
+    try {
+        await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/agendamentos/publico/`
+            + `${encodeURIComponent(codigoSelecionadoParaAvaliar)}`
+            + `/avaliacao`,
+            {
+                method: "POST",
+                body: {
+                    telefone_cliente: telefoneAtual,
+                    nota: notaSelecionadaAvaliacao,
+                    comentario: (
+                        comentario?.value || ""
+                    ).trim() || null,
+                },
+            }
+        );
+
+        fecharModalAvaliacao();
+
+        exibirMensagem(
+            "Obrigado! Sua avalia??o foi registrada.",
+            "sucesso"
+        );
+
+        const formulario = document.getElementById(
+            "form-busca-agendamentos"
+        );
+
+        if (formulario) {
+            formulario.requestSubmit();
+        }
+    }
+    catch (erro) {
+        if (mensagem) {
+            mensagem.textContent = (
+                erro.message
+                || "N?o foi poss?vel enviar sua avalia??o."
+            );
+
+            mensagem.className =
+                "mensagem-avaliacao erro";
+        }
+    }
+    finally {
+        if (
+            codigoSelecionadoParaAvaliar
+            && botao
+        ) {
+            botao.textContent = textoOriginal;
+
+            botao.disabled = (
+                notaSelecionadaAvaliacao < 1
+            );
+        }
+    }
+}
+
 
 async function buscarAgendamentos(event) {
     event.preventDefault();
@@ -1655,6 +1942,7 @@ function configurarAcessibilidadeReagendamento() {
 
 
 function inicializarPagina() {
+    registrarEventosModalAvaliacao();
     tenantSlug = obterTenantDaUrl();
 
     if (!tenantSlug) {

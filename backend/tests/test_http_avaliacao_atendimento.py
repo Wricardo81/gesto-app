@@ -29,6 +29,11 @@ def ambiente_avaliacao_http():
         checkfirst=True,
     )
 
+    models.ConfiguracaoAgenda.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+
     models.AvaliacaoAtendimento.__table__.create(
         bind=engine,
         checkfirst=True,
@@ -297,3 +302,74 @@ def test_tenant_incorreto_nao_acessa_agendamento(
     )
 
     assert resposta.status_code == 404
+
+
+def test_listagem_publica_indica_avaliacao_pendente(
+    ambiente_avaliacao_http,
+):
+    client = ambiente_avaliacao_http["client"]
+
+    resposta = client.get(
+        "/api/tenant-a/agendamentos/publico",
+        params={
+            "telefone": "81999999999",
+        },
+    )
+
+    assert resposta.status_code == 200
+
+    agendamento = resposta.json()["agendamentos"][0]
+
+    assert agendamento["status"] == "concluido"
+    assert agendamento["pode_avaliar"] is True
+    assert agendamento["avaliacao"] is None
+
+
+def test_listagem_publica_exibe_avaliacao_realizada(
+    ambiente_avaliacao_http,
+):
+    client = ambiente_avaliacao_http["client"]
+
+    criada = client.post(
+        url(),
+        json=payload(
+            nota=4,
+            comentario="Muito bom.",
+        ),
+    )
+
+    assert criada.status_code == 200
+
+    resposta = client.get(
+        "/api/tenant-a/agendamentos/publico",
+        params={
+            "telefone": "81999999999",
+        },
+    )
+
+    assert resposta.status_code == 200
+
+    agendamento = resposta.json()["agendamentos"][0]
+
+    assert agendamento["pode_avaliar"] is False
+    assert agendamento["avaliacao"]["nota"] == 4
+
+    assert (
+        agendamento["avaliacao"]["comentario"]
+        == "Muito bom."
+    )
+
+
+def test_rejeita_comentario_acima_do_limite(
+    ambiente_avaliacao_http,
+):
+    client = ambiente_avaliacao_http["client"]
+
+    resposta = client.post(
+        url(),
+        json=payload(
+            comentario="x" * 1001,
+        ),
+    )
+
+    assert resposta.status_code == 422

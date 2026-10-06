@@ -19609,3 +19609,120 @@ and (
         white-space: nowrap !important;
     }
 }
+
+
+/* =========================================================
+   ADMIN TOPBAR FINAL V4
+   Mantem titulo respirando e acoes compactas lado a lado.
+   ========================================================= */
+
+.dashboard-pro-hero {
+    display: none !important;
+}
+
+.topbar {
+    display: grid !important;
+    grid-template-columns:
+        minmax(260px, 1fr)
+        auto;
+    align-items: start !important;
+    gap: 24px !important;
+}
+
+.topbar > div:first-child {
+    min-width: 0;
+}
+
+.topbar > div:first-child h1 {
+    width: auto !important;
+    max-width: 100%;
+    margin: 0;
+    line-height: 1.04;
+    text-wrap: balance;
+}
+
+.topbar .subtitulo {
+    max-width: 560px;
+}
+
+.header-botoes {
+    width: auto !important;
+    max-width: 100%;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px !important;
+}
+
+.header-botoes > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.header-botoes .btn-recarregar,
+.header-botoes .btn-agenda-publica-topbar {
+    min-height: 40px;
+    height: 40px;
+    padding: 0 14px;
+}
+
+.header-botoes .btn-agenda-publica-topbar {
+    border-color: rgba(100, 255, 218, 0.34);
+    background: rgba(100, 255, 218, 0.08);
+    color: #8fffe3;
+}
+
+.header-botoes .btn-agenda-publica-topbar:hover {
+    border-color: rgba(100, 255, 218, 0.60);
+    background: rgba(100, 255, 218, 0.14);
+}
+
+.header-botoes .btn-pwa-install {
+    flex: 0 0 auto !important;
+    white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+    .topbar {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    .header-botoes {
+        width: 100% !important;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 720px) {
+    .topbar {
+        gap: 14px !important;
+    }
+
+    .topbar > div:first-child h1 {
+        font-size: clamp(
+            1.9rem,
+            9vw,
+            2.6rem
+        ) !important;
+    }
+
+    .header-botoes {
+        display: grid !important;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .header-botoes > button,
+    .header-botoes .btn-pwa-install {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
+@media (max-width: 430px) {
+    .header-botoes {
+        grid-template-columns: 1fr;
+    }
+}

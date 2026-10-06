@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Meus Agendamentos | BitsAgenda</title>
-    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=24" />
+    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=26" />
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -394,9 +394,101 @@
         </div>
     </div>
 
-<script src="./js/config.js?v=95"></script>
+
+    <div
+      id="modal-avaliacao"
+      class="modal-avaliacao-overlay"
+      style="display: none;"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-modal-avaliacao"
+    >
+      <div class="modal-avaliacao-card">
+        <div class="modal-avaliacao-topo">
+          <div>
+            <span class="modal-avaliacao-kicker">
+              Sua experi&ecirc;ncia
+            </span>
+
+            <h2 id="titulo-modal-avaliacao">
+              Avaliar atendimento
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            class="btn-fechar-avaliacao"
+            onclick="fecharModalAvaliacao()"
+            aria-label="Fechar"
+          >
+            &times;
+          </button>
+        </div>
+
+        <p class="modal-avaliacao-descricao">
+          Como foi seu atendimento? Escolha uma nota de 1 a 5.
+        </p>
+
+        <div
+          class="notas-avaliacao"
+          id="notas-avaliacao"
+          role="group"
+          aria-label="Nota do atendimento"
+        >
+          <button type="button" onclick="selecionarNotaAvaliacao(1, this)">1</button>
+          <button type="button" onclick="selecionarNotaAvaliacao(2, this)">2</button>
+          <button type="button" onclick="selecionarNotaAvaliacao(3, this)">3</button>
+          <button type="button" onclick="selecionarNotaAvaliacao(4, this)">4</button>
+          <button type="button" onclick="selecionarNotaAvaliacao(5, this)">5</button>
+        </div>
+
+        <label
+          for="comentario-avaliacao"
+          class="label-avaliacao"
+        >
+          Coment&aacute;rio
+          <span>opcional</span>
+        </label>
+
+        <textarea
+          id="comentario-avaliacao"
+          class="textarea-avaliacao"
+          maxlength="1000"
+          rows="4"
+          placeholder="Conte brevemente como foi sua experi&ecirc;ncia."
+        ></textarea>
+
+        <div
+          id="mensagem-avaliacao"
+          class="mensagem-avaliacao"
+          aria-live="polite"
+        ></div>
+
+        <div class="acoes-avaliacao">
+          <button
+            type="button"
+            class="btn-secundario-avaliacao"
+            onclick="fecharModalAvaliacao()"
+          >
+            Agora n&atilde;o
+          </button>
+
+          <button
+            type="button"
+            id="btn-enviar-avaliacao"
+            class="btn-enviar-avaliacao"
+            onclick="enviarAvaliacaoCliente()"
+            disabled
+          >
+            Enviar avalia&ccedil;&atilde;o
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=95"></script>
-    <script src="./js/meus-agendamentos.js?v=100"></script>
+    <script src="./js/meus-agendamentos.js?v=102"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
   </body>

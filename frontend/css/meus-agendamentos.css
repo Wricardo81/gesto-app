@@ -1270,3 +1270,233 @@ body {
 .modal-reagendamento-card:focus-within {
     border-color: rgba(100, 255, 218, 0.25);
 }
+
+
+/* AVALIACAO POS-ATENDIMENTO 1.0 */
+
+.btn-avaliar-atendimento {
+    min-height: 39px;
+    padding: 9px 13px;
+    border: 1px solid rgba(245, 158, 11, 0.38);
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.10);
+    color: #ffd98a;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.btn-avaliar-atendimento:hover {
+    transform: translateY(-1px);
+    border-color: rgba(245, 158, 11, 0.65);
+    background: rgba(245, 158, 11, 0.16);
+}
+
+.avaliacao-realizada {
+    min-height: 39px;
+    padding: 9px 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.08);
+    color: #8af5a8;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.modal-avaliacao-aberto {
+    overflow: hidden;
+}
+
+.modal-avaliacao-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(12px);
+}
+
+.modal-avaliacao-card {
+    width: min(100%, 520px);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 22px;
+    border: 1px solid rgba(100, 255, 218, 0.18);
+    border-radius: 24px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 23, 42, 0.98),
+            rgba(2, 6, 23, 0.98)
+        );
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.52);
+}
+
+.modal-avaliacao-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.modal-avaliacao-kicker {
+    display: block;
+    margin-bottom: 5px;
+    color: #64ffda;
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.modal-avaliacao-topo h2 {
+    margin: 0;
+    color: #f8fafc;
+    font-size: 1.25rem;
+}
+
+.btn-fechar-avaliacao {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    flex: 0 0 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #f8fafc;
+    font-size: 1.4rem;
+}
+
+.modal-avaliacao-descricao {
+    margin: 16px 0 14px;
+    color: #a9b5c7;
+    line-height: 1.55;
+}
+
+.notas-avaliacao {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.notas-avaliacao button {
+    min-height: 46px;
+    padding: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #e5e7eb;
+}
+
+.notas-avaliacao button:hover,
+.notas-avaliacao button.selecionada {
+    border-color: rgba(245, 158, 11, 0.72);
+    background: rgba(245, 158, 11, 0.16);
+    color: #ffd98a;
+}
+
+.label-avaliacao {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 7px;
+    color: #e5e7eb;
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.label-avaliacao span {
+    color: #7f8da3;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.textarea-avaliacao {
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    padding: 12px 13px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 14px;
+    outline: none;
+    background: rgba(2, 6, 23, 0.56);
+    color: #f8fafc;
+    font: inherit;
+    line-height: 1.5;
+}
+
+.textarea-avaliacao:focus {
+    border-color: rgba(100, 255, 218, 0.58);
+    box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.08);
+}
+
+.mensagem-avaliacao {
+    min-height: 20px;
+    margin-top: 9px;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+.mensagem-avaliacao.erro {
+    color: #fca5a5;
+}
+
+.acoes-avaliacao {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.btn-secundario-avaliacao,
+.btn-enviar-avaliacao {
+    min-height: 42px;
+    padding: 10px 14px;
+    border-radius: 12px;
+}
+
+.btn-secundario-avaliacao {
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(255, 255, 255, 0.04);
+    color: #dce5ef;
+}
+
+.btn-enviar-avaliacao {
+    border: 1px solid rgba(100, 255, 218, 0.38);
+    background: rgba(100, 255, 218, 0.13);
+    color: #8fffe3;
+}
+
+@media (max-width: 480px) {
+    .btn-avaliar-atendimento,
+    .avaliacao-realizada {
+        width: 100%;
+    }
+
+    .modal-avaliacao-overlay {
+        padding: 12px;
+    }
+
+    .modal-avaliacao-card {
+        padding: 18px;
+        border-radius: 20px;
+    }
+
+    .acoes-avaliacao {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .btn-secundario-avaliacao,
+    .btn-enviar-avaliacao {
+        width: 100%;
+    }
+}

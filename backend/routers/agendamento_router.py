@@ -185,6 +185,23 @@ def confirmar_agendamento(
 # 3. FUNÇÃO AUXILIAR: SERIALIZAR AGENDAMENTO
 # ==========================================
 
+def serializar_avaliacao_atendimento_publica(
+    avaliacao: models.AvaliacaoAtendimento | None,
+) -> dict | None:
+    if not avaliacao:
+        return None
+
+    return {
+        "nota": avaliacao.nota,
+        "comentario": avaliacao.comentario,
+        "criado_em": (
+            avaliacao.criado_em.isoformat()
+            if avaliacao.criado_em
+            else None
+        ),
+    }
+
+
 def serializar_agendamento_publico(
     agendamento: models.Agendamento,
 ) -> dict:
@@ -1583,6 +1600,32 @@ def listar_agendamentos_cliente_publico(
         ) == telefone_normalizado
     ]
 
+    ids_agendamentos = [
+        agendamento.id
+        for agendamento in agendamentos_cliente
+    ]
+
+    avaliacoes = []
+
+    if ids_agendamentos:
+        avaliacoes = (
+            db.query(models.AvaliacaoAtendimento)
+            .filter(
+                models.AvaliacaoAtendimento.barbearia_slug
+                == tenant_slug,
+
+                models.AvaliacaoAtendimento.agendamento_id.in_(
+                    ids_agendamentos
+                ),
+            )
+            .all()
+        )
+
+    avaliacoes_por_agendamento = {
+        avaliacao.agendamento_id: avaliacao
+        for avaliacao in avaliacoes
+    }
+
     return {
         "telefone": telefone_normalizado,
         "limite_cancelamento_horas": limite_cancelamento_horas,
@@ -1597,6 +1640,20 @@ def listar_agendamentos_cliente_publico(
                 **calcular_permissao_reagendamento_cliente(
                     agendamento,
                     limite_cancelamento_horas,
+                ),
+
+                "avaliacao":
+                    serializar_avaliacao_atendimento_publica(
+                        avaliacoes_por_agendamento.get(
+                            agendamento.id
+                        )
+                    ),
+
+                "pode_avaliar": (
+                    (agendamento.status or "confirmado")
+                    == "concluido"
+                    and agendamento.id
+                    not in avaliacoes_por_agendamento
                 ),
             }
             for agendamento in agendamentos_cliente
@@ -2110,6 +2167,15 @@ def criar_avaliacao_atendimento_cliente_publico(
 
     if comentario == "":
         comentario = None
+
+    if comentario and len(comentario) > 1000:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "O comentario deve ter no maximo "
+                "1000 caracteres."
+            ),
+        )
 
     avaliacao = models.AvaliacaoAtendimento(
         barbearia_slug=tenant_slug,

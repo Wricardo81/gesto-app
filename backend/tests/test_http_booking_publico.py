@@ -45,6 +45,11 @@ def ambiente_booking_publico(
             checkfirst=True,
         )
 
+    models.AvaliacaoAtendimento.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+
     Session = sessionmaker(
         bind=engine,
         autocommit=False,

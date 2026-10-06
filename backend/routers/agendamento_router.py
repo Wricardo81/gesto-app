@@ -1558,6 +1558,122 @@ def obter_historico_cliente_admin(
         ],
     }
 
+
+# ==========================================
+# AVALIACOES - RESUMO ADMIN
+# ==========================================
+
+@router.get(
+    "/api/{tenant_slug}/admin/avaliacoes/resumo"
+)
+def obter_resumo_avaliacoes_admin(
+    tenant_slug: str,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    papel_operacional = str(
+        contexto_usuario.get("papel")
+        or ""
+    ).strip().lower()
+
+    permissoes = (
+        contexto_usuario.get("permissoes")
+        or []
+    )
+
+    acesso_total = (
+        papel_operacional == "gestor"
+        or "*" in permissoes
+    )
+
+    if not acesso_total:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "visualizar o resumo de satisfacao."
+            ),
+        )
+
+    avaliacoes = (
+        db.query(models.AvaliacaoAtendimento)
+        .filter(
+            models.AvaliacaoAtendimento.barbearia_slug
+            == tenant_slug
+        )
+        .order_by(
+            models.AvaliacaoAtendimento.criado_em.desc(),
+            models.AvaliacaoAtendimento.id.desc(),
+        )
+        .all()
+    )
+
+    total = len(avaliacoes)
+
+    soma_notas = sum(
+        int(avaliacao.nota or 0)
+        for avaliacao in avaliacoes
+    )
+
+    media = (
+        round(soma_notas / total, 2)
+        if total
+        else 0
+    )
+
+    distribuicao = {
+        str(nota): 0
+        for nota in range(1, 6)
+    }
+
+    for avaliacao in avaliacoes:
+        nota = int(avaliacao.nota or 0)
+
+        if 1 <= nota <= 5:
+            distribuicao[str(nota)] += 1
+
+    comentarios_recentes = []
+
+    for avaliacao in avaliacoes:
+        comentario = str(
+            avaliacao.comentario or ""
+        ).strip()
+
+        if not comentario:
+            continue
+
+        comentarios_recentes.append(
+            {
+                "id": avaliacao.id,
+                "agendamento_id":
+                    avaliacao.agendamento_id,
+                "nota": avaliacao.nota,
+                "comentario": comentario,
+                "criado_em": (
+                    avaliacao.criado_em.isoformat()
+                    if avaliacao.criado_em
+                    else None
+                ),
+            }
+        )
+
+        if len(comentarios_recentes) >= 5:
+            break
+
+    return {
+        "total_avaliacoes": total,
+        "nota_media": media,
+        "distribuicao": distribuicao,
+        "comentarios_recentes":
+            comentarios_recentes,
+    }
+
+
 @router.get("/api/{tenant_slug}/agendamentos/publico")
 def listar_agendamentos_cliente_publico(
     tenant_slug: str,

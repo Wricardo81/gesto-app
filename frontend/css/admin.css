@@ -19726,3 +19726,212 @@ and (
         grid-template-columns: 1fr;
     }
 }
+
+
+/* SATISFACAO ADMIN V1 */
+
+.satisfacao-admin-card {
+    margin-top: 16px;
+    padding: 20px;
+    border: 1px solid rgba(100, 255, 218, 0.16);
+    border-radius: 22px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 23, 42, 0.82),
+            rgba(2, 6, 23, 0.78)
+        );
+}
+
+.satisfacao-admin-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.satisfacao-admin-topo span {
+    display: block;
+    margin-bottom: 4px;
+    color: #64ffda;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.satisfacao-admin-topo h3 {
+    margin: 0;
+    color: #f8fafc;
+}
+
+.satisfacao-admin-topo small {
+    color: #8892b0;
+    font-size: 0.78rem;
+}
+
+.satisfacao-admin-resumo {
+    display: grid;
+    grid-template-columns:
+        minmax(130px, 0.7fr)
+        minmax(130px, 0.7fr)
+        minmax(260px, 1.6fr);
+    gap: 12px;
+}
+
+.satisfacao-admin-media,
+.satisfacao-admin-total,
+.satisfacao-admin-distribuicao {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.satisfacao-admin-media span,
+.satisfacao-admin-total span {
+    display: block;
+    margin-bottom: 7px;
+    color: #9aa7b8;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+.satisfacao-admin-media strong,
+.satisfacao-admin-total strong {
+    display: inline-block;
+    color: #f8fafc;
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.satisfacao-admin-media small {
+    margin-left: 4px;
+    color: #8892b0;
+}
+
+.satisfacao-admin-distribuicao {
+    display: grid;
+    gap: 7px;
+}
+
+.satisfacao-admin-linha {
+    display: grid;
+    grid-template-columns: 18px 1fr 28px;
+    align-items: center;
+    gap: 8px;
+}
+
+.satisfacao-admin-nota,
+.satisfacao-admin-linha strong {
+    color: #cbd5e1;
+    font-size: 0.75rem;
+}
+
+.satisfacao-admin-linha strong {
+    text-align: right;
+}
+
+.satisfacao-admin-barra {
+    height: 7px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.satisfacao-admin-barra i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(100, 255, 218, 0.55),
+            rgba(100, 255, 218, 0.95)
+        );
+}
+
+.satisfacao-admin-comentarios {
+    margin-top: 14px;
+}
+
+.satisfacao-admin-comentarios-topo {
+    margin-bottom: 8px;
+    color: #dce5ef;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.satisfacao-admin-comentarios-lista {
+    display: grid;
+    gap: 8px;
+}
+
+.satisfacao-admin-comentario {
+    padding: 12px 13px;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.satisfacao-admin-comentario > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.satisfacao-admin-comentario strong {
+    color: #64ffda;
+    font-size: 0.76rem;
+}
+
+.satisfacao-admin-comentario span {
+    color: #7f8da3;
+    font-size: 0.72rem;
+}
+
+.satisfacao-admin-comentario p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.satisfacao-admin-vazio {
+    margin: 0;
+    padding: 12px 13px;
+    border: 1px dashed rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    color: #7f8da3;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 900px) {
+    .satisfacao-admin-resumo {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .satisfacao-admin-distribuicao {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .satisfacao-admin-card {
+        padding: 16px;
+    }
+
+    .satisfacao-admin-topo {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .satisfacao-admin-resumo {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}

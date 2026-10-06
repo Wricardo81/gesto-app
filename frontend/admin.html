@@ -7,7 +7,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/admin.css?v=163">
+    <link rel="stylesheet" href="./css/admin.css?v=164">
     <link rel="stylesheet" href="./css/pwa.css?v=4">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -694,6 +694,64 @@
                     <p id="dashboard-insight-texto">Carregue os agendamentos para receber uma leitura r&aacute;pida da opera&ccedil;&atilde;o.</p>
                 </div>
             </section>
+
+            <section
+                id="painel-satisfacao-admin"
+                class="satisfacao-admin-card"
+                aria-label="Satisfacao dos clientes"
+            >
+                <div class="satisfacao-admin-topo">
+                    <div>
+                        <span>Satisfa&ccedil;&atilde;o</span>
+                        <h3>Experi&ecirc;ncia dos clientes</h3>
+                    </div>
+
+                    <small id="satisfacao-admin-status">
+                        Carregando avalia&ccedil;&otilde;es...
+                    </small>
+                </div>
+
+                <div class="satisfacao-admin-resumo">
+                    <div class="satisfacao-admin-media">
+                        <span>Nota m&eacute;dia</span>
+
+                        <strong id="satisfacao-admin-media">
+                            0,0
+                        </strong>
+
+                        <small>de 5</small>
+                    </div>
+
+                    <div class="satisfacao-admin-total">
+                        <span>Total de avalia&ccedil;&otilde;es</span>
+
+                        <strong id="satisfacao-admin-total">
+                            0
+                        </strong>
+                    </div>
+
+                    <div
+                        class="satisfacao-admin-distribuicao"
+                        id="satisfacao-admin-distribuicao"
+                    ></div>
+                </div>
+
+                <div class="satisfacao-admin-comentarios">
+                    <div class="satisfacao-admin-comentarios-topo">
+                        <span>Coment&aacute;rios recentes</span>
+                    </div>
+
+                    <div
+                        id="satisfacao-admin-comentarios"
+                        class="satisfacao-admin-comentarios-lista"
+                    >
+                        <p class="satisfacao-admin-vazio">
+                            Nenhum coment&aacute;rio recebido ainda.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
 
             <div class="dashboard-grid dashboard-grid-pro">
 
@@ -2881,7 +2939,7 @@
         </div>
     </div>
 
-    <script src="./js/admin.js?v=179"></script>
+    <script src="./js/admin.js?v=180"></script>
         <script src="./js/pwa.js?v=8"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

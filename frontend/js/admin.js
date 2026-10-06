@@ -2014,6 +2014,221 @@ function atualizarIndicadorPerfilAdmin() {
   indicador.textContent = `Perfil: ${papel} \u00b7 ${resumo}`;
 }
 
+
+function escaparHtmlSatisfacaoAdmin(valor) {
+    return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+function renderizarDistribuicaoSatisfacaoAdmin(
+    distribuicao,
+    total
+) {
+    const container = document.getElementById(
+        "satisfacao-admin-distribuicao"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    const linhas = [];
+
+    for (let nota = 5; nota >= 1; nota -= 1) {
+        const quantidade = Number(
+            distribuicao?.[String(nota)] || 0
+        );
+
+        const percentual = total > 0
+            ? Math.round(
+                (quantidade / total) * 100
+            )
+            : 0;
+
+        linhas.push(`
+            <div class="satisfacao-admin-linha">
+                <span class="satisfacao-admin-nota">
+                    ${nota}
+                </span>
+
+                <div class="satisfacao-admin-barra">
+                    <i style="width: ${percentual}%"></i>
+                </div>
+
+                <strong>
+                    ${quantidade}
+                </strong>
+            </div>
+        `);
+    }
+
+    container.innerHTML = linhas.join("");
+}
+
+
+function renderizarComentariosSatisfacaoAdmin(
+    comentarios
+) {
+    const container = document.getElementById(
+        "satisfacao-admin-comentarios"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    if (
+        !Array.isArray(comentarios)
+        || comentarios.length === 0
+    ) {
+        container.innerHTML = `
+            <p class="satisfacao-admin-vazio">
+                Nenhum coment\u00e1rio recebido ainda.
+            </p>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = comentarios
+        .map((item) => {
+            const nota = Number(
+                item?.nota || 0
+            );
+
+            const comentario =
+                escaparHtmlSatisfacaoAdmin(
+                    item?.comentario || ""
+                );
+
+            return `
+                <article class="satisfacao-admin-comentario">
+                    <div>
+                        <strong>${nota}/5</strong>
+
+                        <span>
+                            Atendimento #${Number(
+                                item?.agendamento_id || 0
+                            )}
+                        </span>
+                    </div>
+
+                    <p>${comentario}</p>
+                </article>
+            `;
+        })
+        .join("");
+}
+
+
+async function carregarResumoSatisfacaoAdmin() {
+    const painel = document.getElementById(
+        "painel-satisfacao-admin"
+    );
+
+    if (!painel) {
+        return;
+    }
+
+    if (
+        typeof usuarioAdminEhGestor === "function"
+        && !usuarioAdminEhGestor()
+    ) {
+        painel.hidden = true;
+        return;
+    }
+
+    painel.hidden = false;
+
+    const status = document.getElementById(
+        "satisfacao-admin-status"
+    );
+
+    const media = document.getElementById(
+        "satisfacao-admin-media"
+    );
+
+    const total = document.getElementById(
+        "satisfacao-admin-total"
+    );
+
+    if (status) {
+        status.textContent =
+            "Carregando avalia\u00e7\u00f5es...";
+    }
+
+    try {
+        const resposta = await apiRequest(
+            `/api/${tenantSlugLogado}/admin/avaliacoes/resumo`,
+            {
+                auth: true,
+            }
+        );
+
+        const totalAvaliacoes = Number(
+            resposta?.total_avaliacoes || 0
+        );
+
+        const notaMedia = Number(
+            resposta?.nota_media || 0
+        );
+
+        if (media) {
+            media.textContent = (
+                totalAvaliacoes > 0
+                    ? notaMedia.toLocaleString(
+                        "pt-BR",
+                        {
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 2,
+                        }
+                    )
+                    : "0,0"
+            );
+        }
+
+        if (total) {
+            total.textContent = String(
+                totalAvaliacoes
+            );
+        }
+
+        renderizarDistribuicaoSatisfacaoAdmin(
+            resposta?.distribuicao || {},
+            totalAvaliacoes
+        );
+
+        renderizarComentariosSatisfacaoAdmin(
+            resposta?.comentarios_recentes || []
+        );
+
+        if (status) {
+            status.textContent = (
+                totalAvaliacoes > 0
+                    ? "Atualizado com avalia\u00e7\u00f5es reais."
+                    : "Ainda sem avalia\u00e7\u00f5es."
+            );
+        }
+    }
+    catch (erro) {
+        console.warn(
+            "Nao foi possivel carregar satisfacao:",
+            erro
+        );
+
+        if (status) {
+            status.textContent =
+                "N\u00e3o foi poss\u00edvel carregar agora.";
+        }
+    }
+}
+
+
 function atualizarInsightDashboardAdmin(totalHoje, receitaHoje, concluidosHoje, proximoHorario) {
     const titulo = document.getElementById("dashboard-insight-titulo");
     const texto = document.getElementById("dashboard-insight-texto");
@@ -8174,6 +8389,14 @@ function atualizarResumoRevenueRecoveryAdmin(
     };
 
     atualizarPainelRevenueRecoveryAdmin();
+        Promise.resolve(
+            carregarResumoSatisfacaoAdmin()
+        ).catch((erro) => {
+            console.warn(
+                "Nao foi possivel atualizar satisfacao:",
+                erro
+            );
+        });
 }
 
 

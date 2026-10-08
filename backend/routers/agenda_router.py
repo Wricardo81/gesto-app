@@ -357,6 +357,10 @@ def calcular_resumo_agenda(
     confirmados_cliente = 0
     aguardando_confirmacao_cliente = 0
 
+    solicitacoes_confirmacao = 0
+    confirmacoes_apos_solicitacao = 0
+    aguardando_apos_solicitacao = 0
+
     faturamento_previsto = 0.0
     faturamento_concluido = 0.0
 
@@ -373,6 +377,14 @@ def calcular_resumo_agenda(
             else:
                 aguardando_confirmacao_cliente += 1
 
+            if agendamento.confirmacao_solicitada_em:
+                solicitacoes_confirmacao += 1
+
+                if agendamento.confirmado_cliente_em:
+                    confirmacoes_apos_solicitacao += 1
+                else:
+                    aguardando_apos_solicitacao += 1
+
         elif status == "concluido":
             concluidos += 1
             faturamento_concluido += valor
@@ -383,6 +395,19 @@ def calcular_resumo_agenda(
         elif status == "faltou":
             faltas += 1
 
+    taxa_confirmacao_apos_solicitacao = (
+        round(
+            (
+                confirmacoes_apos_solicitacao
+                / solicitacoes_confirmacao
+            )
+            * 100,
+            1,
+        )
+        if solicitacoes_confirmacao
+        else 0.0
+    )
+
     return {
         "total_agendamentos": total,
         "confirmados": confirmados,
@@ -392,6 +417,16 @@ def calcular_resumo_agenda(
         "confirmados_cliente": confirmados_cliente,
         "aguardando_confirmacao_cliente": (
             aguardando_confirmacao_cliente
+        ),
+        "solicitacoes_confirmacao": solicitacoes_confirmacao,
+        "confirmacoes_apos_solicitacao": (
+            confirmacoes_apos_solicitacao
+        ),
+        "aguardando_apos_solicitacao": (
+            aguardando_apos_solicitacao
+        ),
+        "taxa_confirmacao_apos_solicitacao": (
+            taxa_confirmacao_apos_solicitacao
         ),
         "faturamento_previsto": (
             faturamento_previsto

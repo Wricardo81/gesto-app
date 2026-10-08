@@ -2797,8 +2797,26 @@
                     onclick="alternarCaixaSuporteAdmin()"
                     aria-label="Abrir suporte"
                 >
-                    💬
-                </button>
+                    <svg
+                        class="icone-suporte-admin"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M4 13v-1a8 8 0 0 1 16 0v1"
+                        ></path>
+                        <path
+                            d="M4 13a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2z"
+                        ></path>
+                        <path
+                            d="M20 13a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"
+                        ></path>
+                        <path
+                            d="M17 18c0 1.1-.9 2-2 2h-3"
+                        ></path>
+                    </svg>
+</button>
 
                 <div id="suporte-admin-caixa" class="suporte-admin-caixa" style="display: none;">
                     <div class="suporte-admin-topo">
@@ -2861,9 +2879,27 @@
                     onclick="alternarCaixaAvisosAdmin()"
                     aria-label="Abrir avisos"
                 >
-                    <span aria-hidden="true">i</span>
-                    <span id="avisos-admin-contador">0</span>
-                </button>
+                    <svg
+                        class="icone-comunicados-admin"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"
+                        ></path>
+                        <path
+                            d="M10 21h4"
+                        ></path>
+                    </svg>
+
+                    <span
+                        id="avisos-admin-contador"
+                        aria-label="0 comunicados ativos"
+                    >
+                        0
+                    </span>
+</button>
 
     <div id="avisos-admin-caixa" class="avisos-admin-caixa" style="display: none;">
         <div class="avisos-admin-topo">

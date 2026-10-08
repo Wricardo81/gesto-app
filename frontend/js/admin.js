@@ -3356,13 +3356,135 @@ window.alternarCaixaSuporteAdmin = alternarCaixaSuporteAdmin;
 window.abrirSuporteWhatsAppAdmin = abrirSuporteWhatsAppAdmin;
 
 
+function traduzirPrioridadeAvisoAdmin(prioridade) {
+    const mapa = {
+        normal: "Normal",
+        alta: "Alta",
+        critica: "Critica",
+    };
+
+    return mapa[prioridade] || "Normal";
+}
+
+
+function traduzirSegmentacaoAvisoAdmin(segmentacao) {
+    const mapa = {
+        sem_segmentacao: "Operacional",
+        produto: "Produto e novidades",
+    };
+
+    return mapa[segmentacao] || "Operacional";
+}
+
+
+function formatarDataComunicacaoAdmin(valor) {
+    if (!valor) {
+        return "";
+    }
+
+    const data = new Date(valor);
+
+    if (Number.isNaN(data.getTime())) {
+        return "";
+    }
+
+    return data.toLocaleDateString(
+        "pt-BR",
+        {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        }
+    );
+}
+
+
+function obterClassePrioridadeAvisoAdmin(prioridade) {
+    const valor = String(
+        prioridade || "normal"
+    )
+        .trim()
+        .toLowerCase();
+
+    if (
+        valor === "alta"
+        || valor === "critica"
+    ) {
+        return valor;
+    }
+
+    return "normal";
+}
+
+
 function renderizarCardAvisoAdmin(aviso) {
+    const prioridade = obterClassePrioridadeAvisoAdmin(
+        aviso.prioridade
+    );
+
+    const segmentacao = String(
+        aviso.segmentacao_audiencia
+        || "sem_segmentacao"
+    )
+        .trim()
+        .toLowerCase();
+
+    const dataComunicacao = formatarDataComunicacaoAdmin(
+        aviso.criado_em
+    );
+
     return `
-        <article class="aviso-admin-card tipo-${aviso.tipo}">
+        <article
+            class="aviso-admin-card tipo-${aviso.tipo} prioridade-${prioridade}"
+            data-aviso-id="${aviso.id}"
+            data-prioridade="${prioridade}"
+        >
             <div class="aviso-admin-card-topo">
-                <div>
-                    <strong>${aviso.titulo}</strong>
-                    <p>${aviso.mensagem}</p>
+                <div class="aviso-admin-card-conteudo">
+                    <div class="aviso-admin-card-meta">
+                        <span
+                            class="aviso-admin-prioridade prioridade-${prioridade}"
+                        >
+                            ${traduzirPrioridadeAvisoAdmin(prioridade)}
+                        </span>
+
+                        <span
+                            class="aviso-admin-segmentacao segmentacao-${segmentacao}"
+                        >
+                            ${traduzirSegmentacaoAvisoAdmin(segmentacao)}
+                        </span>
+
+                        ${
+                            aviso.fixado
+                                ? `
+                                    <span class="aviso-admin-fixado">
+                                        Fixado
+                                    </span>
+                                `
+                                : ""
+                        }
+
+                        ${
+                            dataComunicacao
+                                ? `
+                                    <time
+                                        class="aviso-admin-data"
+                                        datetime="${aviso.criado_em}"
+                                    >
+                                        ${dataComunicacao}
+                                    </time>
+                                `
+                                : ""
+                        }
+                    </div>
+
+                    <strong class="aviso-admin-titulo">
+                        ${aviso.titulo}
+                    </strong>
+
+                    <p class="aviso-admin-mensagem">
+                        ${aviso.mensagem}
+                    </p>
                 </div>
 
                 ${
@@ -3372,9 +3494,18 @@ function renderizarCardAvisoAdmin(aviso) {
                                 type="button"
                                 class="btn-dispensar-aviso"
                                 onclick="dispensarAvisoAdmin(${aviso.id})"
-                                title="Fechar aviso"
+                                title="Dispensar comunicado"
+                                aria-label="Dispensar comunicado ${aviso.titulo}"
                             >
-                                ×
+                                <svg
+                                    class="icone-dispensar-aviso"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <path d="M6 6l12 12"></path>
+                                    <path d="M18 6L6 18"></path>
+                                </svg>
                             </button>
                         `
                         : ""
@@ -3418,7 +3549,14 @@ function renderizarAvisosAdmin(avisos) {
 
     if (!avisos.length) {
         flutuante.style.display = "none";
+        caixa.style.display = "none";
+
+        contador.textContent = "0";
+
         banner.style.display = "none";
+        banner.innerHTML = "";
+        lista.innerHTML = "";
+
         return;
     }
 
@@ -3431,6 +3569,11 @@ function renderizarAvisosAdmin(avisos) {
     );
 
     contador.textContent = String(avisos.length);
+
+    contador.setAttribute(
+        "aria-label",
+        `${avisos.length} comunicados ativos`
+    );
 
     flutuante.style.display = "block";
 

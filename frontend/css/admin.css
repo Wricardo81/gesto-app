@@ -21401,3 +21401,475 @@ td:nth-child(6) {
         padding: 8px;
     }
 }
+
+/* =========================================================
+   COMUNICACOES ADMIN 18D.1 - INBOX
+   ========================================================= */
+
+.avisos-admin-caixa {
+    width: min(420px, calc(100vw - 32px));
+    max-height: min(620px, calc(100vh - 120px));
+    padding: 0;
+    overflow: hidden;
+    border:
+        1px solid rgba(100, 255, 218, 0.14);
+    background:
+        linear-gradient(
+            155deg,
+            rgba(10, 25, 47, 0.98),
+            rgba(3, 12, 27, 0.99)
+        );
+}
+
+.avisos-admin-topo {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    align-items: flex-start;
+    margin: 0;
+    padding: 16px 16px 14px;
+    border-bottom:
+        1px solid rgba(136, 146, 176, 0.12);
+    background:
+        rgba(10, 25, 47, 0.96);
+    backdrop-filter: blur(16px);
+}
+
+.avisos-admin-topo strong {
+    font-size: 15px;
+    color: var(--texto-principal);
+}
+
+.avisos-admin-topo p {
+    margin-top: 3px;
+    line-height: 1.4;
+}
+
+.avisos-admin-lista {
+    display: grid;
+    gap: 10px;
+    max-height:
+        min(520px, calc(100vh - 210px));
+    padding: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.aviso-admin-card {
+    position: relative;
+    margin: 0;
+    padding: 14px;
+    overflow: hidden;
+    border-radius: 16px;
+    border:
+        1px solid rgba(136, 146, 176, 0.14);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(17, 34, 59, 0.88),
+            rgba(8, 20, 39, 0.92)
+        );
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.14);
+}
+
+.aviso-admin-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background:
+        rgba(136, 146, 176, 0.45);
+}
+
+.aviso-admin-card.prioridade-alta::before {
+    background: #f59e0b;
+}
+
+.aviso-admin-card.prioridade-critica::before {
+    background: #ef4444;
+}
+
+.aviso-admin-card-conteudo {
+    min-width: 0;
+}
+
+.aviso-admin-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 9px;
+}
+
+.aviso-admin-card-meta > span,
+.aviso-admin-card-meta > time {
+    display: inline-flex;
+    align-items: center;
+    min-height: 23px;
+    margin: 0;
+    padding: 3px 8px;
+    border:
+        1px solid rgba(136, 146, 176, 0.14);
+    border-radius: 999px;
+    background:
+        rgba(136, 146, 176, 0.06);
+    color:
+        rgba(203, 213, 225, 0.82);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.aviso-admin-prioridade.prioridade-alta {
+    border-color:
+        rgba(245, 158, 11, 0.30);
+    background:
+        rgba(245, 158, 11, 0.10);
+    color: #fbbf24;
+}
+
+.aviso-admin-prioridade.prioridade-critica {
+    border-color:
+        rgba(239, 68, 68, 0.32);
+    background:
+        rgba(239, 68, 68, 0.10);
+    color: #fca5a5;
+}
+
+.aviso-admin-segmentacao.segmentacao-produto {
+    border-color:
+        rgba(100, 255, 218, 0.22);
+    background:
+        rgba(100, 255, 218, 0.07);
+    color: #64FFDA;
+}
+
+.aviso-admin-fixado {
+    border-color:
+        rgba(56, 189, 248, 0.25) !important;
+    background:
+        rgba(56, 189, 248, 0.08) !important;
+    color: #7dd3fc !important;
+}
+
+.aviso-admin-data {
+    margin-left: auto !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    padding-right: 0 !important;
+    color:
+        rgba(148, 163, 184, 0.66) !important;
+    font-weight: 700 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+.aviso-admin-titulo {
+    display: block;
+    margin: 0 0 6px;
+    padding-right: 4px;
+    color: var(--texto-principal) !important;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.aviso-admin-mensagem {
+    margin: 0 !important;
+    color:
+        rgba(203, 213, 225, 0.76) !important;
+    font-size: 12px;
+    line-height: 1.55 !important;
+    white-space: pre-wrap;
+}
+
+.btn-dispensar-aviso {
+    flex: 0 0 auto;
+    width: 27px;
+    height: 27px;
+    margin-left: 4px;
+}
+
+.avisos-admin-banner
+.aviso-admin-card {
+    border-color:
+        rgba(100, 255, 218, 0.18);
+}
+
+
+/* Mobile */
+
+@media (max-width: 640px) {
+
+    .avisos-admin-flutuante {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .avisos-admin-caixa {
+        position: fixed;
+        right: 12px;
+        bottom: 82px;
+        left: 12px;
+        width: auto;
+        max-height:
+            min(70dvh, 620px);
+        border-radius: 18px;
+    }
+
+    .avisos-admin-lista {
+        max-height:
+            calc(70dvh - 76px);
+        padding: 10px;
+    }
+
+    .aviso-admin-card {
+        padding: 13px;
+    }
+
+    .aviso-admin-card-meta {
+        align-items: flex-start;
+    }
+
+    .aviso-admin-data {
+        width: 100%;
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+    }
+}
+
+/* =========================================================
+   ADMIN FLOATING ACTIONS - ICONES PROFISSIONAIS
+   ========================================================= */
+
+/* Base compartilhada */
+
+.suporte-admin-botao,
+#avisos-admin-flutuante .avisos-admin-botao {
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease;
+}
+
+
+/* ---------------------------------------------------------
+   SUPORTE
+   --------------------------------------------------------- */
+
+.suporte-admin-botao {
+    width: 52px;
+    height: 52px;
+    border:
+        1px solid rgba(74, 222, 128, 0.34);
+    background:
+        radial-gradient(
+            circle at 34% 26%,
+            rgba(134, 239, 172, 0.30),
+            transparent 40%
+        ),
+        linear-gradient(
+            145deg,
+            #22c55e,
+            #15803d
+        );
+    color: #ffffff;
+    box-shadow:
+        0 14px 34px rgba(22, 163, 74, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.suporte-admin-botao:hover {
+    transform: translateY(-2px) scale(1.035);
+    border-color:
+        rgba(134, 239, 172, 0.56);
+    box-shadow:
+        0 18px 42px rgba(22, 163, 74, 0.36),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.icone-suporte-admin {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* ---------------------------------------------------------
+   COMUNICADOS
+   --------------------------------------------------------- */
+
+#avisos-admin-flutuante
+.avisos-admin-botao {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+
+    border:
+        1px solid rgba(100, 255, 218, 0.34) !important;
+
+    background:
+        radial-gradient(
+            circle at 34% 24%,
+            rgba(100, 255, 218, 0.25),
+            transparent 41%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(12, 42, 61, 0.98),
+            rgba(8, 27, 48, 0.98)
+        ) !important;
+
+    color: #64FFDA !important;
+
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.34),
+        0 0 24px rgba(100, 255, 218, 0.07),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.035) !important;
+}
+
+#avisos-admin-flutuante
+.avisos-admin-botao:hover {
+    transform:
+        translateY(-2px)
+        scale(1.035);
+
+    border-color:
+        rgba(100, 255, 218, 0.60) !important;
+
+    box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.40),
+        0 0 28px rgba(100, 255, 218, 0.12),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+
+.icone-comunicados-admin {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* Impede regras antigas de span de afetarem o SVG */
+
+#avisos-admin-flutuante
+.avisos-admin-botao
+> .icone-comunicados-admin {
+    position: static !important;
+    display: block !important;
+}
+
+
+/* Badge */
+
+#avisos-admin-contador {
+    top: -6px !important;
+    right: -6px !important;
+
+    min-width: 20px !important;
+    height: 20px !important;
+    padding: 0 5px !important;
+
+    border:
+        2px solid #0A192F !important;
+
+    background:
+        #64FFDA !important;
+
+    color:
+        #07111f !important;
+
+    font-size:
+        0.66rem !important;
+
+    font-weight:
+        950 !important;
+}
+
+
+/* ---------------------------------------------------------
+   MOBILE
+   --------------------------------------------------------- */
+
+@media (max-width: 640px) {
+
+    .suporte-admin-botao {
+        width: 50px;
+        height: 50px;
+    }
+
+    .icone-suporte-admin {
+        width: 22px;
+        height: 22px;
+    }
+
+    #avisos-admin-flutuante
+    .avisos-admin-botao {
+        width: 46px !important;
+        height: 46px !important;
+        min-width: 46px !important;
+        max-width: 46px !important;
+        min-height: 46px !important;
+        max-height: 46px !important;
+    }
+
+    .icone-comunicados-admin {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+
+/* Respeita usuarios que reduzem animacoes */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .suporte-admin-botao,
+    #avisos-admin-flutuante
+    .avisos-admin-botao {
+        transition: none;
+    }
+}
+
+
+/* =========================================================
+   COMUNICADO ADMIN - ICONE DISPENSAR SVG
+   ========================================================= */
+
+.btn-dispensar-aviso {
+    display: grid;
+    place-items: center;
+    padding: 0;
+}
+
+.icone-dispensar-aviso {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.btn-dispensar-aviso:hover
+.icone-dispensar-aviso {
+    transform: scale(1.06);
+}

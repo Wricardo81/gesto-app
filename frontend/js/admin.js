@@ -13035,6 +13035,101 @@ function renderizarAcoesAgendaVisual(evento) {
 }
 
 
+const JANELA_ATENCAO_CONFIRMACAO_MINUTOS = 180;
+
+
+function obterMinutosHorarioAgendaAdmin(horario) {
+    const partes = String(horario || "")
+        .trim()
+        .split(":");
+
+    if (partes.length < 2) {
+        return null;
+    }
+
+    const horas = Number(partes[0]);
+    const minutos = Number(partes[1]);
+
+    if (
+        !Number.isInteger(horas)
+        || !Number.isInteger(minutos)
+        || horas < 0
+        || horas > 23
+        || minutos < 0
+        || minutos > 59
+    ) {
+        return null;
+    }
+
+    return horas * 60 + minutos;
+}
+
+
+function obterRiscoConfirmacaoAgendaAdmin(
+    evento,
+    agora = new Date()
+) {
+    const status = String(
+        evento?.status || "confirmado"
+    ).toLowerCase();
+
+    if (status !== "confirmado") {
+        return null;
+    }
+
+    if (evento?.confirmado_cliente_em) {
+        return null;
+    }
+
+    const dataEvento = String(
+        evento?.data || ""
+    ).slice(0, 10);
+
+    const hoje = [
+        agora.getFullYear(),
+        String(
+            agora.getMonth() + 1
+        ).padStart(2, "0"),
+        String(
+            agora.getDate()
+        ).padStart(2, "0"),
+    ].join("-");
+
+    if (dataEvento !== hoje) {
+        return null;
+    }
+
+    const minutosEvento =
+        obterMinutosHorarioAgendaAdmin(
+            evento?.horario
+        );
+
+    if (minutosEvento === null) {
+        return null;
+    }
+
+    const minutosAgora =
+        agora.getHours() * 60
+        + agora.getMinutes();
+
+    const faltamMinutos =
+        minutosEvento - minutosAgora;
+
+    if (
+        faltamMinutos < 0
+        || faltamMinutos
+            > JANELA_ATENCAO_CONFIRMACAO_MINUTOS
+    ) {
+        return null;
+    }
+
+    return {
+        nivel: "atencao",
+        faltamMinutos,
+    };
+}
+
+
 function renderizarEventoAgendaVisual(evento) {
     if (evento.tipo === "bloqueio") {
         return `
@@ -13079,6 +13174,21 @@ function renderizarEventoAgendaVisual(evento) {
 
     const status = evento.status || "confirmado";
 
+    const riscoConfirmacao =
+        obterRiscoConfirmacaoAgendaAdmin(
+            evento
+        );
+
+    const alertaConfirmacao = (
+        riscoConfirmacao
+            ? `
+                <span class="badge-risco-confirmacao-agenda">
+                    Aten\u00e7\u00e3o: pr\u00f3ximo sem confirma\u00e7\u00e3o
+                </span>
+            `
+            : ""
+    );
+
     const confirmacaoCliente = (
         status === "confirmado"
             ? (
@@ -13099,7 +13209,7 @@ function renderizarEventoAgendaVisual(evento) {
 
 
     return `
-        <article class="agenda-evento-card agendamento">
+        <article class="agenda-evento-card agendamento${riscoConfirmacao ? " risco-confirmacao" : ""}">
             <div class="agenda-evento-topo">
                 <div>
                     <strong>
@@ -13119,6 +13229,7 @@ function renderizarEventoAgendaVisual(evento) {
                     </span>
 
                     ${confirmacaoCliente}
+                    ${alertaConfirmacao}
                 </div>
             </div>
 

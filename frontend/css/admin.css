@@ -21205,3 +21205,39 @@ td:nth-child(6) {
         max-width: none;
     }
 }
+
+/* RISCO DE NAO CONFIRMACAO - FATIA 15C */
+
+#secao-agenda
+.agenda-evento-card.agendamento.risco-confirmacao {
+    border-left-color: #f6c453;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(246, 196, 83, 0.08),
+            rgba(30, 41, 59, 0.82) 34%
+        );
+}
+
+#secao-agenda
+.badge-risco-confirmacao-agenda {
+    display: inline-flex;
+    align-items: center;
+    min-height: 20px;
+    padding: 3px 7px;
+    border: 1px solid rgba(246, 196, 83, 0.34);
+    border-radius: 999px;
+    color: #f6c453;
+    background: rgba(246, 196, 83, 0.09);
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+    #secao-agenda
+    .badge-risco-confirmacao-agenda {
+        white-space: normal;
+    }
+}

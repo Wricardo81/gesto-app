@@ -4921,19 +4921,6 @@ body {
     }
 
 
-    #painel-saas > .btn-menu-saas::before {
-        content:
-            "?";
-
-        margin-right:
-            8px;
-
-        color:
-            #64FFDA;
-
-        font-size:
-            14px;
-    }
 
 
     #painel-saas > .saas-tabs {
@@ -9458,5 +9445,394 @@ select:focus {
     #modal-audiencia-consentimento-saas
     .modal-audiencia-consentimento {
         max-height: calc(100dvh - 28px);
+    }
+}
+
+/* =========================================================
+   COMUNICACAO 18C.1 - PRIORIDADE E AUDIENCIA
+   ========================================================= */
+
+#secao-saas-avisos
+.form-aviso-saas select {
+    width: 100%;
+    padding: 11px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--texto-principal);
+    font-family: inherit;
+}
+
+#secao-saas-avisos
+.form-aviso-saas select:focus {
+    outline: none;
+    border-color: var(--cor-foco);
+}
+
+#secao-saas-avisos
+.aviso-saas-meta-item.prioridade-alta {
+    border-color: rgba(245, 158, 11, 0.25);
+    background: rgba(245, 158, 11, 0.10);
+    color: #fbbf24;
+}
+
+#secao-saas-avisos
+.aviso-saas-meta-item.prioridade-critica {
+    border-color: rgba(239, 68, 68, 0.28);
+    background: rgba(239, 68, 68, 0.11);
+    color: #fca5a5;
+}
+
+#secao-saas-avisos
+.aviso-saas-meta-item.segmentacao-produto {
+    border-color: rgba(100, 255, 218, 0.22);
+    background: rgba(100, 255, 218, 0.08);
+    color: var(--cor-foco);
+}
+
+#secao-saas-avisos
+.aviso-saas-meta-item.segmentacao-sem_segmentacao {
+    border-color: rgba(136, 146, 176, 0.16);
+}
+
+@media (max-width: 560px) {
+    #secao-saas-avisos
+    .grid-modal-saas {
+        grid-template-columns: 1fr;
+    }
+
+    #secao-saas-avisos
+    .aviso-saas-meta {
+        align-items: flex-start;
+    }
+
+    #secao-saas-avisos
+    .aviso-saas-meta span {
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+/* =========================================================
+   DASHBOARD SAAS V3 - HIERARQUIA VISUAL
+   Visao geral organizada em fluxo operacional
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   CONTAINER PRINCIPAL
+   Neutraliza os grids antigos concorrentes.
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    width: 100%;
+    margin: 0;
+}
+
+
+/* ---------------------------------------------------------
+   RESUMO EXECUTIVO
+   4 KPIs principais em uma linha no desktop.
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .card-metrica-saas {
+    grid-column: span 3;
+    min-width: 0;
+    min-height: 112px;
+    margin: 0;
+    padding: 16px;
+}
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .card-metrica-saas strong {
+    font-size: clamp(1.45rem, 2vw, 2rem);
+    line-height: 1.05;
+}
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .card-metrica-saas small {
+    display: block;
+    margin-top: 7px;
+    line-height: 1.4;
+}
+
+
+/* ---------------------------------------------------------
+   EXPORTACOES
+   Barra utilitaria compacta e separada das metricas.
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .acoes-relatorios-saas {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 3px 0 8px;
+}
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .acoes-relatorios-saas button {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+
+/* ---------------------------------------------------------
+   TITULO DO BLOCO DE DESEMPENHO
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .saas-v2-bloco-titulo-detalhes {
+    grid-column: 1 / -1;
+    margin: 12px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(148, 163, 184, 0.10);
+}
+
+
+/* ---------------------------------------------------------
+   DESEMPENHO
+   Remove visualmente Total/Ativas, pois ja existem no topo.
+   Restam 6 indicadores realmente complementares.
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.metricas-dashboard-saas {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+}
+
+#secao-saas-dashboard
+.metricas-dashboard-saas
+> .metrica-saas-card:nth-child(1),
+
+#secao-saas-dashboard
+.metricas-dashboard-saas
+> .metrica-saas-card:nth-child(2) {
+    display: none;
+}
+
+#secao-saas-dashboard
+.metricas-dashboard-saas
+> .metrica-saas-card {
+    min-width: 0;
+    min-height: 96px;
+    margin: 0;
+    padding: 15px 16px;
+    border-radius: 14px;
+}
+
+#secao-saas-dashboard
+.metricas-dashboard-saas
+> .metrica-saas-card strong {
+    font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+    line-height: 1.1;
+}
+
+
+/* ---------------------------------------------------------
+   RESUMO POR EMPRESA
+   Sempre ocupa a largura completa.
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .painel-tabela-saas {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    margin: 8px 0 0;
+    overflow: hidden;
+}
+
+
+/* ---------------------------------------------------------
+   ALERTAS + RANKING
+   Dois paineis equilibrados no desktop.
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.dashboard-saas-v2-resumo
+> .grid-operacional-saas {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow: visible;
+}
+
+#secao-saas-dashboard
+.grid-operacional-saas
+> .painel-operacional-saas {
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+
+/* ---------------------------------------------------------
+   TITULOS
+   Mantem alinhamento e respiracao coerentes.
+   --------------------------------------------------------- */
+
+#secao-saas-dashboard
+.saas-v2-bloco-titulo {
+    margin-bottom: 12px;
+}
+
+#secao-saas-dashboard
+.painel-tabela-topo-saas {
+    margin-bottom: 14px;
+}
+
+
+/* ---------------------------------------------------------
+   TABLET
+   --------------------------------------------------------- */
+
+@media (max-width: 1050px) {
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .card-metrica-saas {
+        grid-column: span 6;
+    }
+
+    #secao-saas-dashboard
+    .metricas-dashboard-saas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .grid-operacional-saas {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   MOBILE
+   Fluxo vertical real, sem grids herdados.
+   --------------------------------------------------------- */
+
+@media (max-width: 720px) {
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .card-metrica-saas,
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .acoes-relatorios-saas,
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .saas-v2-bloco-titulo-detalhes,
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .metricas-dashboard-saas,
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .painel-tabela-saas,
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .grid-operacional-saas {
+        grid-column: 1 / -1;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .card-metrica-saas {
+        min-height: 0;
+        padding: 14px;
+    }
+
+    #secao-saas-dashboard
+    .metricas-dashboard-saas {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    #secao-saas-dashboard
+    .metricas-dashboard-saas
+    > .metrica-saas-card {
+        min-height: 0;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .acoes-relatorios-saas {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .acoes-relatorios-saas button {
+        width: 100%;
+        max-width: none;
+    }
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .grid-operacional-saas {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    #secao-saas-dashboard
+    .painel-operacional-saas {
+        padding: 15px;
+        border-radius: 16px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   MOBILE ESTREITO
+   Exportacoes passam para uma coluna.
+   --------------------------------------------------------- */
+
+@media (max-width: 460px) {
+
+    #secao-saas-dashboard
+    .dashboard-saas-v2-resumo
+    > .acoes-relatorios-saas {
+        grid-template-columns: 1fr;
     }
 }

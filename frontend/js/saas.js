@@ -1287,6 +1287,27 @@ function traduzirTipoAvisoSaas(tipo) {
 }
 
 
+function traduzirPrioridadeAvisoSaas(prioridade) {
+    const mapa = {
+        normal: "Prioridade normal",
+        alta: "Prioridade alta",
+        critica: "Prioridade critica",
+    };
+
+    return mapa[prioridade] || "Prioridade normal";
+}
+
+
+function traduzirSegmentacaoAvisoSaas(segmentacao) {
+    const mapa = {
+        sem_segmentacao: "Operacional",
+        produto: "Produto e novidades",
+    };
+
+    return mapa[segmentacao] || "Operacional";
+}
+
+
 function formatarPeriodoAvisoSaas(aviso) {
     const inicio = formatarDataSaas(aviso.data_inicio);
     const fim = formatarDataSaas(aviso.data_fim);
@@ -1344,6 +1365,23 @@ function renderizarAvisosSaas(avisos) {
                     <p>${aviso.mensagem}</p>
 
                     <div class="aviso-saas-meta">
+                        <span
+                            class="aviso-saas-meta-item prioridade-${aviso.prioridade || "normal"}"
+                        >
+                            ${traduzirPrioridadeAvisoSaas(
+                                aviso.prioridade || "normal"
+                            )}
+                        </span>
+
+                        <span
+                            class="aviso-saas-meta-item segmentacao-${aviso.segmentacao_audiencia || "sem_segmentacao"}"
+                        >
+                            ${traduzirSegmentacaoAvisoSaas(
+                                aviso.segmentacao_audiencia
+                                || "sem_segmentacao"
+                            )}
+                        </span>
+
                         <span>
                             ${aviso.global_para_todos ? "Global" : `Tenant: ${aviso.tenant_slug}`}
                         </span>
@@ -1413,6 +1451,14 @@ async function criarAvisoSaas(event) {
 
     const tipo = document.getElementById("aviso-tipo").value;
 
+    const prioridade = document
+        .getElementById("aviso-prioridade")
+        .value;
+
+    const segmentacaoAudiencia = document
+        .getElementById("aviso-segmentacao-audiencia")
+        .value;
+
     const escopo = document.getElementById("aviso-escopo").value;
 
     const tenantSlug = document
@@ -1469,6 +1515,8 @@ async function criarAvisoSaas(event) {
                     titulo,
                     mensagem,
                     tipo,
+                    prioridade,
+                    segmentacao_audiencia: segmentacaoAudiencia,
                     tenant_slug: globalParaTodos ? null : tenantSlug,
                     global_para_todos: globalParaTodos,
                     fixado,

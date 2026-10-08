@@ -1441,3 +1441,109 @@ class MovimentacaoEstoque(Base):
         nullable=False,
         index=True,
     )
+
+# ==========================================
+# AUDIENCIA - ENGENHARIA DE BITS
+# ==========================================
+class AudienciaEngenhariaBits(Base):
+    __tablename__ = "audiencia_engenharia_bits"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "barbearia_id",
+            name="uq_audiencia_engenharia_bits_barbearia",
+        ),
+        CheckConstraint(
+            "status IN ('pendente', 'ativo', 'revogado')",
+            name="ck_audiencia_engenharia_bits_status",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_id = Column(
+        Integer,
+        ForeignKey(
+            "barbearias.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    email = Column(
+        String(320),
+        nullable=True,
+        index=True,
+    )
+
+    whatsapp = Column(
+        String(40),
+        nullable=True,
+        index=True,
+    )
+
+    aceita_email = Column(
+        Boolean,
+        default=False,
+        nullable=False,
+    )
+
+    aceita_whatsapp = Column(
+        Boolean,
+        default=False,
+        nullable=False,
+    )
+
+    aceita_comunicacoes_produto = Column(
+        Boolean,
+        default=False,
+        nullable=False,
+    )
+
+    origem = Column(
+        String(60),
+        default="cadastro_saas",
+        nullable=False,
+        index=True,
+    )
+
+    status = Column(
+        String(20),
+        default="pendente",
+        nullable=False,
+        index=True,
+    )
+
+    consentido_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    revogado_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )
+
+    atualizado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        onupdate=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )

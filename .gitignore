@@ -7,3 +7,5 @@ uploads/
 backend/uploads/
 frontend/uploads/
 .DS_Store
+
+*.log

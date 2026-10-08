@@ -13199,6 +13199,12 @@ function renderizarAgendaVisualDia(dados) {
     document.getElementById("agenda-dia-confirmados").textContent =
         resumo.confirmados || 0;
 
+    document.getElementById("agenda-dia-confirmados-cliente").textContent =
+        resumo.confirmados_cliente || 0;
+
+    document.getElementById("agenda-dia-aguardando-confirmacao").textContent =
+        resumo.aguardando_confirmacao_cliente || 0;
+
     document.getElementById("agenda-dia-concluidos").textContent =
         resumo.concluidos || 0;
 

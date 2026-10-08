@@ -348,6 +348,9 @@ def calcular_resumo_agenda(
     cancelados = 0
     faltas = 0
 
+    confirmados_cliente = 0
+    aguardando_confirmacao_cliente = 0
+
     faturamento_previsto = 0.0
     faturamento_concluido = 0.0
 
@@ -358,6 +361,11 @@ def calcular_resumo_agenda(
         if status == "confirmado":
             confirmados += 1
             faturamento_previsto += valor
+
+            if agendamento.confirmado_cliente_em:
+                confirmados_cliente += 1
+            else:
+                aguardando_confirmacao_cliente += 1
 
         elif status == "concluido":
             concluidos += 1
@@ -375,6 +383,10 @@ def calcular_resumo_agenda(
         "concluidos": concluidos,
         "cancelados": cancelados,
         "faltas": faltas,
+        "confirmados_cliente": confirmados_cliente,
+        "aguardando_confirmacao_cliente": (
+            aguardando_confirmacao_cliente
+        ),
         "faturamento_previsto": (
             faturamento_previsto
             if incluir_financeiro

@@ -1299,6 +1299,173 @@ data-secao="secao-saas-criar"
         </div>
     </div>
 
+    <div
+        id="modal-audiencia-consentimento-saas"
+        class="modal-saas"
+        style="display: none;"
+    >
+        <div
+            class="modal-saas-overlay"
+            onclick="fecharModalAudienciaConsentimentoSaas()"
+        ></div>
+
+        <div class="modal-saas-card modal-audiencia-consentimento">
+            <div class="modal-saas-header">
+                <div>
+                    <span class="audiencia-modal-kicker">
+                        CONSENTIMENTO AUDITAVEL
+                    </span>
+
+                    <h2>Gerenciar comunica&ccedil;&atilde;o</h2>
+
+                    <p id="audiencia-modal-subtitulo">
+                        Registre apenas uma decis&atilde;o expressa do cliente.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-fechar-modal-saas"
+                    onclick="fecharModalAudienciaConsentimentoSaas()"
+                    aria-label="Fechar"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <form
+                id="form-audiencia-consentimento-saas"
+                class="form-financeiro-saas"
+                onsubmit="salvarAudienciaConsentimentoSaas(event)"
+            >
+                <input
+                    type="hidden"
+                    id="audiencia-modal-empresa-id"
+                >
+
+                <div class="audiencia-modal-alerta">
+                    <strong>Registro de prefer&ecirc;ncia</strong>
+
+                    <p>
+                        Ative somente canais que o cliente autorizou.
+                        Desmarcar todos registra revoga&ccedil;&atilde;o.
+                    </p>
+                </div>
+
+                <div class="audiencia-modal-canais">
+                    <label class="audiencia-modal-opcao">
+                        <input
+                            type="checkbox"
+                            id="audiencia-modal-email"
+                        >
+
+                        <span>
+                            <strong>E-mail</strong>
+                            <small>
+                                Relacionamento e comunica&ccedil;&otilde;es
+                                autorizadas por e-mail.
+                            </small>
+                        </span>
+                    </label>
+
+                    <label class="audiencia-modal-opcao">
+                        <input
+                            type="checkbox"
+                            id="audiencia-modal-whatsapp"
+                        >
+
+                        <span>
+                            <strong>WhatsApp</strong>
+                            <small>
+                                Mensagens autorizadas pelo contato
+                                comercial informado.
+                            </small>
+                        </span>
+                    </label>
+
+                    <label class="audiencia-modal-opcao">
+                        <input
+                            type="checkbox"
+                            id="audiencia-modal-produto"
+                        >
+
+                        <span>
+                            <strong>Produto e novidades</strong>
+                            <small>
+                                Novidades, melhorias, campanhas e
+                                conte&uacute;do da Engenharia de Bits.
+                            </small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="audiencia-modal-origem">
+                        Origem da decis&atilde;o
+                    </label>
+
+                    <select
+                        id="audiencia-modal-origem"
+                        required
+                    >
+                        <option value="">
+                            Selecione a origem
+                        </option>
+
+                        <option value="confirmacao_cliente">
+                            Confirma&ccedil;&atilde;o direta do cliente
+                        </option>
+
+                        <option value="contrato">
+                            Contrato / termo aceito
+                        </option>
+
+                        <option value="solicitacao_cliente">
+                            Solicita&ccedil;&atilde;o do cliente
+                        </option>
+
+                        <option value="suporte">
+                            Atendimento / suporte
+                        </option>
+
+                        <option value="outro_registro_auditavel">
+                            Outro registro audit&aacute;vel
+                        </option>
+                    </select>
+
+                    <small>
+                        A origem fica registrada para auditoria
+                        da autoriza&ccedil;&atilde;o ou revoga&ccedil;&atilde;o.
+                    </small>
+                </div>
+
+                <div
+                    id="audiencia-modal-estado-atual"
+                    class="audiencia-modal-estado"
+                ></div>
+
+                <div class="modal-saas-acoes">
+                    <button
+                        type="button"
+                        class="btn-sair"
+                        onclick="fecharModalAudienciaConsentimentoSaas()"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-criar"
+                        id="btn-salvar-audiencia-consentimento"
+                    >
+                        Salvar prefer&ecirc;ncias
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
     <section id="secao-saas-avisos" class="secao-saas">
         <div class="avisos-v2-topo">
             <div class="avisos-v2-topo-conteudo">

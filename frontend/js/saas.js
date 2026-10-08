@@ -1964,6 +1964,16 @@ function renderizarAudienciaSaas() {
                             )}
                         </strong>
                     </span>
+
+                    <button
+                        type="button"
+                        class="audiencia-v2-gerenciar"
+                        onclick="abrirModalAudienciaConsentimentoSaas(
+                            ${Number(item.barbearia_id)}
+                        )"
+                    >
+                        Gerenciar consentimento
+                    </button>
                 </div>
             </article>
         `;
@@ -1995,6 +2005,318 @@ function limparFiltrosAudienciaSaas() {
 
     renderizarAudienciaSaas();
 }
+
+
+function obterAudienciaSaasPorEmpresaId(
+    barbeariaId
+) {
+    return audienciaSaasCache.find((item) => {
+        return Number(item.barbearia_id)
+            === Number(barbeariaId);
+    });
+}
+
+
+function descreverEstadoAudienciaSaas(item) {
+    const canais = [];
+
+    if (item.aceita_email) {
+        canais.push("E-mail");
+    }
+
+    if (item.aceita_whatsapp) {
+        canais.push("WhatsApp");
+    }
+
+    if (item.aceita_comunicacoes_produto) {
+        canais.push("Produto");
+    }
+
+    if (!canais.length) {
+        return "Nenhum canal autorizado no momento.";
+    }
+
+    return `Autorizados: ${canais.join(", ")}.`;
+}
+
+
+function abrirModalAudienciaConsentimentoSaas(
+    barbeariaId
+) {
+    const item = obterAudienciaSaasPorEmpresaId(
+        barbeariaId
+    );
+
+    if (!item) {
+        exibirMensagemSaas(
+            "Contato da audiencia nao encontrado.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const campoId = document.getElementById(
+        "audiencia-modal-empresa-id"
+    );
+
+    const campoEmail = document.getElementById(
+        "audiencia-modal-email"
+    );
+
+    const campoWhatsapp = document.getElementById(
+        "audiencia-modal-whatsapp"
+    );
+
+    const campoProduto = document.getElementById(
+        "audiencia-modal-produto"
+    );
+
+    const campoOrigem = document.getElementById(
+        "audiencia-modal-origem"
+    );
+
+    const subtitulo = document.getElementById(
+        "audiencia-modal-subtitulo"
+    );
+
+    const estado = document.getElementById(
+        "audiencia-modal-estado-atual"
+    );
+
+    const modal = document.getElementById(
+        "modal-audiencia-consentimento-saas"
+    );
+
+    if (
+        !campoId
+        || !campoEmail
+        || !campoWhatsapp
+        || !campoProduto
+        || !campoOrigem
+        || !subtitulo
+        || !estado
+        || !modal
+    ) {
+        exibirMensagemSaas(
+            "Modal de consentimento indisponivel.",
+            "erro"
+        );
+
+        return;
+    }
+
+    campoId.value = String(item.barbearia_id);
+
+    campoEmail.checked = Boolean(
+        item.aceita_email
+    );
+
+    campoWhatsapp.checked = Boolean(
+        item.aceita_whatsapp
+    );
+
+    campoProduto.checked = Boolean(
+        item.aceita_comunicacoes_produto
+    );
+
+    const origemAtual = String(
+        item.consentimento_origem || ""
+    );
+
+    const origemExisteNoSelect = Array.from(
+        campoOrigem.options
+    ).some((opcao) => {
+        return opcao.value === origemAtual;
+    });
+
+    campoOrigem.value = origemExisteNoSelect
+        ? origemAtual
+        : "";
+
+    subtitulo.textContent =
+        `${item.nome || "Empresa"} ? `
+        + `${item.email || "sem e-mail"}`;
+
+    estado.textContent =
+        descreverEstadoAudienciaSaas(item);
+
+    modal.style.display = "flex";
+}
+
+
+function fecharModalAudienciaConsentimentoSaas() {
+    const modal = document.getElementById(
+        "modal-audiencia-consentimento-saas"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+
+async function salvarAudienciaConsentimentoSaas(
+    event
+) {
+    event.preventDefault();
+
+    const campoId = document.getElementById(
+        "audiencia-modal-empresa-id"
+    );
+
+    const campoEmail = document.getElementById(
+        "audiencia-modal-email"
+    );
+
+    const campoWhatsapp = document.getElementById(
+        "audiencia-modal-whatsapp"
+    );
+
+    const campoProduto = document.getElementById(
+        "audiencia-modal-produto"
+    );
+
+    const campoOrigem = document.getElementById(
+        "audiencia-modal-origem"
+    );
+
+    const botao = document.getElementById(
+        "btn-salvar-audiencia-consentimento"
+    );
+
+    const barbeariaId = Number(
+        campoId?.value || 0
+    );
+
+    const origem = String(
+        campoOrigem?.value || ""
+    ).trim();
+
+    if (!barbeariaId) {
+        exibirMensagemSaas(
+            "Empresa invalida para atualizacao.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (!origem) {
+        exibirMensagemSaas(
+            "Informe a origem da decisao do cliente.",
+            "erro"
+        );
+
+        campoOrigem?.focus();
+
+        return;
+    }
+
+    const aceitaEmail = Boolean(
+        campoEmail?.checked
+    );
+
+    const aceitaWhatsapp = Boolean(
+        campoWhatsapp?.checked
+    );
+
+    const aceitaProduto = Boolean(
+        campoProduto?.checked
+    );
+
+    const revogacaoTotal = (
+        !aceitaEmail
+        && !aceitaWhatsapp
+        && !aceitaProduto
+    );
+
+    if (revogacaoTotal) {
+        const confirmar = window.confirm(
+            "Todos os canais ficarao desautorizados. "
+            + "Deseja registrar a revogacao?"
+        );
+
+        if (!confirmar) {
+            return;
+        }
+    }
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Salvando...";
+    }
+
+    try {
+        const resposta = await saasRequest(
+            `/api/saas/audiencia/${barbeariaId}`,
+            {
+                method: "PUT",
+                body: {
+                    aceita_email: aceitaEmail,
+                    aceita_whatsapp: aceitaWhatsapp,
+                    aceita_comunicacoes_produto:
+                        aceitaProduto,
+                    consentimento_origem: origem,
+                },
+            }
+        );
+
+        const atualizado = resposta?.audiencia;
+
+        if (!atualizado) {
+            throw new Error(
+                "Resposta da audiencia sem dados atualizados."
+            );
+        }
+
+        const indice = audienciaSaasCache.findIndex(
+            (item) => {
+                return Number(item.barbearia_id)
+                    === Number(barbeariaId);
+            }
+        );
+
+        if (indice >= 0) {
+            audienciaSaasCache[indice] = atualizado;
+        } else {
+            audienciaSaasCache.push(atualizado);
+        }
+
+        atualizarResumoAudienciaSaas(
+            audienciaSaasCache
+        );
+
+        renderizarAudienciaSaas();
+
+        fecharModalAudienciaConsentimentoSaas();
+
+        exibirMensagemSaas(
+            resposta.mensagem
+            || "Preferencias de comunicacao atualizadas."
+        );
+
+    } catch (erro) {
+        tratarErroSaas(erro);
+
+    } finally {
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent =
+                "Salvar preferencias";
+        }
+    }
+}
+
+
+window.abrirModalAudienciaConsentimentoSaas =
+    abrirModalAudienciaConsentimentoSaas;
+
+window.fecharModalAudienciaConsentimentoSaas =
+    fecharModalAudienciaConsentimentoSaas;
+
+window.salvarAudienciaConsentimentoSaas =
+    salvarAudienciaConsentimentoSaas;
 
 
 async function carregarAudienciaSaas() {

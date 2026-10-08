@@ -21302,3 +21302,102 @@ td:nth-child(6) {
     opacity: 0.58;
     filter: saturate(0.65);
 }
+
+/* EFETIVIDADE DA CONFIRMACAO - FATIA 16B */
+
+#secao-agenda .agenda-efetividade-confirmacao {
+    display: grid;
+    grid-template-columns: minmax(170px, 0.8fr) minmax(0, 2.2fr);
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 10px;
+    padding: 9px 11px;
+    border: 1px solid rgba(100, 255, 218, 0.12);
+    border-radius: 11px;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.045),
+            rgba(15, 23, 42, 0.42)
+        );
+}
+
+#secao-agenda .agenda-efetividade-cabecalho {
+    min-width: 0;
+}
+
+#secao-agenda .agenda-efetividade-cabecalho > span {
+    display: block;
+    color: var(--destaque);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+#secao-agenda .agenda-efetividade-cabecalho small {
+    display: block;
+    margin-top: 3px;
+    color: var(--texto-secundario);
+    font-size: 9px;
+    line-height: 1.35;
+}
+
+#secao-agenda .agenda-efetividade-metricas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+#secao-agenda .agenda-efetividade-item {
+    min-width: 0;
+    padding: 6px 8px;
+    border-left: 2px solid rgba(136, 146, 176, 0.45);
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.38);
+}
+
+#secao-agenda .agenda-efetividade-item span {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+#secao-agenda .agenda-efetividade-item strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.1;
+}
+
+#secao-agenda .agenda-efetividade-item.sucesso {
+    border-left-color: rgba(100, 255, 218, 0.7);
+}
+
+#secao-agenda .agenda-efetividade-item.aguardando {
+    border-left-color: rgba(246, 196, 83, 0.7);
+}
+
+#secao-agenda .agenda-efetividade-item.taxa strong {
+    color: var(--destaque);
+}
+
+@media (max-width: 780px) {
+    #secao-agenda .agenda-efetividade-confirmacao {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #secao-agenda .agenda-efetividade-metricas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    #secao-agenda .agenda-efetividade-confirmacao {
+        padding: 8px;
+    }
+}

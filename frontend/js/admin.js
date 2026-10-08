@@ -13661,6 +13661,21 @@ function renderizarAgendaVisualDia(dados) {
     document.getElementById("agenda-dia-aguardando-confirmacao").textContent =
         resumo.aguardando_confirmacao_cliente || 0;
 
+    document.getElementById("agenda-efetividade-contatados").textContent =
+        resumo.solicitacoes_confirmacao || 0;
+
+    document.getElementById("agenda-efetividade-confirmaram").textContent =
+        resumo.confirmacoes_apos_solicitacao || 0;
+
+    document.getElementById("agenda-efetividade-aguardando").textContent =
+        resumo.aguardando_apos_solicitacao || 0;
+
+    const taxaEfetividadeConfirmacao =
+        Number(resumo.taxa_confirmacao_apos_solicitacao || 0);
+
+    document.getElementById("agenda-efetividade-taxa").textContent =
+        `${taxaEfetividadeConfirmacao.toFixed(1).replace(".", ",")}%`;
+
     document.getElementById("agenda-dia-concluidos").textContent =
         resumo.concluidos || 0;
 

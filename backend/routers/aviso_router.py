@@ -101,6 +101,50 @@ def normalizar_tipo_aviso(tipo: str) -> str:
     return tipo_normalizado
 
 
+def audiencia_elegivel_para_aviso(
+    aviso: models.AvisoPlataforma,
+    audiencia: models.AudienciaEngenhariaBits | None,
+) -> bool:
+    segmentacao = str(
+        getattr(
+            aviso,
+            "segmentacao_audiencia",
+            "sem_segmentacao",
+        )
+        or "sem_segmentacao"
+    ).strip().lower()
+
+    if segmentacao == "sem_segmentacao":
+        return True
+
+    if segmentacao == "produto":
+        return bool(
+            audiencia
+            and audiencia.status == "ativo"
+            and audiencia.aceita_comunicacoes_produto is True
+        )
+
+    return False
+
+
+def obter_audiencia_engenharia_bits_por_tenant(
+    db: Session,
+    tenant_slug: str,
+) -> models.AudienciaEngenhariaBits | None:
+    return (
+        db.query(models.AudienciaEngenhariaBits)
+        .join(
+            models.Barbearia,
+            models.Barbearia.id
+            == models.AudienciaEngenhariaBits.barbearia_id,
+        )
+        .filter(
+            models.Barbearia.slug == tenant_slug
+        )
+        .first()
+    )
+
+
 def serializar_aviso(
     aviso: models.AvisoPlataforma,
 ) -> dict:
@@ -109,6 +153,8 @@ def serializar_aviso(
         "titulo": aviso.titulo,
         "mensagem": aviso.mensagem,
         "tipo": aviso.tipo,
+        "prioridade": aviso.prioridade,
+        "segmentacao_audiencia": aviso.segmentacao_audiencia,
         "tenant_slug": aviso.tenant_slug,
         "global_para_todos": aviso.global_para_todos,
         "ativo": aviso.ativo,
@@ -317,10 +363,32 @@ def listar_avisos_admin(
         .all()
     )
 
+    precisa_validar_audiencia = any(
+        (
+            aviso.segmentacao_audiencia
+            or "sem_segmentacao"
+        )
+        == "produto"
+        for aviso in avisos
+    )
+
+    audiencia = (
+        obter_audiencia_engenharia_bits_por_tenant(
+            db,
+            tenant_slug,
+        )
+        if precisa_validar_audiencia
+        else None
+    )
+
     return [
         serializar_aviso(aviso)
         for aviso in avisos
-        if not (
+        if audiencia_elegivel_para_aviso(
+            aviso,
+            audiencia,
+        )
+        and not (
             aviso.dispensavel
             and aviso.id in ids_dispensados
         )
@@ -360,6 +428,30 @@ def dispensar_aviso_admin(
         raise HTTPException(
             status_code=403,
             detail="Este aviso não pertence a este estabelecimento.",
+        )
+
+    audiencia = None
+
+    if (
+        aviso.segmentacao_audiencia
+        == "produto"
+    ):
+        audiencia = (
+            obter_audiencia_engenharia_bits_por_tenant(
+                db,
+                tenant_slug,
+            )
+        )
+
+    if not audiencia_elegivel_para_aviso(
+        aviso,
+        audiencia,
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Este aviso nao esta disponivel para esta audiencia."
+            ),
         )
 
     if not aviso.dispensavel:

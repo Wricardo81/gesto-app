@@ -641,6 +641,18 @@ class BloqueioAgenda(Base):
 class AvisoPlataforma(Base):
     __tablename__ = "avisos_plataforma"
 
+    __table_args__ = (
+        CheckConstraint(
+            "prioridade IN ('normal', 'alta', 'critica')",
+            name="ck_avisos_plataforma_prioridade",
+        ),
+        CheckConstraint(
+            "segmentacao_audiencia IN "
+            "('sem_segmentacao', 'produto')",
+            name="ck_avisos_plataforma_segmentacao_audiencia",
+        ),
+    )
+
     id = Column(
         Integer,
         primary_key=True,
@@ -661,6 +673,20 @@ class AvisoPlataforma(Base):
         String(40),
         default="info",
         nullable=False,
+    )
+
+    prioridade = Column(
+        String(20),
+        default="normal",
+        nullable=False,
+        index=True,
+    )
+
+    segmentacao_audiencia = Column(
+        String(30),
+        default="sem_segmentacao",
+        nullable=False,
+        index=True,
     )
 
     tenant_slug = Column(

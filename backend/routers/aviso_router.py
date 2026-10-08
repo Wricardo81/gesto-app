@@ -29,6 +29,19 @@ TIPOS_AVISO_VALIDOS = {
     "urgente",
 }
 
+PRIORIDADES_AVISO_VALIDAS = {
+    "normal",
+    "alta",
+    "critica",
+}
+
+
+SEGMENTACOES_AUDIENCIA_VALIDAS = {
+    "sem_segmentacao",
+    "produto",
+}
+
+
 
 def get_db():
     db = SessaoLocal()
@@ -52,6 +65,8 @@ class CriacaoAvisoPlataforma(BaseModel):
     )
 
     tipo: str = "info"
+    prioridade: str = "normal"
+    segmentacao_audiencia: str = "sem_segmentacao"
 
     tenant_slug: str | None = None
 
@@ -99,6 +114,44 @@ def normalizar_tipo_aviso(tipo: str) -> str:
         )
 
     return tipo_normalizado
+
+
+def normalizar_prioridade_aviso(
+    prioridade: str,
+) -> str:
+    prioridade_normalizada = str(
+        prioridade or "normal"
+    ).strip().lower()
+
+    if (
+        prioridade_normalizada
+        not in PRIORIDADES_AVISO_VALIDAS
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Prioridade de aviso invalida.",
+        )
+
+    return prioridade_normalizada
+
+
+def normalizar_segmentacao_audiencia(
+    segmentacao: str,
+) -> str:
+    segmentacao_normalizada = str(
+        segmentacao or "sem_segmentacao"
+    ).strip().lower()
+
+    if (
+        segmentacao_normalizada
+        not in SEGMENTACOES_AUDIENCIA_VALIDAS
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Segmentacao de audiencia invalida.",
+        )
+
+    return segmentacao_normalizada
 
 
 def audiencia_elegivel_para_aviso(
@@ -214,6 +267,16 @@ def criar_aviso_saas(
         dados.tipo
     )
 
+    prioridade = normalizar_prioridade_aviso(
+        dados.prioridade
+    )
+
+    segmentacao_audiencia = (
+        normalizar_segmentacao_audiencia(
+            dados.segmentacao_audiencia
+        )
+    )
+
     data_inicio = converter_data_aviso(
         dados.data_inicio
     )
@@ -263,6 +326,8 @@ def criar_aviso_saas(
         titulo=dados.titulo.strip(),
         mensagem=dados.mensagem.strip(),
         tipo=tipo,
+        prioridade=prioridade,
+        segmentacao_audiencia=segmentacao_audiencia,
         tenant_slug=tenant_slug,
         global_para_todos=dados.global_para_todos,
         fixado=dados.fixado,

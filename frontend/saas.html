@@ -150,6 +150,14 @@ data-secao="secao-saas-empresas"
                 Empresas
             </button>
 
+            <button
+                type="button"
+                class="saas-tab"
+                data-secao="secao-saas-audiencia"
+            >
+                Audi&ecirc;ncia
+            </button>
+
 <button
 type="button"
 class="saas-tab"
@@ -839,6 +847,138 @@ data-secao="secao-saas-criar"
             </table>
         </div>
     </section>
+
+    <section
+        id="secao-saas-audiencia"
+        class="secao-saas"
+    >
+        <div class="audiencia-v2-topo">
+            <div class="audiencia-v2-topo-conteudo">
+                <span class="audiencia-v2-kicker">
+                    RELACIONAMENTO B2B
+                </span>
+
+                <h2>
+                    Audi&ecirc;ncia Engenharia de Bits
+                </h2>
+
+                <p>
+                    Consulte os contatos dos clientes da plataforma,
+                    o estado do consentimento e os canais autorizados
+                    para relacionamento.
+                </p>
+            </div>
+
+            <div class="audiencia-v2-status">
+                <span class="audiencia-v2-status-dot"></span>
+
+                <div>
+                    <strong>Base com consentimento</strong>
+                    <small>
+                        E-mail, WhatsApp e comunica&ccedil;&otilde;es
+                        de produto
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="audiencia-v2-resumo"
+            aria-label="Resumo da audiencia"
+        >
+            <article class="audiencia-v2-metrica">
+                <span>Total</span>
+                <strong id="audiencia-total-saas">0</strong>
+                <small>Empresas na base.</small>
+            </article>
+
+            <article class="audiencia-v2-metrica">
+                <span>Ativos</span>
+                <strong id="audiencia-ativos-saas">0</strong>
+                <small>Com ao menos um canal autorizado.</small>
+            </article>
+
+            <article class="audiencia-v2-metrica">
+                <span>Pendentes</span>
+                <strong id="audiencia-pendentes-saas">0</strong>
+                <small>Sem decis&atilde;o registrada.</small>
+            </article>
+
+            <article class="audiencia-v2-metrica">
+                <span>Revogados</span>
+                <strong id="audiencia-revogados-saas">0</strong>
+                <small>Sem canais atualmente autorizados.</small>
+            </article>
+        </div>
+
+        <div class="audiencia-v2-painel">
+            <div class="audiencia-v2-painel-topo">
+                <div>
+                    <span>BASE DE RELACIONAMENTO</span>
+                    <h3>Clientes e consentimentos</h3>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-secundario-saas"
+                    onclick="atualizarAudienciaSaas()"
+                >
+                    Atualizar
+                </button>
+            </div>
+
+            <div class="audiencia-v2-filtros">
+                <div class="audiencia-v2-campo audiencia-v2-busca">
+                    <label for="audiencia-busca-saas">
+                        Buscar
+                    </label>
+
+                    <input
+                        id="audiencia-busca-saas"
+                        type="search"
+                        placeholder="Empresa, e-mail, WhatsApp ou tenant..."
+                        oninput="filtrarAudienciaSaas()"
+                    >
+                </div>
+
+                <div class="audiencia-v2-campo">
+                    <label for="audiencia-status-saas">
+                        Status
+                    </label>
+
+                    <select
+                        id="audiencia-status-saas"
+                        onchange="filtrarAudienciaSaas()"
+                    >
+                        <option value="">Todos</option>
+                        <option value="ativo">Ativos</option>
+                        <option value="pendente">Pendentes</option>
+                        <option value="revogado">Revogados</option>
+                    </select>
+                </div>
+
+                <div class="audiencia-v2-acoes-filtro">
+                    <button
+                        type="button"
+                        class="btn-secundario-saas"
+                        onclick="limparFiltrosAudienciaSaas()"
+                    >
+                        Limpar filtros
+                    </button>
+                </div>
+            </div>
+
+            <div
+                id="lista-audiencia-saas"
+                class="audiencia-v2-lista"
+            >
+                <p class="texto-vazio-saas">
+                    Carregando audi&ecirc;ncia...
+                </p>
+            </div>
+        </div>
+    </section>
+
 
     <section id="secao-saas-suporte" class="secao-saas">
         <div class="suporte-v2-topo">

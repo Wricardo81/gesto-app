@@ -1736,6 +1736,329 @@ async function carregarEmpresasSaasCompat() {
 }
 
 
+let audienciaSaasCache = [];
+
+
+function escaparHtmlAudienciaSaas(valor) {
+    return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function traduzirStatusAudienciaSaas(status) {
+    const mapa = {
+        ativo: "Ativo",
+        pendente: "Pendente",
+        revogado: "Revogado",
+    };
+
+    return mapa[String(status || "").toLowerCase()]
+        || "Pendente";
+}
+
+
+function renderizarCanalAudienciaSaas(
+    rotulo,
+    autorizado
+) {
+    const classe = autorizado
+        ? "autorizado"
+        : "nao-autorizado";
+
+    const texto = autorizado
+        ? "Autorizado"
+        : "Nao autorizado";
+
+    return `
+        <div class="audiencia-v2-canal ${classe}">
+            <span>${rotulo}</span>
+            <strong>${texto}</strong>
+        </div>
+    `;
+}
+
+
+function atualizarResumoAudienciaSaas(registros) {
+    const total = registros.length;
+
+    const ativos = registros.filter(
+        (item) => item.status === "ativo"
+    ).length;
+
+    const pendentes = registros.filter(
+        (item) => item.status === "pendente"
+    ).length;
+
+    const revogados = registros.filter(
+        (item) => item.status === "revogado"
+    ).length;
+
+    const mapa = {
+        "audiencia-total-saas": total,
+        "audiencia-ativos-saas": ativos,
+        "audiencia-pendentes-saas": pendentes,
+        "audiencia-revogados-saas": revogados,
+    };
+
+    Object.entries(mapa).forEach(
+        ([id, valor]) => {
+            const elemento = document.getElementById(id);
+
+            if (elemento) {
+                elemento.textContent = String(valor);
+            }
+        }
+    );
+}
+
+
+function obterAudienciaFiltradaSaas() {
+    const busca = String(
+        document.getElementById(
+            "audiencia-busca-saas"
+        )?.value || ""
+    )
+        .trim()
+        .toLowerCase();
+
+    const status = String(
+        document.getElementById(
+            "audiencia-status-saas"
+        )?.value || ""
+    )
+        .trim()
+        .toLowerCase();
+
+    return audienciaSaasCache.filter((item) => {
+        const texto = [
+            item.nome,
+            item.tenant_slug,
+            item.email,
+            item.whatsapp,
+        ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+
+        const correspondeBusca =
+            !busca || texto.includes(busca);
+
+        const correspondeStatus =
+            !status
+            || String(item.status || "pendente")
+                .toLowerCase() === status;
+
+        return correspondeBusca && correspondeStatus;
+    });
+}
+
+
+function renderizarAudienciaSaas() {
+    const container = document.getElementById(
+        "lista-audiencia-saas"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    const registros = obterAudienciaFiltradaSaas();
+
+    if (!registros.length) {
+        container.innerHTML = `
+            <div class="audiencia-v2-vazio">
+                <strong>Nenhum contato encontrado</strong>
+                <p>
+                    Ajuste os filtros ou atualize a base
+                    de audiencia.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = registros.map((item) => {
+        const nome = escaparHtmlAudienciaSaas(
+            item.nome || "Empresa sem nome"
+        );
+
+        const tenant = escaparHtmlAudienciaSaas(
+            item.tenant_slug || "-"
+        );
+
+        const email = escaparHtmlAudienciaSaas(
+            item.email || "Nao informado"
+        );
+
+        const whatsapp = escaparHtmlAudienciaSaas(
+            item.whatsapp || "Nao informado"
+        );
+
+        const status = String(
+            item.status || "pendente"
+        ).toLowerCase();
+
+        const statusTexto = traduzirStatusAudienciaSaas(
+            status
+        );
+
+        return `
+            <article class="audiencia-v2-card">
+                <div class="audiencia-v2-card-topo">
+                    <div class="audiencia-v2-identidade">
+                        <span class="audiencia-v2-tenant">
+                            ${tenant}
+                        </span>
+
+                        <h3>${nome}</h3>
+                    </div>
+
+                    <span
+                        class="audiencia-v2-badge status-${status}"
+                    >
+                        ${statusTexto}
+                    </span>
+                </div>
+
+                <div class="audiencia-v2-contatos">
+                    <div>
+                        <span>E-mail</span>
+                        <strong>${email}</strong>
+                    </div>
+
+                    <div>
+                        <span>WhatsApp</span>
+                        <strong>${whatsapp}</strong>
+                    </div>
+                </div>
+
+                <div class="audiencia-v2-canais">
+                    ${renderizarCanalAudienciaSaas(
+                        "E-mail",
+                        item.aceita_email
+                    )}
+
+                    ${renderizarCanalAudienciaSaas(
+                        "WhatsApp",
+                        item.aceita_whatsapp
+                    )}
+
+                    ${renderizarCanalAudienciaSaas(
+                        "Produto",
+                        item.aceita_comunicacoes_produto
+                    )}
+                </div>
+
+                <div class="audiencia-v2-card-rodape">
+                    <span>
+                        Origem:
+                        <strong>
+                            ${escaparHtmlAudienciaSaas(
+                                item.consentimento_origem
+                                || "nao registrada"
+                            )}
+                        </strong>
+                    </span>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+
+function filtrarAudienciaSaas() {
+    renderizarAudienciaSaas();
+}
+
+
+function limparFiltrosAudienciaSaas() {
+    const busca = document.getElementById(
+        "audiencia-busca-saas"
+    );
+
+    const status = document.getElementById(
+        "audiencia-status-saas"
+    );
+
+    if (busca) {
+        busca.value = "";
+    }
+
+    if (status) {
+        status.value = "";
+    }
+
+    renderizarAudienciaSaas();
+}
+
+
+async function carregarAudienciaSaas() {
+    const container = document.getElementById(
+        "lista-audiencia-saas"
+    );
+
+    if (container) {
+        container.classList.add("carregando-saas");
+    }
+
+    try {
+        const registros = await saasRequest(
+            "/api/saas/audiencia"
+        );
+
+        audienciaSaasCache = Array.isArray(registros)
+            ? registros
+            : [];
+
+        atualizarResumoAudienciaSaas(
+            audienciaSaasCache
+        );
+
+        renderizarAudienciaSaas();
+
+    } finally {
+        if (container) {
+            container.classList.remove(
+                "carregando-saas"
+            );
+        }
+    }
+}
+
+
+async function atualizarAudienciaSaas() {
+    invalidarSecaoSaas(
+        "secao-saas-audiencia"
+    );
+
+    await carregarDadosDaSecaoSaas(
+        "secao-saas-audiencia",
+        {
+            forcar: true,
+        }
+    );
+
+    exibirMensagemSaas(
+        "Audiencia atualizada com sucesso."
+    );
+}
+
+
+window.filtrarAudienciaSaas =
+    filtrarAudienciaSaas;
+
+window.limparFiltrosAudienciaSaas =
+    limparFiltrosAudienciaSaas;
+
+window.atualizarAudienciaSaas =
+    atualizarAudienciaSaas;
+
+
 async function carregarDadosDaSecaoSaas(secaoId, opcoes = {}) {
     const forcar = Boolean(opcoes.forcar);
 
@@ -1764,6 +2087,10 @@ async function carregarDadosDaSecaoSaas(secaoId, opcoes = {}) {
 
         if (secaoId === "secao-saas-empresas") {
             await carregarEmpresasSaasCompat();
+        }
+
+        if (secaoId === "secao-saas-audiencia") {
+            await carregarAudienciaSaas();
         }
 
         if (secaoId === "secao-saas-criar") {

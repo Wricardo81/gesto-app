@@ -8834,3 +8834,414 @@ body {
         transition: none;
     }
 }
+
+/* =========================================================
+   SAAS V2 - AUDIENCIA FATIA 17C.3A
+   ========================================================= */
+
+#audiencia-busca-saas,
+#audiencia-status-saas {
+    width: 100%;
+}
+
+.audiencia-v2-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 18px;
+    padding: 22px;
+    border: 1px solid rgba(100, 255, 218, 0.14);
+    border-radius: 22px;
+    background:
+        radial-gradient(
+            circle at 90% 0%,
+            rgba(100, 255, 218, 0.07),
+            transparent 35%
+        ),
+        rgba(10, 25, 47, 0.72);
+}
+
+.audiencia-v2-topo-conteudo {
+    min-width: 0;
+}
+
+.audiencia-v2-kicker {
+    display: block;
+    margin-bottom: 7px;
+    color: #64ffda;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.audiencia-v2-topo h2 {
+    margin: 0 0 7px;
+    font-size: clamp(24px, 3vw, 34px);
+}
+
+.audiencia-v2-topo p {
+    max-width: 720px;
+    margin: 0;
+    color: #8892b0;
+    line-height: 1.6;
+}
+
+.audiencia-v2-status {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    border: 1px solid rgba(100, 255, 218, 0.12);
+    border-radius: 16px;
+    background: rgba(2, 12, 27, 0.55);
+}
+
+.audiencia-v2-status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #64ffda;
+    box-shadow: 0 0 16px rgba(100, 255, 218, 0.55);
+}
+
+.audiencia-v2-status strong,
+.audiencia-v2-status small {
+    display: block;
+}
+
+.audiencia-v2-status small {
+    margin-top: 2px;
+    color: #8892b0;
+}
+
+.audiencia-v2-resumo {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.audiencia-v2-metrica {
+    padding: 16px;
+    border: 1px solid rgba(136, 146, 176, 0.13);
+    border-radius: 18px;
+    background: rgba(10, 25, 47, 0.7);
+}
+
+.audiencia-v2-metrica span,
+.audiencia-v2-metrica small {
+    display: block;
+    color: #8892b0;
+}
+
+.audiencia-v2-metrica strong {
+    display: block;
+    margin: 6px 0 4px;
+    color: #ffffff;
+    font-size: 25px;
+}
+
+.audiencia-v2-painel {
+    padding: 18px;
+    border: 1px solid rgba(136, 146, 176, 0.13);
+    border-radius: 22px;
+    background: rgba(2, 12, 27, 0.48);
+}
+
+.audiencia-v2-painel-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.audiencia-v2-painel-topo span {
+    color: #64ffda;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+}
+
+.audiencia-v2-painel-topo h3 {
+    margin: 4px 0 0;
+}
+
+.audiencia-v2-filtros {
+    display: grid;
+    grid-template-columns:
+        minmax(240px, 2fr)
+        minmax(160px, 0.8fr)
+        auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 16px;
+}
+
+.audiencia-v2-campo label {
+    display: block;
+    margin-bottom: 6px;
+    color: #8892b0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.audiencia-v2-campo input,
+.audiencia-v2-campo select {
+    min-height: 42px;
+    padding: 0 13px;
+    border: 1px solid rgba(136, 146, 176, 0.2);
+    border-radius: 13px;
+    background: rgba(10, 25, 47, 0.9);
+    color: #ffffff;
+}
+
+.audiencia-v2-campo input:focus,
+.audiencia-v2-campo select:focus {
+    outline: 2px solid rgba(100, 255, 218, 0.25);
+    border-color: rgba(100, 255, 218, 0.45);
+}
+
+.audiencia-v2-lista {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.audiencia-v2-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid rgba(136, 146, 176, 0.14);
+    border-radius: 18px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(10, 25, 47, 0.88),
+            rgba(2, 12, 27, 0.72)
+        );
+}
+
+.audiencia-v2-card-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.audiencia-v2-identidade {
+    min-width: 0;
+}
+
+.audiencia-v2-identidade h3 {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.audiencia-v2-tenant {
+    color: #64ffda;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.audiencia-v2-badge {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.audiencia-v2-badge.status-ativo {
+    background: rgba(100, 255, 218, 0.12);
+    color: #64ffda;
+}
+
+.audiencia-v2-badge.status-pendente {
+    background: rgba(255, 193, 7, 0.12);
+    color: #ffd166;
+}
+
+.audiencia-v2-badge.status-revogado {
+    background: rgba(255, 107, 107, 0.12);
+    color: #ff8a8a;
+}
+
+.audiencia-v2-contatos {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.audiencia-v2-contatos > div {
+    min-width: 0;
+    padding: 10px;
+    border-radius: 13px;
+    background: rgba(136, 146, 176, 0.055);
+}
+
+.audiencia-v2-contatos span,
+.audiencia-v2-contatos strong {
+    display: block;
+}
+
+.audiencia-v2-contatos span {
+    margin-bottom: 4px;
+    color: #8892b0;
+    font-size: 11px;
+}
+
+.audiencia-v2-contatos strong {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.audiencia-v2-canais {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.audiencia-v2-canal {
+    padding: 9px;
+    border: 1px solid rgba(136, 146, 176, 0.1);
+    border-radius: 12px;
+}
+
+.audiencia-v2-canal span,
+.audiencia-v2-canal strong {
+    display: block;
+}
+
+.audiencia-v2-canal span {
+    color: #8892b0;
+    font-size: 10px;
+}
+
+.audiencia-v2-canal strong {
+    margin-top: 3px;
+    font-size: 11px;
+}
+
+.audiencia-v2-canal.autorizado strong {
+    color: #64ffda;
+}
+
+.audiencia-v2-canal.nao-autorizado strong {
+    color: #8892b0;
+}
+
+.audiencia-v2-card-rodape {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(136, 146, 176, 0.09);
+    color: #8892b0;
+    font-size: 11px;
+}
+
+.audiencia-v2-card-rodape strong {
+    color: #ffffff;
+}
+
+.audiencia-v2-vazio {
+    grid-column: 1 / -1;
+    padding: 28px 18px;
+    border: 1px dashed rgba(136, 146, 176, 0.18);
+    border-radius: 16px;
+    text-align: center;
+}
+
+.audiencia-v2-vazio p {
+    margin: 5px 0 0;
+    color: #8892b0;
+}
+
+
+@media (max-width: 900px) {
+    .audiencia-v2-topo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .audiencia-v2-resumo {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .audiencia-v2-filtros {
+        grid-template-columns:
+            1fr 1fr;
+    }
+
+    .audiencia-v2-busca {
+        grid-column: 1 / -1;
+    }
+
+    .audiencia-v2-acoes-filtro {
+        grid-column: 1 / -1;
+    }
+
+    .audiencia-v2-lista {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 560px) {
+    .audiencia-v2-topo,
+    .audiencia-v2-painel {
+        padding: 15px;
+    }
+
+    .audiencia-v2-status {
+        width: 100%;
+    }
+
+    .audiencia-v2-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .audiencia-v2-busca,
+    .audiencia-v2-acoes-filtro {
+        grid-column: auto;
+    }
+
+    .audiencia-v2-acoes-filtro button,
+    .audiencia-v2-painel-topo > button {
+        width: 100%;
+    }
+
+    .audiencia-v2-painel-topo {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .audiencia-v2-contatos {
+        grid-template-columns: 1fr;
+    }
+
+    .audiencia-v2-canais {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 390px) {
+    .audiencia-v2-resumo {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    #secao-saas-audiencia * {
+        scroll-behavior: auto;
+    }
+}

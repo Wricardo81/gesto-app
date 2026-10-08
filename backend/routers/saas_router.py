@@ -367,6 +367,78 @@ def serializar_barbearia(
     }
 
 
+def obter_whatsapp_audiencia_empresa(
+    barbearia,
+) -> str | None:
+    whatsapp = str(
+        getattr(
+            barbearia,
+            "whatsapp_comercial",
+            None,
+        )
+        or getattr(
+            barbearia,
+            "telefone",
+            None,
+        )
+        or ""
+    ).strip()
+
+    return whatsapp or None
+
+
+def sincronizar_audiencia_engenharia_bits(
+    db: Session,
+    barbearia,
+    origem: str = "sincronizacao_tenant",
+):
+    audiencia = (
+        db.query(
+            models.AudienciaEngenhariaBits
+        )
+        .filter(
+            models.AudienciaEngenhariaBits.barbearia_id
+            == barbearia.id
+        )
+        .first()
+    )
+
+    email = str(
+        getattr(
+            barbearia,
+            "email",
+            None,
+        )
+        or ""
+    ).strip().lower() or None
+
+    whatsapp = obter_whatsapp_audiencia_empresa(
+        barbearia
+    )
+
+    if audiencia is None:
+        audiencia = models.AudienciaEngenhariaBits(
+            barbearia_id=barbearia.id,
+            email=email,
+            whatsapp=whatsapp,
+            aceita_email=False,
+            aceita_whatsapp=False,
+            aceita_comunicacoes_produto=False,
+            origem=origem,
+            status="pendente",
+        )
+
+        db.add(audiencia)
+
+    else:
+        audiencia.email = email
+        audiencia.whatsapp = whatsapp
+
+    db.flush()
+
+    return audiencia
+
+
 def normalizar_texto_saas(valor):
     return (
         str(valor or "")
@@ -535,6 +607,15 @@ def cadastrar_empresa_publica(
     db.refresh(barbearia)
 
     garantir_periodo_trial(db, barbearia)
+    db.refresh(barbearia)
+
+    sincronizar_audiencia_engenharia_bits(
+        db,
+        barbearia,
+        origem="cadastro_publico",
+    )
+
+    db.commit()
     db.refresh(barbearia)
 
     access_token = criar_token_acesso(
@@ -756,6 +837,15 @@ def registrar_nova_barbearia(
         garantir_periodo_trial(db, nova_barbearia)
         db.refresh(nova_barbearia)
 
+        sincronizar_audiencia_engenharia_bits(
+            db,
+            nova_barbearia,
+            origem="cadastro_saas_master",
+        )
+
+        db.commit()
+        db.refresh(nova_barbearia)
+
     except IntegrityError:
         db.rollback()
 
@@ -919,6 +1009,12 @@ def atualizar_dados_barbearia(
         barbearia.plano_ativo = dados.plano_ativo
 
     try:
+        sincronizar_audiencia_engenharia_bits(
+            db,
+            barbearia,
+            origem="atualizacao_saas_master",
+        )
+
         db.commit()
         db.refresh(barbearia)
 

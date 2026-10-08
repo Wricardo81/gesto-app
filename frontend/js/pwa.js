@@ -38,61 +38,14 @@
 
   let ultimoStatusConexaoPwa =
     navigator.onLine !== false;
-
   function obterUrlHealthPwa() {
     const config =
       window.GESTO_CONFIG || {};
 
-    const ambiente =
-      config.AMBIENTE || "production";
-
-    const apiConfigurada =
+    const apiBase =
       String(
         config.API_BASE_URL || ""
       ).replace(/\/+$/, "");
-
-    /*
-     * Durante desenvolvimento local, localhost continua
-     * acessivel mesmo sem internet. Para validar conectividade
-     * real, usamos o backend publico do BitsAgenda.
-     */
-    const apiBase =
-      ambiente === "development"
-        ? "https://gesto-app.onrender.com"
-        : apiConfigurada;
-
-    if (!apiBase) {
-      return null;
-    }
-
-    return (
-      apiBase
-      + "/health?bitsagenda_ping="
-      + Date.now()
-    );
-  }
-
-  function obterUrlHealthPwa() {
-    const config =
-      window.GESTO_CONFIG || {};
-
-    const ambiente =
-      config.AMBIENTE || "production";
-
-    const apiConfigurada =
-      String(
-        config.API_BASE_URL || ""
-      ).replace(/\/+$/, "");
-
-    /*
-     * Durante desenvolvimento local, localhost continua
-     * acessivel mesmo sem internet. Para validar conectividade
-     * real, usamos o backend publico do BitsAgenda.
-     */
-    const apiBase =
-      ambiente === "development"
-        ? "https://gesto-app.onrender.com"
-        : apiConfigurada;
 
     if (!apiBase) {
       return null;

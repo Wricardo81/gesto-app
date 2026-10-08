@@ -49,9 +49,16 @@ origins_permitidas = [
     if origem.strip()
 ]
 
+cors_regex_local = (
+    r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$"
+    if settings.app_env == "development"
+    else None
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins_permitidas,
+    allow_origin_regex=cors_regex_local,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

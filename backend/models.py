@@ -772,6 +772,47 @@ class AvisoDispensadoTenant(Base):
         ),
     )
 
+
+class AvisoLidoTenant(Base):
+    __tablename__ = "avisos_lidos_tenant"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    aviso_id = Column(
+        Integer,
+        ForeignKey(
+            "avisos_plataforma.id",
+            ondelete="CASCADE",
+        ),
+        index=True,
+        nullable=False,
+    )
+
+    tenant_slug = Column(
+        String,
+        index=True,
+        nullable=False,
+    )
+
+    lido_em = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "aviso_id",
+            "tenant_slug",
+            name="uq_aviso_lido_tenant",
+        ),
+    )
+
+
 class ChamadoSuporte(Base):
     __tablename__ = "chamados_suporte"
 

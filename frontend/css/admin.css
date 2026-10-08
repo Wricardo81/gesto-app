@@ -21873,3 +21873,52 @@ td:nth-child(6) {
 .icone-dispensar-aviso {
     transform: scale(1.06);
 }
+
+
+/* =========================================================
+   COMUNICACOES ADMIN 18D.2C - ESTADO DE LEITURA
+   ========================================================= */
+
+.aviso-admin-status-leitura {
+    border-color:
+        rgba(100, 255, 218, 0.18) !important;
+}
+
+.aviso-admin-status-leitura.nao-lido {
+    background:
+        rgba(100, 255, 218, 0.13) !important;
+
+    border-color:
+        rgba(100, 255, 218, 0.32) !important;
+
+    color:
+        #64FFDA !important;
+
+    box-shadow:
+        0 0 16px
+        rgba(100, 255, 218, 0.06);
+}
+
+.aviso-admin-status-leitura.lido {
+    background:
+        rgba(136, 146, 176, 0.05) !important;
+
+    border-color:
+        rgba(136, 146, 176, 0.12) !important;
+
+    color:
+        rgba(136, 146, 176, 0.72) !important;
+}
+
+.aviso-admin-card:has(
+    .aviso-admin-status-leitura.nao-lido
+) {
+    border-color:
+        rgba(100, 255, 218, 0.23);
+}
+
+.aviso-admin-card:has(
+    .aviso-admin-status-leitura.lido
+) {
+    opacity: 0.92;
+}

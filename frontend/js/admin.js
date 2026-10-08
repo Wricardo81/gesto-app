@@ -3443,6 +3443,19 @@ function renderizarCardAvisoAdmin(aviso) {
                 <div class="aviso-admin-card-conteudo">
                     <div class="aviso-admin-card-meta">
                         <span
+                            class="aviso-admin-status-leitura ${
+                                aviso.lido
+                                    ? "lido"
+                                    : "nao-lido"
+                            }"
+                        >
+                            ${
+                                aviso.lido
+                                    ? "Lido"
+                                    : "Novo"
+                            }
+                        </span>
+                        <span
                             class="aviso-admin-prioridade prioridade-${prioridade}"
                         >
                             ${traduzirPrioridadeAvisoAdmin(prioridade)}
@@ -3516,17 +3529,115 @@ function renderizarCardAvisoAdmin(aviso) {
 }
 
 
-function alternarCaixaAvisosAdmin() {
-    const caixa = document.getElementById("avisos-admin-caixa");
+
+async function marcarAvisosAdminComoLidos() {
+    const naoLidos = avisosAdminCache.filter(
+        (aviso) => aviso.lido !== true
+    );
+
+    if (!naoLidos.length) {
+        return;
+    }
+
+    const resultados = await Promise.allSettled(
+        naoLidos.map(
+            async (aviso) => {
+                const resposta = await apiRequest(
+                    `/api/${tenantSlugLogado}/admin/avisos/${aviso.id}/ler`,
+                    {
+                        method: "POST",
+                        auth: true,
+                    }
+                );
+
+                return {
+                    avisoId: aviso.id,
+                    lidoEm: resposta.lido_em || null,
+                };
+            }
+        )
+    );
+
+    const leiturasConfirmadas = new Map();
+
+    for (const resultado of resultados) {
+        if (resultado.status !== "fulfilled") {
+            console.error(
+                "Falha ao marcar comunicado como lido:",
+                resultado.reason
+            );
+
+            continue;
+        }
+
+        leiturasConfirmadas.set(
+            resultado.value.avisoId,
+            resultado.value.lidoEm
+        );
+    }
+
+    if (!leiturasConfirmadas.size) {
+        return;
+    }
+
+    avisosAdminCache = avisosAdminCache.map(
+        (aviso) => {
+            if (
+                !leiturasConfirmadas.has(
+                    aviso.id
+                )
+            ) {
+                return aviso;
+            }
+
+            return {
+                ...aviso,
+                lido: true,
+                lido_em:
+                    leiturasConfirmadas.get(
+                        aviso.id
+                    ),
+            };
+        }
+    );
+
+    renderizarAvisosAdmin(
+        avisosAdminCache
+    );
+}
+
+
+async function alternarCaixaAvisosAdmin() {
+    const caixa = document.getElementById(
+        "avisos-admin-caixa"
+    );
 
     if (!caixa) {
         return;
     }
 
-    caixa.style.display =
-        caixa.style.display === "none" || !caixa.style.display
-            ? "block"
-            : "none";
+    const abrindo = (
+        caixa.style.display === "none"
+        || !caixa.style.display
+    );
+
+    caixa.style.display = abrindo
+        ? "block"
+        : "none";
+
+    if (!abrindo) {
+        return;
+    }
+
+    try {
+        await marcarAvisosAdminComoLidos();
+
+    } catch (erro) {
+        console.error(
+            "Erro ao registrar leitura dos comunicados:",
+            erro
+        );
+    }
 }
 
 
@@ -3552,6 +3663,7 @@ function renderizarAvisosAdmin(avisos) {
         caixa.style.display = "none";
 
         contador.textContent = "0";
+        contador.style.display = "none";
 
         banner.style.display = "none";
         banner.innerHTML = "";
@@ -3568,12 +3680,23 @@ function renderizarAvisosAdmin(avisos) {
         (aviso) => !aviso.fixado
     );
 
-    contador.textContent = String(avisos.length);
+    const quantidadeNaoLidos = avisos.filter(
+        (aviso) => aviso.lido !== true
+    ).length;
+
+    contador.textContent = String(
+        quantidadeNaoLidos
+    );
 
     contador.setAttribute(
         "aria-label",
-        `${avisos.length} comunicados ativos`
+        `${quantidadeNaoLidos} comunicados n?o lidos`
     );
+
+    contador.style.display =
+        quantidadeNaoLidos > 0
+            ? "inline-flex"
+            : "none";
 
     flutuante.style.display = "block";
 

@@ -231,6 +231,24 @@ def serializar_aviso(
     }
 
 
+
+def serializar_aviso_admin(
+    aviso: models.AvisoPlataforma,
+    leitura: models.AvisoLidoTenant | None = None,
+) -> dict:
+    dados = serializar_aviso(aviso)
+
+    dados["lido"] = leitura is not None
+
+    dados["lido_em"] = (
+        leitura.lido_em.isoformat()
+        if leitura and leitura.lido_em
+        else None
+    )
+
+    return dados
+
+
 @router.get("/api/saas/avisos")
 def listar_avisos_saas(
     db: Session = Depends(get_db),
@@ -446,8 +464,38 @@ def listar_avisos_admin(
         else None
     )
 
+    ids_avisos = [
+        aviso.id
+        for aviso in avisos
+    ]
+
+    leituras = []
+
+    if ids_avisos:
+        leituras = (
+            db.query(models.AvisoLidoTenant)
+            .filter(
+                models.AvisoLidoTenant.tenant_slug
+                == tenant_slug,
+                models.AvisoLidoTenant.aviso_id.in_(
+                    ids_avisos
+                ),
+            )
+            .all()
+        )
+
+    leituras_por_aviso = {
+        leitura.aviso_id: leitura
+        for leitura in leituras
+    }
+
     return [
-        serializar_aviso(aviso)
+        serializar_aviso_admin(
+            aviso,
+            leituras_por_aviso.get(
+                aviso.id
+            ),
+        )
         for aviso in avisos
         if audiencia_elegivel_para_aviso(
             aviso,
@@ -458,6 +506,160 @@ def listar_avisos_admin(
             and aviso.id in ids_dispensados
         )
     ]
+
+
+@router.post(
+    "/api/{tenant_slug}/admin/avisos/{aviso_id}/ler"
+)
+def marcar_aviso_lido_admin(
+    tenant_slug: str,
+    aviso_id: int,
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        validar_tenant_logado
+    ),
+):
+    aviso = (
+        db.query(models.AvisoPlataforma)
+        .filter(
+            models.AvisoPlataforma.id == aviso_id,
+            models.AvisoPlataforma.ativo == True,
+        )
+        .first()
+    )
+
+    if not aviso:
+        raise HTTPException(
+            status_code=404,
+            detail="Aviso n?o encontrado.",
+        )
+
+    pertence_ao_tenant = (
+        aviso.global_para_todos
+        or aviso.tenant_slug == tenant_slug
+    )
+
+    if not pertence_ao_tenant:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Este aviso n?o pertence "
+                "a este estabelecimento."
+            ),
+        )
+
+    hoje = date.today()
+
+    dentro_do_periodo = (
+        (
+            aviso.data_inicio is None
+            or aviso.data_inicio <= hoje
+        )
+        and (
+            aviso.data_fim is None
+            or aviso.data_fim >= hoje
+        )
+    )
+
+    if not dentro_do_periodo:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Este aviso n?o est? dispon?vel "
+                "neste per?odo."
+            ),
+        )
+
+    audiencia = None
+
+    if (
+        aviso.segmentacao_audiencia
+        == "produto"
+    ):
+        audiencia = (
+            obter_audiencia_engenharia_bits_por_tenant(
+                db,
+                tenant_slug,
+            )
+        )
+
+    if not audiencia_elegivel_para_aviso(
+        aviso,
+        audiencia,
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Este aviso nao esta "
+                "disponivel para esta audiencia."
+            ),
+        )
+
+    leitura_existente = (
+        db.query(models.AvisoLidoTenant)
+        .filter(
+            models.AvisoLidoTenant.aviso_id
+            == aviso.id,
+            models.AvisoLidoTenant.tenant_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if leitura_existente:
+        return {
+            "mensagem": (
+                "Aviso j? estava marcado como lido."
+            ),
+            "aviso_id": aviso.id,
+            "tenant_slug": tenant_slug,
+            "lido": True,
+            "lido_em": (
+                leitura_existente.lido_em.isoformat()
+                if leitura_existente.lido_em
+                else None
+            ),
+        }
+
+    leitura = models.AvisoLidoTenant(
+        aviso_id=aviso.id,
+        tenant_slug=tenant_slug,
+        lido_em=datetime.utcnow(),
+    )
+
+    db.add(leitura)
+
+    try:
+        db.commit()
+
+    except IntegrityError:
+        db.rollback()
+
+        leitura = (
+            db.query(models.AvisoLidoTenant)
+            .filter(
+                models.AvisoLidoTenant.aviso_id
+                == aviso.id,
+                models.AvisoLidoTenant.tenant_slug
+                == tenant_slug,
+            )
+            .first()
+        )
+
+        if leitura is None:
+            raise
+
+    return {
+        "mensagem": "Aviso marcado como lido.",
+        "aviso_id": aviso.id,
+        "tenant_slug": tenant_slug,
+        "lido": True,
+        "lido_em": (
+            leitura.lido_em.isoformat()
+            if leitura.lido_em
+            else None
+        ),
+    }
 
 
 @router.post("/api/{tenant_slug}/admin/avisos/{aviso_id}/dispensar")

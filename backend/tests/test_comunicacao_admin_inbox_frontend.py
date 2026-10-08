@@ -78,14 +78,16 @@ def test_card_preserva_dispensa_existente():
     )
 
 
-def test_contador_nao_finge_estado_de_leitura():
+def test_contador_agora_usa_estado_real_de_leitura():
     assert (
-        "comunicados ativos"
+        "quantidadeNaoLidos"
         in JS
     )
 
-    assert "nao lidos" not in JS.lower()
-    assert "n?o lidos" not in JS.lower()
+    assert (
+        "comunicados n?o lidos"
+        in JS
+    )
 
 
 def test_css_possui_prioridades():

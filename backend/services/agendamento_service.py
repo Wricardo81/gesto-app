@@ -384,6 +384,20 @@ def horario_ainda_pode_ser_agendado(
     return horario_obj > agora
 
 
+def invalidar_confirmacao_cliente_agendamento(
+    agendamento: models.Agendamento,
+):
+    """
+    Invalida uma confirmacao ativa do cliente quando
+    o compromisso sofre uma alteracao material.
+
+    Alteracoes materiais incluem, quando suportadas:
+    data, horario, profissional ou servico.
+    """
+    agendamento.confirmado_cliente_em = None
+    agendamento.confirmacao_cliente_origem = None
+
+
 def reagendar_agendamento_existente(
     db: Session,
     tenant_slug: str,
@@ -545,8 +559,9 @@ def reagendar_agendamento_existente(
     agendamento.data = data_formatada
     agendamento.horario = novo_horario
 
-    agendamento.confirmado_cliente_em = None
-    agendamento.confirmacao_cliente_origem = None
+    invalidar_confirmacao_cliente_agendamento(
+        agendamento
+    )
 
     db.commit()
     db.refresh(

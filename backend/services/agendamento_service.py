@@ -396,6 +396,7 @@ def invalidar_confirmacao_cliente_agendamento(
     """
     agendamento.confirmado_cliente_em = None
     agendamento.confirmacao_cliente_origem = None
+    agendamento.confirmacao_solicitada_em = None
 
 
 def reagendar_agendamento_existente(

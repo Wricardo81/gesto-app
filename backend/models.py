@@ -139,6 +139,11 @@ class Agendamento(Base):
         nullable=True,
     )
 
+    confirmacao_solicitada_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
     motivo_cancelamento = Column(String, nullable=True)
     cancelado_por = Column(String, nullable=True)
     cancelado_em = Column(DateTime, nullable=True)

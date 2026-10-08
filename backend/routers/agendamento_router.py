@@ -452,6 +452,12 @@ def serializar_agendamento_admin(
         ),
         "confirmacao_cliente_origem":
             agendamento.confirmacao_cliente_origem,
+
+        "confirmacao_solicitada_em": (
+            agendamento.confirmacao_solicitada_em.isoformat()
+            if agendamento.confirmacao_solicitada_em
+            else None
+        ),
         "motivo_cancelamento":
             agendamento.motivo_cancelamento,
         "cancelado_por":
@@ -1231,6 +1237,109 @@ def atualizar_status_agendamento_admin(
                 ]
             ),
         ),
+    }
+
+
+@router.put(
+    "/api/{tenant_slug}/admin/agendamentos/"
+    "{agendamento_id}/solicitacao-confirmacao"
+)
+def registrar_solicitacao_confirmacao_admin(
+    tenant_slug: str,
+    agendamento_id: int,
+    db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
+):
+    agendamento = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == agendamento_id,
+            models.Agendamento.barbearia_slug
+            == tenant_slug,
+        )
+        .first()
+    )
+
+    if not agendamento:
+        raise HTTPException(
+            status_code=404,
+            detail="Agendamento nao encontrado.",
+        )
+
+    contexto_mutacao = (
+        obter_contexto_mutacao_agendamento_admin(
+            contexto_usuario
+        )
+    )
+
+    if not possui_permissao_mutacao_agendamento_admin(
+        contexto_mutacao,
+        "editar_agendamento",
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Usuario sem permissao para "
+                "solicitar confirmacao."
+            ),
+        )
+
+    validar_escopo_mutacao_agendamento_admin(
+        contexto_mutacao,
+        agendamento,
+    )
+
+    status = str(
+        agendamento.status or "confirmado"
+    ).strip().lower()
+
+    if status != "confirmado":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Somente agendamentos confirmados "
+                "podem receber solicitacao."
+            ),
+        )
+
+    if agendamento.confirmado_cliente_em:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "O cliente ja confirmou "
+                "a presenca."
+            ),
+        )
+
+    if not agendamento.confirmacao_solicitada_em:
+        agendamento.confirmacao_solicitada_em = (
+            datetime.now(UTC).replace(
+                tzinfo=None
+            )
+        )
+
+        db.commit()
+        db.refresh(agendamento)
+
+    return {
+        "mensagem": (
+            "Solicitacao de confirmacao registrada."
+        ),
+        "agendamento":
+            serializar_agendamento_admin(
+                agendamento,
+                incluir_valor=(
+                    contexto_mutacao[
+                        "pode_ver_financeiro"
+                    ]
+                ),
+            ),
     }
 
 

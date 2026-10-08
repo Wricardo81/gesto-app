@@ -657,3 +657,67 @@ def test_observacao_admin_preserva_confirmacao_cliente(
         atualizado.confirmacao_cliente_origem
         == "publico"
     )
+
+
+def test_solicitacao_confirmacao_admin_e_idempotente(
+    db_session,
+):
+    db = db_session["db"]
+
+    agendamento = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == db_session["ana"]
+        )
+        .one()
+    )
+
+    agendamento.status = "confirmado"
+    agendamento.confirmado_cliente_em = None
+    agendamento.confirmacao_solicitada_em = None
+
+    db.commit()
+
+    primeira = (
+        agendamento_router
+        .registrar_solicitacao_confirmacao_admin(
+            tenant_slug="tenant-a",
+            agendamento_id=db_session["ana"],
+            db=db,
+            _tenant_autorizado="tenant-a",
+            contexto_usuario=contexto(
+                papel="gestor",
+                permissoes=["editar_agendamento"],
+            ),
+        )
+    )
+
+    primeiro_timestamp = (
+        primeira["agendamento"][
+            "confirmacao_solicitada_em"
+        ]
+    )
+
+    assert primeiro_timestamp
+
+    segunda = (
+        agendamento_router
+        .registrar_solicitacao_confirmacao_admin(
+            tenant_slug="tenant-a",
+            agendamento_id=db_session["ana"],
+            db=db,
+            _tenant_autorizado="tenant-a",
+            contexto_usuario=contexto(
+                papel="gestor",
+                permissoes=["editar_agendamento"],
+            ),
+        )
+    )
+
+    assert (
+        segunda["agendamento"][
+            "confirmacao_solicitada_em"
+        ]
+        == primeiro_timestamp
+    )

@@ -494,6 +494,38 @@ async function abrirWhatsAppAgendamento(agendamentoId, tipo = "confirmacao") {
 
     await garantirNomePublicoEmpresaWhatsAppAdmin();
 
+    if (tipo === "confirmacao_pendente") {
+        try {
+            const respostaSolicitacao =
+                await apiRequest(
+                    (
+                        `/api/${tenantSlugLogado}/admin/`
+                        + `agendamentos/${Number(agendamentoId)}`
+                        + "/solicitacao-confirmacao"
+                    ),
+                    {
+                        method: "PUT",
+                        auth: true,
+                    }
+                );
+
+            const atualizado =
+                respostaSolicitacao?.agendamento;
+
+            if (
+                atualizado
+                && atualizado.confirmacao_solicitada_em
+            ) {
+                agendamento.confirmacao_solicitada_em =
+                    atualizado.confirmacao_solicitada_em;
+            }
+        }
+        catch (erro) {
+            tratarErro(erro);
+            return;
+        }
+    }
+
     const mensagem = montarMensagemWhatsAppAgendamento(
         agendamento,
         tipo
@@ -13093,7 +13125,11 @@ function renderizarAcoesAgendaVisual(evento) {
                                 'confirmacao_pendente'
                             )"
                         >
-                            Pedir confirma\u00e7\u00e3o
+                            ${
+                                evento.confirmacao_solicitada_em
+                                    ? "Pedir novamente"
+                                    : "Pedir confirma\u00e7\u00e3o"
+                            }
                         </button>
                     `
                     : ""
@@ -13278,6 +13314,18 @@ function renderizarEventoAgendaVisual(evento) {
             : ""
     );
 
+    const solicitacaoConfirmacao = (
+        status === "confirmado"
+        && !evento.confirmado_cliente_em
+        && evento.confirmacao_solicitada_em
+            ? `
+                <span class="badge-solicitacao-confirmacao-agenda">
+                    Contato de confirma\u00e7\u00e3o iniciado
+                </span>
+            `
+            : ""
+    );
+
     const confirmacaoCliente = (
         status === "confirmado"
             ? (
@@ -13318,6 +13366,7 @@ function renderizarEventoAgendaVisual(evento) {
                     </span>
 
                     ${confirmacaoCliente}
+                    ${solicitacaoConfirmacao}
                     ${alertaConfirmacao}
                 </div>
             </div>

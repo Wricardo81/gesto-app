@@ -21266,3 +21266,28 @@ td:nth-child(6) {
         width: 100%;
     }
 }
+
+/* SOLICITACAO DE CONFIRMACAO - FATIA 15E.2 */
+
+#secao-agenda
+.badge-solicitacao-confirmacao-agenda {
+    display: inline-flex;
+    align-items: center;
+    min-height: 20px;
+    padding: 3px 7px;
+    border: 1px solid rgba(100, 255, 218, 0.28);
+    border-radius: 999px;
+    color: #64ffda;
+    background: rgba(100, 255, 218, 0.08);
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+    #secao-agenda
+    .badge-solicitacao-confirmacao-agenda {
+        white-space: normal;
+    }
+}

@@ -14,6 +14,10 @@ from services.ciclo_vida_assinatura_service import (
     capturar_estado_assinatura,
     registrar_evento_ciclo_vida_assinatura,
 )
+from services.risco_churn_service import (
+    avaliar_risco_churn,
+    coletar_sinais_risco_churn,
+)
 from database import SessaoLocal
 from security import (
     criar_token_acesso,
@@ -1741,4 +1745,136 @@ def obter_metricas_dashboard_saas(
         "plano_mais_usado": plano_mais_usado,
         "uso_planos": uso_planos,
         "empresas": empresas_resumo,
+    }
+
+
+@router.get("/retencao/risco")
+def obter_risco_retencao_saas(
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    empresas = (
+        db.query(models.Barbearia)
+        .order_by(
+            models.Barbearia.id.desc()
+        )
+        .all()
+    )
+
+    resumo = {
+        "total": len(empresas),
+        "alto": 0,
+        "medio": 0,
+        "baixo": 0,
+        "onboarding": 0,
+        "dados_insuficientes": 0,
+        "interrompido": 0,
+    }
+
+    empresas_risco = []
+
+    for empresa in empresas:
+        sinais = coletar_sinais_risco_churn(
+            db,
+            empresa,
+        )
+
+        resultado = avaliar_risco_churn(
+            sinais
+        )
+
+        classificacao = (
+            resultado.classificacao_geral
+        )
+
+        if classificacao in resumo:
+            resumo[classificacao] += 1
+
+        empresas_risco.append(
+            {
+                "barbearia_id": empresa.id,
+                "nome": empresa.nome,
+                "slug": empresa.slug,
+                "segmento": resultado.segmento,
+                "estado_ciclo": resultado.estado_ciclo,
+                "classificacao_geral": (
+                    resultado.classificacao_geral
+                ),
+                "risco_financeiro": (
+                    resultado.risco_financeiro
+                ),
+                "risco_uso": resultado.risco_uso,
+                "onboarding": resultado.onboarding,
+                "motivos": list(
+                    resultado.motivos
+                ),
+                "sinais": {
+                    "plano_ativo": (
+                        sinais.plano_ativo
+                    ),
+                    "status_assinatura": (
+                        sinais.status_assinatura
+                    ),
+                    "status_pagamento": (
+                        sinais.status_pagamento
+                    ),
+                    "total_agendamentos_criados": (
+                        sinais.total_agendamentos_criados
+                    ),
+                    "criados_7d": (
+                        sinais.criados_7d
+                    ),
+                    "criados_30d": (
+                        sinais.criados_30d
+                    ),
+                    "criados_30d_anteriores": (
+                        sinais.criados_30d_anteriores
+                    ),
+                    "dias_sem_criacao": (
+                        sinais.dias_sem_criacao
+                    ),
+                },
+            }
+        )
+
+    prioridade = {
+        "alto": 0,
+        "medio": 1,
+        "dados_insuficientes": 2,
+        "onboarding": 3,
+        "baixo": 4,
+        "interrompido": 5,
+    }
+
+    empresas_risco.sort(
+        key=lambda item: (
+            prioridade.get(
+                item["classificacao_geral"],
+                99,
+            ),
+            item["nome"].lower(),
+        )
+    )
+
+    return {
+        "resumo": resumo,
+        "empresas": empresas_risco,
+        "criterio": {
+            "uso": (
+                "Agendamentos por criado_em: "
+                "7 dias, 30 dias e janela anterior de 30 dias."
+            ),
+            "financeiro": (
+                "Status atual de pagamento, separado do risco de uso."
+            ),
+            "trial": (
+                "Trial e tratado como onboarding, nao como churn."
+            ),
+            "historico": (
+                "O motor nao inventa churn historico anterior "
+                "a instrumentacao do ciclo de vida."
+            ),
+        },
     }

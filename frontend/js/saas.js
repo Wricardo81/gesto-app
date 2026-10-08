@@ -2572,6 +2572,7 @@ async function carregarDadosDaSecaoSaas(secaoId, opcoes = {}) {
         if (secaoId === "secao-saas-dashboard") {
             await carregarEmpresasSaasCompat();
             await carregarMetricasDashboardSaas();
+            await carregarRiscoRetencaoSaas();
         }
 
         if (secaoId === "secao-saas-empresas") {
@@ -3286,6 +3287,224 @@ function definirLoadingDashboardSaas(ativo) {
 }
 
 
+function atualizarMetricaRetencaoSaas(
+    elementoId,
+    valor
+) {
+    const elemento = document.getElementById(
+        elementoId
+    );
+
+    if (!elemento) {
+        return;
+    }
+
+    elemento.textContent = String(
+        valor ?? 0
+    );
+}
+
+
+function traduzirClassificacaoRetencaoSaas(
+    classificacao
+) {
+    const mapa = {
+        alto: "Alto risco",
+        medio: "Risco m\u00e9dio",
+        baixo: "Baixo risco",
+        onboarding: "Onboarding",
+        dados_insuficientes: "Dados insuficientes",
+        interrompido: "Interrompido",
+    };
+
+    return (
+        mapa[classificacao]
+        || classificacao
+        || "N\u00e3o classificado"
+    );
+}
+
+
+function renderizarRiscoRetencaoSaas(dados) {
+    const resumo = dados?.resumo || {};
+
+    atualizarMetricaRetencaoSaas(
+        "retencao-risco-alto-saas",
+        resumo.alto
+    );
+
+    atualizarMetricaRetencaoSaas(
+        "retencao-risco-medio-saas",
+        resumo.medio
+    );
+
+    atualizarMetricaRetencaoSaas(
+        "retencao-onboarding-saas",
+        resumo.onboarding
+    );
+
+    atualizarMetricaRetencaoSaas(
+        "retencao-dados-saas",
+        resumo.dados_insuficientes
+    );
+
+    const lista = document.getElementById(
+        "retencao-risco-lista-saas"
+    );
+
+    if (!lista) {
+        return;
+    }
+
+    const empresas = Array.isArray(
+        dados?.empresas
+    )
+        ? dados.empresas
+        : [];
+
+    const prioridades = empresas.filter(
+        (empresa) => {
+            return [
+                "alto",
+                "medio",
+            ].includes(
+                empresa.classificacao_geral
+            );
+        }
+    );
+
+    if (!prioridades.length) {
+        lista.innerHTML = `
+            <div class="retencao-risco-vazio-saas">
+                <strong>
+                    Nenhuma empresa em risco alto ou m\u00e9dio.
+                </strong>
+                <span>
+                    Onboarding e dados insuficientes continuam
+                    acompanhados separadamente nos indicadores.
+                </span>
+            </div>
+        `;
+
+        return;
+    }
+
+    lista.innerHTML = prioridades
+        .map((empresa) => {
+            const classificacao = String(
+                empresa.classificacao_geral || ""
+            );
+
+            const motivos = Array.isArray(
+                empresa.motivos
+            )
+                ? empresa.motivos
+                : [];
+
+            const descricao = motivos.length
+                ? motivos.join(" \u2022 ")
+                : "Sinal de risco identificado pelo motor.";
+
+            return `
+                <article
+                    class="retencao-risco-item-saas risco-${classificacao}"
+                >
+                    <div class="retencao-risco-item-principal-saas">
+                        <div>
+                            <strong>
+                                ${empresa.nome || "Empresa sem nome"}
+                            </strong>
+
+                            <span>
+                                ${empresa.slug || ""}
+                            </span>
+                        </div>
+
+                        <span
+                            class="retencao-risco-badge-saas risco-${classificacao}"
+                        >
+                            ${traduzirClassificacaoRetencaoSaas(
+                                classificacao
+                            )}
+                        </span>
+                    </div>
+
+                    <p>${descricao}</p>
+
+                    <div class="retencao-risco-item-meta-saas">
+                        <span>
+                            Financeiro:
+                            ${empresa.risco_financeiro || "--"}
+                        </span>
+
+                        <span>
+                            Uso:
+                            ${empresa.risco_uso || "--"}
+                        </span>
+
+                        <span>
+                            30d:
+                            ${empresa.sinais?.criados_30d ?? 0}
+                        </span>
+                    </div>
+                </article>
+            `;
+        })
+        .join("");
+}
+
+
+function definirLoadingRiscoRetencaoSaas() {
+    const lista = document.getElementById(
+        "retencao-risco-lista-saas"
+    );
+
+    if (!lista) {
+        return;
+    }
+
+    lista.innerHTML = `
+        <p class="texto-vazio-saas loading-texto-saas">
+            Carregando risco de reten\u00e7\u00e3o...
+        </p>
+    `;
+}
+
+
+async function carregarRiscoRetencaoSaas() {
+    definirLoadingRiscoRetencaoSaas();
+
+    try {
+        const dados = await saasRequest(
+            "/api/saas/retencao/risco"
+        );
+
+        renderizarRiscoRetencaoSaas(
+            dados
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao carregar risco de retencao:",
+            erro
+        );
+
+        const lista = document.getElementById(
+            "retencao-risco-lista-saas"
+        );
+
+        if (lista) {
+            lista.innerHTML = `
+                <p class="texto-vazio-saas">
+                    N\u00e3o foi poss\u00edvel carregar
+                    os indicadores de reten\u00e7\u00e3o.
+                </p>
+            `;
+        }
+    }
+}
+
+
 async function carregarMetricasDashboardSaas() {
     definirLoadingDashboardSaas(true);
 
@@ -3880,6 +4099,7 @@ async function alterarStatusEmpresaSaas(barbeariaId, ativar) {
         );
 
         await carregarMetricasDashboardSaas();
+            await carregarRiscoRetencaoSaas();
 
 
     } catch (erro) {
@@ -4101,6 +4321,7 @@ async function excluirEmpresaTesteSaas(barbeariaId) {
         );
 
         await carregarMetricasDashboardSaas();
+            await carregarRiscoRetencaoSaas();
 
     } catch (erro) {
         tratarErroSaas(erro);

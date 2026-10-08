@@ -9975,3 +9975,252 @@ select:focus {
         font-size: 1.5rem;
     }
 }
+
+/* FATIA 19B.5 - RETENCAO E RISCO */
+
+#secao-saas-dashboard
+.retencao-risco-saas {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 14px;
+    margin: 4px 0 2px;
+    padding: 18px;
+    border: 1px solid var(--borda);
+    border-radius: 20px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(15, 23, 42, 0.96),
+            rgba(2, 6, 23, 0.92)
+        );
+}
+
+#secao-saas-dashboard
+.retencao-risco-topo-saas {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+#secao-saas-dashboard
+.retencao-risco-topo-saas span,
+#secao-saas-dashboard
+.retencao-risco-painel-topo-saas > div > span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--texto-secundario);
+}
+
+#secao-saas-dashboard
+.retencao-risco-topo-saas h3,
+#secao-saas-dashboard
+.retencao-risco-painel-topo-saas h4 {
+    margin: 0;
+}
+
+#secao-saas-dashboard
+.retencao-risco-topo-saas p {
+    max-width: 440px;
+    margin: 0;
+    color: var(--texto-secundario);
+    line-height: 1.45;
+    text-align: right;
+}
+
+#secao-saas-dashboard
+.retencao-risco-metricas-saas {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#secao-saas-dashboard
+.retencao-risco-metrica-saas {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.72);
+}
+
+#secao-saas-dashboard
+.retencao-risco-metrica-saas > span {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 0.82rem;
+}
+
+#secao-saas-dashboard
+.retencao-risco-metrica-saas strong {
+    display: block;
+    margin-top: 7px;
+    font-size: clamp(1.4rem, 2vw, 1.9rem);
+    line-height: 1;
+}
+
+#secao-saas-dashboard
+.retencao-risco-metrica-saas small {
+    display: block;
+    margin-top: 7px;
+    color: var(--texto-secundario);
+    line-height: 1.35;
+}
+
+#secao-saas-dashboard
+.retencao-risco-painel-saas {
+    padding: 14px;
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background: rgba(2, 6, 23, 0.46);
+}
+
+#secao-saas-dashboard
+.retencao-risco-painel-topo-saas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+#secao-saas-dashboard
+.retencao-risco-painel-topo-saas > small {
+    color: var(--texto-secundario);
+}
+
+#secao-saas-dashboard
+.retencao-risco-lista-saas {
+    display: grid;
+    gap: 8px;
+}
+
+#secao-saas-dashboard
+.retencao-risco-item-saas {
+    display: grid;
+    gap: 9px;
+    padding: 12px 13px;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.58);
+}
+
+#secao-saas-dashboard
+.retencao-risco-item-principal-saas {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#secao-saas-dashboard
+.retencao-risco-item-principal-saas
+> div
+> span {
+    display: block;
+    margin-top: 3px;
+    color: var(--texto-secundario);
+    font-size: 0.78rem;
+}
+
+#secao-saas-dashboard
+.retencao-risco-item-saas p {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 0.84rem;
+    line-height: 1.4;
+}
+
+#secao-saas-dashboard
+.retencao-risco-item-meta-saas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+#secao-saas-dashboard
+.retencao-risco-item-meta-saas span,
+#secao-saas-dashboard
+.retencao-risco-badge-saas {
+    padding: 5px 8px;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+#secao-saas-dashboard
+.retencao-risco-badge-saas {
+    white-space: nowrap;
+    font-weight: 800;
+}
+
+#secao-saas-dashboard
+.retencao-risco-badge-saas.risco-alto {
+    border-color: rgba(239, 68, 68, 0.42);
+    background: rgba(239, 68, 68, 0.12);
+}
+
+#secao-saas-dashboard
+.retencao-risco-badge-saas.risco-medio {
+    border-color: rgba(245, 158, 11, 0.42);
+    background: rgba(245, 158, 11, 0.12);
+}
+
+#secao-saas-dashboard
+.retencao-risco-vazio-saas {
+    display: grid;
+    gap: 5px;
+    padding: 12px 13px;
+    border: 1px dashed var(--borda);
+    border-radius: 14px;
+}
+
+#secao-saas-dashboard
+.retencao-risco-vazio-saas span {
+    color: var(--texto-secundario);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+
+@media (max-width: 1050px) {
+    #secao-saas-dashboard
+    .retencao-risco-metricas-saas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 720px) {
+    #secao-saas-dashboard
+    .retencao-risco-saas {
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    #secao-saas-dashboard
+    .retencao-risco-topo-saas,
+    #secao-saas-dashboard
+    .retencao-risco-painel-topo-saas,
+    #secao-saas-dashboard
+    .retencao-risco-item-principal-saas {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #secao-saas-dashboard
+    .retencao-risco-topo-saas p {
+        max-width: none;
+        text-align: left;
+    }
+
+    #secao-saas-dashboard
+    .retencao-risco-metricas-saas {
+        grid-template-columns: 1fr;
+    }
+}

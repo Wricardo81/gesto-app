@@ -2151,3 +2151,63 @@ body {
         width: 100%;
     }
 }
+
+/* PWA PUBLICO - INSTALACAO NA PAGINA DE AGENDAMENTO */
+
+.agendamento-pwa-install.btn-pwa-install {
+    position: relative;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin: 18px auto 8px;
+    padding: 0 18px;
+    border-color: rgba(100, 255, 218, 0.34);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.14),
+            rgba(56, 189, 248, 0.08)
+        );
+    color: #64FFDA;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.agendamento-pwa-install.btn-pwa-install:hover {
+    border-color: rgba(100, 255, 218, 0.58);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(100, 255, 218, 0.20),
+            rgba(56, 189, 248, 0.12)
+        );
+    transform: translateY(-1px);
+}
+
+.agendamento-pwa-install-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(100, 255, 218, 0.28);
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+}
+
+@media (max-width: 560px) {
+    .agendamento-pwa-install.btn-pwa-install {
+        width: calc(100% - 32px);
+        min-height: 46px;
+        margin-top: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .agendamento-pwa-install.btn-pwa-install {
+        transition: none;
+    }
+
+    .agendamento-pwa-install.btn-pwa-install:hover {
+        transform: none;
+    }
+}

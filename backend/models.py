@@ -1519,6 +1519,12 @@ class AudienciaEngenhariaBits(Base):
         index=True,
     )
 
+    consentimento_origem = Column(
+        String(60),
+        nullable=True,
+        index=True,
+    )
+
     consentido_em = Column(
         DateTime,
         nullable=True,

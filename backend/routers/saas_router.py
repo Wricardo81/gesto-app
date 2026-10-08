@@ -1,5 +1,5 @@
 import secrets
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import unicodedata
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
@@ -126,6 +126,17 @@ class AtualizacaoDadosBarbearia(BaseModel):
     email: EmailStr | None = None
 
     plano_ativo: bool | None = None
+
+
+class AtualizacaoAudienciaEngenhariaBitsSaas(BaseModel):
+    aceita_email: bool
+    aceita_whatsapp: bool
+    aceita_comunicacoes_produto: bool
+
+    consentimento_origem: str = Field(
+        min_length=3,
+        max_length=60,
+    )
 
 
 class RedefinicaoSenhaBarbearia(BaseModel):
@@ -260,6 +271,114 @@ def validar_slug_email_unicos(
         )
 
 
+
+
+def serializar_audiencia_engenharia_bits_saas(
+    barbearia,
+    audiencia=None,
+) -> dict:
+    email = (
+        getattr(
+            audiencia,
+            "email",
+            None,
+        )
+        if audiencia is not None
+        else None
+    )
+
+    whatsapp = (
+        getattr(
+            audiencia,
+            "whatsapp",
+            None,
+        )
+        if audiencia is not None
+        else None
+    )
+
+    if not email:
+        email = str(
+            getattr(
+                barbearia,
+                "email",
+                None,
+            )
+            or ""
+        ).strip().lower() or None
+
+    if not whatsapp:
+        whatsapp = obter_whatsapp_audiencia_empresa(
+            barbearia
+        )
+
+    return {
+        "barbearia_id": barbearia.id,
+        "tenant_slug": barbearia.slug,
+        "nome": barbearia.nome,
+        "email": email,
+        "whatsapp": whatsapp,
+        "aceita_email": bool(
+            getattr(
+                audiencia,
+                "aceita_email",
+                False,
+            )
+        ),
+        "aceita_whatsapp": bool(
+            getattr(
+                audiencia,
+                "aceita_whatsapp",
+                False,
+            )
+        ),
+        "aceita_comunicacoes_produto": bool(
+            getattr(
+                audiencia,
+                "aceita_comunicacoes_produto",
+                False,
+            )
+        ),
+        "origem": getattr(
+            audiencia,
+            "origem",
+            None,
+        ),
+        "consentimento_origem": getattr(
+            audiencia,
+            "consentimento_origem",
+            None,
+        ),
+        "status": getattr(
+            audiencia,
+            "status",
+            "pendente",
+        ),
+        "consentido_em": (
+            audiencia.consentido_em.isoformat()
+            if (
+                audiencia is not None
+                and getattr(
+                    audiencia,
+                    "consentido_em",
+                    None,
+                )
+            )
+            else None
+        ),
+        "revogado_em": (
+            audiencia.revogado_em.isoformat()
+            if (
+                audiencia is not None
+                and getattr(
+                    audiencia,
+                    "revogado_em",
+                    None,
+                )
+            )
+            else None
+        ),
+    }
 
 
 def serializar_barbearia_saas(barbearia: models.Barbearia) -> dict:
@@ -435,6 +554,76 @@ def sincronizar_audiencia_engenharia_bits(
         audiencia.whatsapp = whatsapp
 
     db.flush()
+
+    return audiencia
+
+
+def aplicar_decisao_consentimento_audiencia(
+    audiencia,
+    *,
+    aceita_email: bool,
+    aceita_whatsapp: bool,
+    aceita_comunicacoes_produto: bool,
+    consentimento_origem: str,
+):
+    tinha_consentimento = any(
+        [
+            bool(audiencia.aceita_email),
+            bool(audiencia.aceita_whatsapp),
+            bool(
+                audiencia.aceita_comunicacoes_produto
+            ),
+        ]
+    )
+
+    novo_consentimento = any(
+        [
+            bool(aceita_email),
+            bool(aceita_whatsapp),
+            bool(
+                aceita_comunicacoes_produto
+            ),
+        ]
+    )
+
+    agora = datetime.now(
+        UTC
+    ).replace(tzinfo=None)
+
+    audiencia.aceita_email = bool(
+        aceita_email
+    )
+
+    audiencia.aceita_whatsapp = bool(
+        aceita_whatsapp
+    )
+
+    audiencia.aceita_comunicacoes_produto = bool(
+        aceita_comunicacoes_produto
+    )
+
+    audiencia.consentimento_origem = (
+        str(consentimento_origem)
+        .strip()
+        .lower()
+    )
+
+    if novo_consentimento:
+        audiencia.status = "ativo"
+
+        if not tinha_consentimento:
+            audiencia.consentido_em = agora
+
+        audiencia.revogado_em = None
+
+    else:
+        audiencia.status = "revogado"
+
+        if (
+            tinha_consentimento
+            or audiencia.revogado_em is None
+        ):
+            audiencia.revogado_em = agora
 
     return audiencia
 
@@ -710,6 +899,115 @@ def login_saas(
     return {
         "access_token": token,
         "token_type": "bearer",
+    }
+
+
+@router.get("/audiencia")
+def listar_audiencia_engenharia_bits_saas(
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    empresas = (
+        db.query(models.Barbearia)
+        .order_by(models.Barbearia.id.desc())
+        .all()
+    )
+
+    audiencias = (
+        db.query(
+            models.AudienciaEngenhariaBits
+        )
+        .all()
+    )
+
+    audiencia_por_empresa = {
+        audiencia.barbearia_id: audiencia
+        for audiencia in audiencias
+    }
+
+    return [
+        serializar_audiencia_engenharia_bits_saas(
+            empresa,
+            audiencia_por_empresa.get(
+                empresa.id
+            ),
+        )
+        for empresa in empresas
+    ]
+
+
+@router.put("/audiencia/{barbearia_id}")
+def atualizar_audiencia_engenharia_bits_saas(
+    barbearia_id: int,
+    dados: AtualizacaoAudienciaEngenhariaBitsSaas,
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    barbearia = (
+        db.query(models.Barbearia)
+        .filter(
+            models.Barbearia.id
+            == barbearia_id
+        )
+        .first()
+    )
+
+    if not barbearia:
+        raise HTTPException(
+            status_code=404,
+            detail="Empresa n?o encontrada.",
+        )
+
+    audiencia = (
+        db.query(
+            models.AudienciaEngenhariaBits
+        )
+        .filter(
+            models.AudienciaEngenhariaBits.barbearia_id
+            == barbearia.id
+        )
+        .first()
+    )
+
+    if audiencia is None:
+        audiencia = (
+            sincronizar_audiencia_engenharia_bits(
+                db,
+                barbearia,
+                origem="gestao_saas",
+            )
+        )
+
+    aplicar_decisao_consentimento_audiencia(
+        audiencia,
+        aceita_email=dados.aceita_email,
+        aceita_whatsapp=dados.aceita_whatsapp,
+        aceita_comunicacoes_produto=(
+            dados.aceita_comunicacoes_produto
+        ),
+        consentimento_origem=(
+            dados.consentimento_origem
+        ),
+    )
+
+    db.commit()
+    db.refresh(audiencia)
+
+    return {
+        "mensagem": (
+            "Prefer?ncias de comunica??o "
+            "atualizadas com sucesso."
+        ),
+        "audiencia": (
+            serializar_audiencia_engenharia_bits_saas(
+                barbearia,
+                audiencia,
+            )
+        ),
     }
 
 

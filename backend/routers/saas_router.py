@@ -18,6 +18,9 @@ from services.risco_churn_service import (
     avaliar_risco_churn,
     coletar_sinais_risco_churn,
 )
+from services.retencao_historico_service import (
+    calcular_metricas_retencao_historica,
+)
 from database import SessaoLocal
 from security import (
     criar_token_acesso,
@@ -1876,5 +1879,71 @@ def obter_risco_retencao_saas(
                 "O motor nao inventa churn historico anterior "
                 "a instrumentacao do ciclo de vida."
             ),
+        },
+    }
+
+
+@router.get("/retencao/metricas-historicas")
+def obter_metricas_retencao_historica_saas(
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    referencia = datetime.now(
+        UTC
+    ).replace(
+        tzinfo=None
+    )
+
+    metricas = calcular_metricas_retencao_historica(
+        db,
+        referencia=referencia,
+        janela_minima_dias=30,
+    )
+
+    return {
+        "estado": metricas.estado,
+        "referencia_em": (
+            metricas.referencia_em.isoformat()
+        ),
+        "janela_minima_dias": (
+            metricas.janela_minima_dias
+        ),
+        "total_baselines": (
+            metricas.total_baselines
+        ),
+        "baselines_maduras": (
+            metricas.baselines_maduras
+        ),
+        "baselines_em_formacao": (
+            metricas.baselines_em_formacao
+        ),
+        "clientes_coorte_madura": (
+            metricas.clientes_coorte_madura
+        ),
+        "retidos_fim_janela": (
+            metricas.retidos_fim_janela
+        ),
+        "perdas_liquidas": (
+            metricas.perdas_liquidas
+        ),
+        "cancelamentos_observados": (
+            metricas.cancelamentos_observados
+        ),
+        "reativacoes_observadas": (
+            metricas.reativacoes_observadas
+        ),
+        "taxa_retencao_pct": (
+            metricas.taxa_retencao_pct
+        ),
+        "taxa_churn_pct": (
+            metricas.taxa_churn_pct
+        ),
+        "criterio": {
+            "janela_minima_dias": 30,
+            "trial_incluido_no_churn": False,
+            "historico_anterior_inferido": False,
+            "percentuais_publicados_apenas_com_coorte_madura": True,
         },
     }

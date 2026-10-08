@@ -10224,3 +10224,145 @@ select:focus {
         grid-template-columns: 1fr;
     }
 }
+
+/* FATIA 19C.5 - RETENCAO HISTORICA */
+
+#secao-saas-dashboard
+.retencao-historico-saas {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background: rgba(2, 6, 23, 0.46);
+}
+
+#secao-saas-dashboard
+.retencao-historico-topo-saas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+#secao-saas-dashboard
+.retencao-historico-topo-saas > div > span {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--texto-secundario);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+#secao-saas-dashboard
+.retencao-historico-topo-saas h4 {
+    margin: 0;
+}
+
+#secao-saas-dashboard
+.retencao-historico-status-saas {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 10px;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    color: var(--texto-secundario);
+    background: rgba(15, 23, 42, 0.72);
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+#secao-saas-dashboard
+.retencao-historico-status-saas[data-estado="janela_em_formacao"] {
+    border-color: rgba(59, 130, 246, 0.4);
+    background: rgba(59, 130, 246, 0.1);
+}
+
+#secao-saas-dashboard
+.retencao-historico-status-saas[data-estado="observavel"] {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+#secao-saas-dashboard
+.retencao-historico-grid-saas {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+#secao-saas-dashboard
+.retencao-historico-card-saas {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.56);
+}
+
+#secao-saas-dashboard
+.retencao-historico-card-saas > span {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 0.78rem;
+}
+
+#secao-saas-dashboard
+.retencao-historico-card-saas strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+#secao-saas-dashboard
+.retencao-historico-card-saas small {
+    display: block;
+    margin-top: 7px;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+#secao-saas-dashboard
+.retencao-historico-explicacao-saas {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px dashed var(--borda);
+    border-radius: 12px;
+    color: var(--texto-secundario);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+
+@media (max-width: 1050px) {
+    #secao-saas-dashboard
+    .retencao-historico-grid-saas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 720px) {
+    #secao-saas-dashboard
+    .retencao-historico-topo-saas {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #secao-saas-dashboard
+    .retencao-historico-grid-saas {
+        grid-template-columns: 1fr;
+    }
+
+    #secao-saas-dashboard
+    .retencao-historico-status-saas {
+        white-space: normal;
+    }
+}

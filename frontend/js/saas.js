@@ -3454,6 +3454,228 @@ function renderizarRiscoRetencaoSaas(dados) {
 }
 
 
+function formatarPercentualRetencaoSaas(valor) {
+    if (
+        valor === null
+        || valor === undefined
+    ) {
+        return "--";
+    }
+
+    const numero = Number(
+        valor
+    );
+
+    if (!Number.isFinite(numero)) {
+        return "--";
+    }
+
+    return `${numero.toFixed(2)}%`;
+}
+
+
+function traduzirEstadoRetencaoHistoricaSaas(estado) {
+    const mapa = {
+        sem_baseline: "Sem baseline",
+        janela_em_formacao: "Janela em forma\u00e7\u00e3o",
+        sem_coorte_elegivel: "Sem coorte eleg\u00edvel",
+        observavel: "Hist\u00f3rico observ\u00e1vel",
+    };
+
+    return (
+        mapa[estado]
+        || estado
+        || "Estado desconhecido"
+    );
+}
+
+
+function renderizarRetencaoHistoricaSaas(dados) {
+    const status = document.getElementById(
+        "retencao-historico-status-saas"
+    );
+
+    const taxaRetencao = document.getElementById(
+        "retencao-historico-taxa-saas"
+    );
+
+    const taxaChurn = document.getElementById(
+        "retencao-historico-churn-saas"
+    );
+
+    const coorte = document.getElementById(
+        "retencao-historico-coorte-saas"
+    );
+
+    const formacao = document.getElementById(
+        "retencao-historico-formacao-saas"
+    );
+
+    const explicacao = document.getElementById(
+        "retencao-historico-explicacao-saas"
+    );
+
+    const estado = String(
+        dados?.estado || ""
+    );
+
+    if (status) {
+        status.textContent =
+            traduzirEstadoRetencaoHistoricaSaas(
+                estado
+            );
+
+        status.dataset.estado =
+            estado;
+    }
+
+    if (taxaRetencao) {
+        taxaRetencao.textContent =
+            formatarPercentualRetencaoSaas(
+                dados?.taxa_retencao_pct
+            );
+    }
+
+    if (taxaChurn) {
+        taxaChurn.textContent =
+            formatarPercentualRetencaoSaas(
+                dados?.taxa_churn_pct
+            );
+    }
+
+    if (coorte) {
+        coorte.textContent = String(
+            dados?.clientes_coorte_madura
+            ?? 0
+        );
+    }
+
+    if (formacao) {
+        formacao.textContent = String(
+            dados?.baselines_em_formacao
+            ?? 0
+        );
+    }
+
+    if (!explicacao) {
+        return;
+    }
+
+    if (estado === "janela_em_formacao") {
+        const dias = Number(
+            dados?.janela_minima_dias
+            ?? 30
+        );
+
+        explicacao.textContent =
+            `Janela em forma\u00e7\u00e3o: `
+            + `as taxas ser\u00e3o exibidas somente `
+            + `ap\u00f3s ${dias} dias completos de observa\u00e7\u00e3o.`;
+
+        return;
+    }
+
+    if (estado === "sem_baseline") {
+        explicacao.textContent =
+            "Ainda n\u00e3o existe baseline observacional "
+            + "para calcular reten\u00e7\u00e3o e churn.";
+
+        return;
+    }
+
+    if (estado === "sem_coorte_elegivel") {
+        explicacao.textContent =
+            "A janela m\u00ednima foi atingida, mas ainda "
+            + "n\u00e3o existe coorte paga eleg\u00edvel para a taxa.";
+
+        return;
+    }
+
+    if (estado === "observavel") {
+        const cancelamentos = Number(
+            dados?.cancelamentos_observados
+            ?? 0
+        );
+
+        const reativacoes = Number(
+            dados?.reativacoes_observadas
+            ?? 0
+        );
+
+        explicacao.textContent =
+            `Hist\u00f3rico real desde a baseline: `
+            + `${cancelamentos} cancelamento(s) e `
+            + `${reativacoes} reativa\u00e7\u00e3o(\u00f5es) observados.`;
+
+        return;
+    }
+
+    explicacao.textContent =
+        "Estado hist\u00f3rico indispon\u00edvel.";
+}
+
+
+function definirLoadingRetencaoHistoricaSaas() {
+    const status = document.getElementById(
+        "retencao-historico-status-saas"
+    );
+
+    const explicacao = document.getElementById(
+        "retencao-historico-explicacao-saas"
+    );
+
+    if (status) {
+        status.textContent =
+            "Carregando...";
+    }
+
+    if (explicacao) {
+        explicacao.textContent =
+            "Carregando hist\u00f3rico observ\u00e1vel...";
+    }
+}
+
+
+async function carregarRetencaoHistoricaSaas() {
+    definirLoadingRetencaoHistoricaSaas();
+
+    try {
+        const dados = await saasRequest(
+            "/api/saas/retencao/metricas-historicas"
+        );
+
+        renderizarRetencaoHistoricaSaas(
+            dados
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao carregar retencao historica:",
+            erro
+        );
+
+        const status = document.getElementById(
+            "retencao-historico-status-saas"
+        );
+
+        const explicacao = document.getElementById(
+            "retencao-historico-explicacao-saas"
+        );
+
+        if (status) {
+            status.textContent =
+                "Indispon\u00edvel";
+        }
+
+        if (explicacao) {
+            explicacao.textContent =
+                "N\u00e3o foi poss\u00edvel carregar "
+                + "o hist\u00f3rico de reten\u00e7\u00e3o.";
+        }
+    }
+}
+
+
 function definirLoadingRiscoRetencaoSaas() {
     const lista = document.getElementById(
         "retencao-risco-lista-saas"
@@ -3482,6 +3704,8 @@ async function carregarRiscoRetencaoSaas() {
         renderizarRiscoRetencaoSaas(
             dados
         );
+
+        await carregarRetencaoHistoricaSaas();
 
     } catch (erro) {
         console.error(

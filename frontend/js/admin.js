@@ -418,7 +418,62 @@ function formatarDataMensagemWhatsApp(data) {
 
 
 
-function abrirWhatsAppAgendamento(agendamentoId, tipo = "confirmacao") {
+function obterNomePublicoEmpresaWhatsAppAdmin() {
+    return String(
+        configuracoesAdminCache?.nome_publico
+        || configuracoesAdminCache?.nome_empresa
+        || configuracoesAdminCache?.nome
+        || configuracoesAdminCache?.nome_estabelecimento
+        || configuracaoAtual?.nome_publico
+        || configuracaoAtual?.nome_empresa
+        || configuracaoAtual?.nome
+        || configuracaoAtual?.nome_estabelecimento
+        || ""
+    ).trim();
+}
+
+
+async function garantirNomePublicoEmpresaWhatsAppAdmin() {
+    const existente =
+        obterNomePublicoEmpresaWhatsAppAdmin();
+
+    if (existente) {
+        return existente;
+    }
+
+    try {
+        const config = await apiRequest(
+            `/api/${tenantSlugLogado}/configuracoes`,
+            {
+                auth: true,
+            }
+        );
+
+        configuracoesAdminCache = {
+            ...configuracoesAdminCache,
+            ...(config || {}),
+        };
+
+        configuracaoAtual = {
+            ...configuracaoAtual,
+            ...(config || {}),
+        };
+    }
+    catch (erro) {
+        console.warn(
+            "Nao foi possivel carregar o nome publico para WhatsApp.",
+            erro
+        );
+    }
+
+    return (
+        obterNomePublicoEmpresaWhatsAppAdmin()
+        || "nossa empresa"
+    );
+}
+
+
+async function abrirWhatsAppAgendamento(agendamentoId, tipo = "confirmacao") {
     const agendamento = agendamentosAdminCache.find(
         (item) => Number(item.id) === Number(agendamentoId)
     );
@@ -436,6 +491,8 @@ function abrirWhatsAppAgendamento(agendamentoId, tipo = "confirmacao") {
         exibirMensagemAdmin("Este cliente não possui telefone cadastrado.");
         return;
     }
+
+    await garantirNomePublicoEmpresaWhatsAppAdmin();
 
     const mensagem = montarMensagemWhatsAppAgendamento(
         agendamento,
@@ -3176,10 +3233,20 @@ function montarMensagemWhatsAppAgendamento(agendamento, tipo = "confirmacao") {
     const linkAgenda = obterUrlPublicaTenantAdmin();
 
     const nomeEmpresa =
-        configuracoesAdminCache?.nome_publico
-        || configuracoesAdminCache?.nome_empresa
-        || tenantSlugLogado
+        obterNomePublicoEmpresaWhatsAppAdmin()
         || "nossa empresa";
+
+
+    if (tipo === "confirmacao_pendente") {
+        return (
+            `Ol\u00e1, ${nomeCliente}! Aqui \u00e9 da ${nomeEmpresa}.\n\n` +
+            `Seu agendamento de ${servico} est\u00e1 marcado para ${data} ` +
+            `\u00e0s ${horario} com ${profissional}.\n\n` +
+            `Pode confirmar sua presen\u00e7a, por favor?\n\n` +
+            `Voc\u00ea tamb\u00e9m pode consultar, confirmar, reagendar ` +
+            `ou cancelar pelo link:\n${linkAgenda}`
+        );
+    }
 
 
     if (tipo === "remarcacao") {
@@ -12995,6 +13062,11 @@ function renderizarAcoesAgendaVisual(evento) {
 
     const status = evento.status || "confirmado";
 
+    const riscoConfirmacao =
+        obterRiscoConfirmacaoAgendaAdmin(
+            evento
+        );
+
     if (status === "cancelado") {
         return "";
     }
@@ -13009,6 +13081,23 @@ function renderizarAcoesAgendaVisual(evento) {
             </button>
 
             ${renderizarBotaoConcluirAgendamentoAdmin(evento)}
+
+            ${
+                riscoConfirmacao
+                    ? `
+                        <button
+                            type="button"
+                            class="acao-risco-confirmacao"
+                            onclick="abrirWhatsAppAgendamento(
+                                ${evento.id},
+                                'confirmacao_pendente'
+                            )"
+                        >
+                            Pedir confirma\u00e7\u00e3o
+                        </button>
+                    `
+                    : ""
+            }
 
             <button
                 type="button"
@@ -15511,6 +15600,9 @@ function organizarAcoesAgendaVisualAdmin() {
             if (
                 texto === "confirmar"
                 || texto === "concluir"
+                || botao.classList.contains(
+                    "acao-risco-confirmacao"
+                )
             ) {
                 principais.push(botao);
             } else {

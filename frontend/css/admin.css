@@ -21241,3 +21241,28 @@ td:nth-child(6) {
         white-space: normal;
     }
 }
+
+/* ACAO WHATSAPP DE CONFIRMACAO - FATIA 15D */
+
+#secao-agenda
+.agenda-evento-card
+.acao-risco-confirmacao {
+    border-color: rgba(37, 211, 102, 0.42);
+    color: #7fffa8;
+    background: rgba(37, 211, 102, 0.10);
+}
+
+#secao-agenda
+.agenda-evento-card
+.acao-risco-confirmacao:hover {
+    border-color: rgba(37, 211, 102, 0.68);
+    background: rgba(37, 211, 102, 0.16);
+}
+
+@media (max-width: 560px) {
+    #secao-agenda
+    .agenda-evento-card
+    .acao-risco-confirmacao {
+        width: 100%;
+    }
+}

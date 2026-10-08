@@ -538,6 +538,14 @@ async function abrirWhatsAppAgendamento(agendamentoId, tipo = "confirmacao") {
         "_blank",
         "noopener,noreferrer"
     );
+
+    if (tipo === "confirmacao_pendente") {
+        window.setTimeout(() => {
+            carregarAgendaVisualDia({
+                forcar: true,
+            });
+        }, 150);
+    }
 }
 
 
@@ -13561,7 +13569,53 @@ function renderizarEventoAgendaVisual(evento) {
 }
 
 
+let agendaVisualUltimosDados = null;
+let intervaloAtualizacaoCooldownAgenda = null;
+
+
+function secaoAgendaEstaVisivelAdmin() {
+    const secao =
+        document.getElementById("secao-agenda");
+
+    return Boolean(
+        secao
+        && secao.classList.contains("ativa")
+    );
+}
+
+
+function atualizarCooldownConfirmacaoAgendaAutomaticamente() {
+    if (!secaoAgendaEstaVisivelAdmin()) {
+        return;
+    }
+
+    if (!agendaVisualUltimosDados) {
+        return;
+    }
+
+    renderizarAgendaVisualDia(
+        agendaVisualUltimosDados
+    );
+}
+
+
+function iniciarAtualizacaoCooldownAgendaAdmin() {
+    if (intervaloAtualizacaoCooldownAgenda) {
+        return;
+    }
+
+    intervaloAtualizacaoCooldownAgenda =
+        window.setInterval(
+            atualizarCooldownConfirmacaoAgendaAutomaticamente,
+            60000
+        );
+}
+
+
 function renderizarAgendaVisualDia(dados) {
+
+    agendaVisualUltimosDados = dados || null;
+
     const container = document.getElementById("agenda-visual-lista");
 
     if (!container) {
@@ -16481,6 +16535,7 @@ window.aplicarFiltroFilaEsperaAdmin =
 
 document.addEventListener("DOMContentLoaded", () => {
     iniciarRefinoFilaEsperaAdmin();
+    iniciarAtualizacaoCooldownAgendaAdmin();
     iniciarOrganizacaoAcoesAgendaAdmin();
     configurarMenuLateralRetratilAdmin();
     iniciarNavegacaoConfiguracoesAdmin();

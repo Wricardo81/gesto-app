@@ -64,3 +64,65 @@ def test_card_mostra_tempo_desde_solicitacao():
         r"Contato de confirma\u00e7\u00e3o iniciado h\u00e1 "
         in texto
     )
+
+
+def test_cooldown_atualiza_automaticamente_sem_nova_api():
+    texto = carregar_admin_js()
+
+    assert "agendaVisualUltimosDados" in texto
+
+    assert (
+        "atualizarCooldownConfirmacaoAgendaAutomaticamente"
+        in texto
+    )
+
+    assert (
+        "renderizarAgendaVisualDia("
+        in texto
+    )
+
+    assert (
+        "intervaloAtualizacaoCooldownAgenda"
+        in texto
+    )
+
+    assert "60000" in texto
+
+
+def test_timer_do_cooldown_so_trabalha_com_agenda_visivel():
+    texto = carregar_admin_js()
+
+    assert "secaoAgendaEstaVisivelAdmin" in texto
+
+    assert (
+        'document.getElementById("secao-agenda")'
+        in texto
+    )
+
+    assert (
+        'classList.contains("ativa")'
+        in texto
+    )
+
+
+def test_solicitacao_atualiza_agenda_apos_abrir_whatsapp():
+    texto = carregar_admin_js()
+
+    inicio = texto.find(
+        "async function abrirWhatsAppAgendamento("
+    )
+
+    fim = texto.find(
+        "function traduzirStatusAssinaturaAdmin(",
+        inicio,
+    )
+
+    assert inicio >= 0
+    assert fim > inicio
+
+    bloco = texto[inicio:fim]
+
+    assert "window.open(" in bloco
+    assert 'tipo === "confirmacao_pendente"' in bloco
+    assert "carregarAgendaVisualDia({" in bloco
+    assert "forcar: true" in bloco

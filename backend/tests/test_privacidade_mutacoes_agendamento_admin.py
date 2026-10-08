@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from fastapi import HTTPException
@@ -513,3 +513,147 @@ def test_prestador_nao_cancela_agendamento_alheio(
         )
 
     assert erro.value.status_code == 403
+
+
+def test_status_admin_preserva_confirmacao_cliente(
+    db_session,
+):
+    db = db_session["db"]
+
+    momento_confirmacao = datetime(
+        2026,
+        10,
+        7,
+        18,
+        30,
+    )
+
+    agendamento = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == db_session["ana"]
+        )
+        .one()
+    )
+
+    agendamento.confirmado_cliente_em = (
+        momento_confirmacao
+    )
+    agendamento.confirmacao_cliente_origem = (
+        "publico"
+    )
+
+    db.commit()
+
+    agendamento_router.atualizar_status_agendamento_admin(
+        tenant_slug="tenant-a",
+        agendamento_id=db_session["ana"],
+        dados=(
+            agendamento_router
+            .AtualizarStatusAgendamento(
+                status="faltou"
+            )
+        ),
+        db=db,
+        _tenant_autorizado="tenant-a",
+        contexto_usuario=contexto(
+            papel="gestor",
+            permissoes=["*"],
+        ),
+    )
+
+    db.expire_all()
+
+    atualizado = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == db_session["ana"]
+        )
+        .one()
+    )
+
+    assert (
+        atualizado.confirmado_cliente_em
+        == momento_confirmacao
+    )
+
+    assert (
+        atualizado.confirmacao_cliente_origem
+        == "publico"
+    )
+
+
+def test_observacao_admin_preserva_confirmacao_cliente(
+    db_session,
+):
+    db = db_session["db"]
+
+    momento_confirmacao = datetime(
+        2026,
+        10,
+        7,
+        18,
+        45,
+    )
+
+    agendamento = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == db_session["ana"]
+        )
+        .one()
+    )
+
+    agendamento.confirmado_cliente_em = (
+        momento_confirmacao
+    )
+    agendamento.confirmacao_cliente_origem = (
+        "publico"
+    )
+
+    db.commit()
+
+    agendamento_router.atualizar_observacao_interna_agendamento(
+        tenant_slug="tenant-a",
+        agendamento_id=db_session["ana"],
+        dados=(
+            agendamento_router
+            .AtualizarObservacaoInternaAgendamento(
+                observacao_interna=(
+                    "Cliente prefere atendimento rapido"
+                )
+            )
+        ),
+        db=db,
+        _tenant_autorizado="tenant-a",
+        contexto_usuario=contexto(
+            papel="gestor",
+            permissoes=[
+                "editar_agendamento"
+            ],
+        ),
+    )
+
+    db.expire_all()
+
+    atualizado = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == db_session["ana"]
+        )
+        .one()
+    )
+
+    assert (
+        atualizado.confirmado_cliente_em
+        == momento_confirmacao
+    )
+
+    assert (
+        atualizado.confirmacao_cliente_origem
+        == "publico"
+    )

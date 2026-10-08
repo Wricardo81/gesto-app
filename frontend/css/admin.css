@@ -21291,3 +21291,14 @@ td:nth-child(6) {
         white-space: normal;
     }
 }
+
+/* COOLDOWN CONFIRMACAO - FATIA 15F */
+
+#secao-agenda
+.acao-risco-confirmacao:disabled,
+#secao-agenda
+.acao-risco-confirmacao.em-cooldown {
+    cursor: not-allowed;
+    opacity: 0.58;
+    filter: saturate(0.65);
+}

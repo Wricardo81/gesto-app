@@ -22,6 +22,8 @@ STATUS_AGENDAMENTO_PERMITIDOS = {
     "faltou",
 }
 
+COOLDOWN_SOLICITACAO_CONFIRMACAO_MINUTOS = 15
+
 
 class CancelarAgendamentoCliente(BaseModel):
     telefone_cliente: str
@@ -1317,15 +1319,55 @@ def registrar_solicitacao_confirmacao_admin(
             ),
         )
 
-    if not agendamento.confirmacao_solicitada_em:
-        agendamento.confirmacao_solicitada_em = (
-            datetime.now(UTC).replace(
-                tzinfo=None
-            )
+    agora = datetime.now(UTC).replace(
+        tzinfo=None
+    )
+
+    solicitado_em = (
+        agendamento.confirmacao_solicitada_em
+    )
+
+    if solicitado_em:
+        decorrido_segundos = max(
+            0,
+            (agora - solicitado_em).total_seconds(),
         )
 
-        db.commit()
-        db.refresh(agendamento)
+        cooldown_segundos = (
+            COOLDOWN_SOLICITACAO_CONFIRMACAO_MINUTOS
+            * 60
+        )
+
+        if decorrido_segundos < cooldown_segundos:
+            restante_segundos = (
+                cooldown_segundos
+                - decorrido_segundos
+            )
+
+            restante_minutos = max(
+                1,
+                int(
+                    (
+                        restante_segundos
+                        + 59
+                    )
+                    // 60
+                ),
+            )
+
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Aguarde "
+                    f"{restante_minutos} min "
+                    "antes de solicitar novamente."
+                ),
+            )
+
+    agendamento.confirmacao_solicitada_em = agora
+
+    db.commit()
+    db.refresh(agendamento)
 
     return {
         "mensagem": (

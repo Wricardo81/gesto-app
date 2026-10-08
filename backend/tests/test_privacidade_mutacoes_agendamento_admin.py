@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, UTC
 
 import pytest
 from fastapi import HTTPException
@@ -659,7 +659,7 @@ def test_observacao_admin_preserva_confirmacao_cliente(
     )
 
 
-def test_solicitacao_confirmacao_admin_e_idempotente(
+def test_solicitacao_confirmacao_admin_aplica_cooldown(
     db_session,
 ):
     db = db_session["db"]
@@ -701,7 +701,45 @@ def test_solicitacao_confirmacao_admin_e_idempotente(
 
     assert primeiro_timestamp
 
-    segunda = (
+    with pytest.raises(HTTPException) as erro:
+        (
+            agendamento_router
+            .registrar_solicitacao_confirmacao_admin(
+                tenant_slug="tenant-a",
+                agendamento_id=db_session["ana"],
+                db=db,
+                _tenant_autorizado="tenant-a",
+                contexto_usuario=contexto(
+                    papel="gestor",
+                    permissoes=["editar_agendamento"],
+                ),
+            )
+        )
+
+    assert erro.value.status_code == 409
+    assert "Aguarde" in erro.value.detail
+
+    registro = (
+        db.query(models.Agendamento)
+        .filter(
+            models.Agendamento.id
+            == db_session["ana"]
+        )
+        .one()
+    )
+
+    registro.confirmacao_solicitada_em = (
+        datetime.now(UTC).replace(
+            tzinfo=None
+        )
+        - timedelta(minutes=20)
+    )
+
+    db.commit()
+
+    anterior = registro.confirmacao_solicitada_em
+
+    terceira = (
         agendamento_router
         .registrar_solicitacao_confirmacao_admin(
             tenant_slug="tenant-a",
@@ -715,9 +753,12 @@ def test_solicitacao_confirmacao_admin_e_idempotente(
         )
     )
 
-    assert (
-        segunda["agendamento"][
-            "confirmacao_solicitada_em"
-        ]
-        == primeiro_timestamp
+    novo_timestamp = (
+        datetime.fromisoformat(
+            terceira["agendamento"][
+                "confirmacao_solicitada_em"
+            ]
+        )
     )
+
+    assert novo_timestamp > anterior

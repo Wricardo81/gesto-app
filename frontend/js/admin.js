@@ -13079,6 +13079,12 @@ function eventoPertenceAoHorario(evento, horario) {
 
 
 function renderizarAcoesAgendaVisual(evento) {
+    const estadoReenvioConfirmacao =
+        obterEstadoReenvioConfirmacaoAdmin(
+            evento
+        );
+
+
     if (evento.tipo === "bloqueio") {
         return `
             <div class="agenda-evento-acoes">
@@ -13119,16 +13125,34 @@ function renderizarAcoesAgendaVisual(evento) {
                     ? `
                         <button
                             type="button"
-                            class="acao-risco-confirmacao"
+                            class="acao-risco-confirmacao${
+                                estadoReenvioConfirmacao.bloqueado
+                                    ? " em-cooldown"
+                                    : ""
+                            }"
+                            ${
+                                estadoReenvioConfirmacao.bloqueado
+                                    ? "disabled"
+                                    : ""
+                            }
                             onclick="abrirWhatsAppAgendamento(
                                 ${evento.id},
                                 'confirmacao_pendente'
                             )"
                         >
                             ${
-                                evento.confirmacao_solicitada_em
-                                    ? "Pedir novamente"
-                                    : "Pedir confirma\u00e7\u00e3o"
+                                estadoReenvioConfirmacao.bloqueado
+                                    ? (
+                                        "Aguarde "
+                                        + estadoReenvioConfirmacao
+                                            .minutosRestantes
+                                        + " min"
+                                    )
+                                    : (
+                                        evento.confirmacao_solicitada_em
+                                            ? "Pedir novamente"
+                                            : "Pedir confirma\u00e7\u00e3o"
+                                    )
                             }
                         </button>
                     `
@@ -13161,6 +13185,133 @@ function renderizarAcoesAgendaVisual(evento) {
 
 
 const JANELA_ATENCAO_CONFIRMACAO_MINUTOS = 180;
+
+const COOLDOWN_SOLICITACAO_CONFIRMACAO_MINUTOS = 15;
+
+
+function normalizarDataHoraUTCConfirmacaoAdmin(valor) {
+    const texto = String(valor || "").trim();
+
+    if (!texto) {
+        return "";
+    }
+
+    if (
+        texto.endsWith("Z")
+        || /[+-]\d{2}:\d{2}$/.test(texto)
+    ) {
+        return texto;
+    }
+
+    return `${texto}Z`;
+}
+
+
+function obterEstadoReenvioConfirmacaoAdmin(
+    evento,
+    agora = new Date()
+) {
+    const solicitadoEm =
+        evento?.confirmacao_solicitada_em;
+
+    if (!solicitadoEm) {
+        return {
+            solicitado: false,
+            bloqueado: false,
+            minutosDecorridos: null,
+            minutosRestantes: 0,
+        };
+    }
+
+    const valorUTC =
+        normalizarDataHoraUTCConfirmacaoAdmin(
+            solicitadoEm
+        );
+
+    const dataSolicitacao = new Date(valorUTC);
+
+    if (Number.isNaN(dataSolicitacao.getTime())) {
+        return {
+            solicitado: true,
+            bloqueado: false,
+            minutosDecorridos: null,
+            minutosRestantes: 0,
+        };
+    }
+
+    const diferencaMs = Math.max(
+        0,
+        agora.getTime() - dataSolicitacao.getTime()
+    );
+
+    const minutosDecorridos = Math.floor(
+        diferencaMs / 60000
+    );
+
+    const minutosRestantes = Math.max(
+        0,
+        COOLDOWN_SOLICITACAO_CONFIRMACAO_MINUTOS
+        - minutosDecorridos
+    );
+
+    return {
+        solicitado: true,
+        bloqueado: minutosRestantes > 0,
+        minutosDecorridos,
+        minutosRestantes,
+    };
+}
+
+
+function formatarTempoSolicitacaoConfirmacaoAdmin(
+    evento,
+    agora = new Date()
+) {
+    const estado =
+        obterEstadoReenvioConfirmacaoAdmin(
+            evento,
+            agora
+        );
+
+    if (!estado.solicitado) {
+        return "";
+    }
+
+    const minutos = estado.minutosDecorridos;
+
+    if (minutos === null) {
+        return "Contato de confirma\u00e7\u00e3o iniciado";
+    }
+
+    if (minutos <= 0) {
+        return "Contato de confirma\u00e7\u00e3o iniciado agora";
+    }
+
+    if (minutos === 1) {
+        return "Contato de confirma\u00e7\u00e3o iniciado h\u00e1 1 min";
+    }
+
+    if (minutos < 60) {
+        return (
+            "Contato de confirma\u00e7\u00e3o iniciado h\u00e1 "
+            + `${minutos} min`
+        );
+    }
+
+    const horas = Math.floor(
+        minutos / 60
+    );
+
+    if (horas === 1) {
+        return "Contato de confirma\u00e7\u00e3o iniciado h\u00e1 1h";
+    }
+
+    return (
+        "Contato de confirma\u00e7\u00e3o iniciado h\u00e1 "
+        + `${horas}h`
+    );
+}
+
 
 
 function obterMinutosHorarioAgendaAdmin(horario) {
@@ -13320,7 +13471,9 @@ function renderizarEventoAgendaVisual(evento) {
         && evento.confirmacao_solicitada_em
             ? `
                 <span class="badge-solicitacao-confirmacao-agenda">
-                    Contato de confirma\u00e7\u00e3o iniciado
+                    ${formatarTempoSolicitacaoConfirmacaoAdmin(
+                        evento
+                    )}
                 </span>
             `
             : ""

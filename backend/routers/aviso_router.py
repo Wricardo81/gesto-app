@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import or_
+from sqlalchemy import or_, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -247,6 +247,176 @@ def serializar_aviso_admin(
     )
 
     return dados
+
+
+@router.get(
+    "/api/saas/avisos/metricas"
+)
+def obter_metricas_avisos_saas(
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    total_comunicados = (
+        db.query(
+            func.count(
+                models.AvisoPlataforma.id
+            )
+        )
+        .scalar()
+        or 0
+    )
+
+    ativos = (
+        db.query(
+            func.count(
+                models.AvisoPlataforma.id
+            )
+        )
+        .filter(
+            models.AvisoPlataforma.ativo
+            == True
+        )
+        .scalar()
+        or 0
+    )
+
+    inativos = max(
+        0,
+        total_comunicados - ativos,
+    )
+
+    leituras_registradas = (
+        db.query(
+            func.count(
+                models.AvisoLidoTenant.id
+            )
+        )
+        .scalar()
+        or 0
+    )
+
+    dispensas_registradas = (
+        db.query(
+            func.count(
+                models.AvisoDispensadoTenant.id
+            )
+        )
+        .scalar()
+        or 0
+    )
+
+    comunicados_com_leitura = (
+        db.query(
+            func.count(
+                func.distinct(
+                    models.AvisoLidoTenant.aviso_id
+                )
+            )
+        )
+        .scalar()
+        or 0
+    )
+
+    comunicados_com_dispensa = (
+        db.query(
+            func.count(
+                func.distinct(
+                    models.AvisoDispensadoTenant.aviso_id
+                )
+            )
+        )
+        .scalar()
+        or 0
+    )
+
+    por_prioridade = {
+        str(prioridade or "normal"): int(total)
+        for prioridade, total in (
+            db.query(
+                models.AvisoPlataforma.prioridade,
+                func.count(
+                    models.AvisoPlataforma.id
+                ),
+            )
+            .group_by(
+                models.AvisoPlataforma.prioridade
+            )
+            .all()
+        )
+    }
+
+    por_segmentacao = {
+        str(
+            segmentacao
+            or "sem_segmentacao"
+        ): int(total)
+        for segmentacao, total in (
+            db.query(
+                models.AvisoPlataforma.segmentacao_audiencia,
+                func.count(
+                    models.AvisoPlataforma.id
+                ),
+            )
+            .group_by(
+                models.AvisoPlataforma.segmentacao_audiencia
+            )
+            .all()
+        )
+    }
+
+    return {
+        "total_comunicados": int(
+            total_comunicados
+        ),
+        "ativos": int(ativos),
+        "inativos": int(inativos),
+        "leituras_registradas": int(
+            leituras_registradas
+        ),
+        "dispensas_registradas": int(
+            dispensas_registradas
+        ),
+        "comunicados_com_leitura": int(
+            comunicados_com_leitura
+        ),
+        "comunicados_com_dispensa": int(
+            comunicados_com_dispensa
+        ),
+        "por_prioridade": {
+            "normal": por_prioridade.get(
+                "normal",
+                0,
+            ),
+            "alta": por_prioridade.get(
+                "alta",
+                0,
+            ),
+            "critica": por_prioridade.get(
+                "critica",
+                0,
+            ),
+        },
+        "por_segmentacao": {
+            "sem_segmentacao":
+                por_segmentacao.get(
+                    "sem_segmentacao",
+                    0,
+                ),
+            "produto":
+                por_segmentacao.get(
+                    "produto",
+                    0,
+                ),
+        },
+        "taxa_leitura_audiencia": None,
+        "taxa_leitura_disponivel": False,
+        "taxa_leitura_motivo": (
+            "A plataforma ainda nao registra "
+            "entrega ou exposicao por tenant."
+        ),
+    }
 
 
 @router.get("/api/saas/avisos")

@@ -1287,6 +1287,123 @@ function traduzirTipoAvisoSaas(tipo) {
 }
 
 
+
+function renderizarMetricasComunicacaoSaas(dados) {
+    const total = document.getElementById(
+        "comunicacao-total-saas"
+    );
+
+    const ativos = document.getElementById(
+        "comunicacao-ativos-saas"
+    );
+
+    const leituras = document.getElementById(
+        "comunicacao-leituras-saas"
+    );
+
+    const dispensas = document.getElementById(
+        "comunicacao-dispensas-saas"
+    );
+
+    const comLeitura = document.getElementById(
+        "comunicacao-com-leitura-saas"
+    );
+
+    const comDispensa = document.getElementById(
+        "comunicacao-com-dispensa-saas"
+    );
+
+    const produto = document.getElementById(
+        "comunicacao-produto-saas"
+    );
+
+    const criticos = document.getElementById(
+        "comunicacao-criticos-saas"
+    );
+
+    const notaTaxa = document.getElementById(
+        "comunicacao-taxa-leitura-nota-saas"
+    );
+
+    if (total) {
+        total.textContent = String(
+            dados.total_comunicados || 0
+        );
+    }
+
+    if (ativos) {
+        ativos.textContent = String(
+            dados.ativos || 0
+        );
+    }
+
+    if (leituras) {
+        leituras.textContent = String(
+            dados.leituras_registradas || 0
+        );
+    }
+
+    if (dispensas) {
+        dispensas.textContent = String(
+            dados.dispensas_registradas || 0
+        );
+    }
+
+    if (comLeitura) {
+        comLeitura.textContent = String(
+            dados.comunicados_com_leitura || 0
+        );
+    }
+
+    if (comDispensa) {
+        comDispensa.textContent = String(
+            dados.comunicados_com_dispensa || 0
+        );
+    }
+
+    if (produto) {
+        produto.textContent = String(
+            dados.por_segmentacao?.produto || 0
+        );
+    }
+
+    if (criticos) {
+        criticos.textContent = String(
+            dados.por_prioridade?.critica || 0
+        );
+    }
+
+    if (
+        notaTaxa
+        && dados.taxa_leitura_disponivel === false
+        && dados.taxa_leitura_motivo
+    ) {
+        notaTaxa.textContent =
+            "A plataforma ainda n\u00e3o registra "
+            + "entrega ou exposi\u00e7\u00e3o por tenant.";
+    }
+}
+
+
+async function carregarMetricasComunicacaoSaas() {
+    try {
+        const dados = await saasRequest(
+            "/api/saas/avisos/metricas"
+        );
+
+        renderizarMetricasComunicacaoSaas(
+            dados
+        );
+
+    } catch (erro) {
+        console.error(
+            "Erro ao carregar metricas da comunicacao:",
+            erro
+        );
+    }
+}
+
+
 function traduzirPrioridadeAvisoSaas(prioridade) {
     const mapa = {
         normal: "Prioridade normal",
@@ -1415,6 +1532,8 @@ function renderizarAvisosSaas(avisos) {
 
 
 async function carregarAvisosSaas() {
+    await carregarMetricasComunicacaoSaas();
+
     const container = document.getElementById("lista-avisos-saas");
 
     if (container) {

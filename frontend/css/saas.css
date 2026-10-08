@@ -9836,3 +9836,142 @@ select:focus {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================
+   COMUNICACAO 18E.2 - METRICAS
+   ========================================================= */
+
+#secao-saas-avisos
+.metricas-comunicacao-saas {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 12px;
+}
+
+#secao-saas-avisos
+.metrica-comunicacao-saas {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid
+        rgba(100, 255, 218, 0.12);
+    border-radius: 16px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(10, 25, 47, 0.92),
+            rgba(5, 14, 28, 0.88)
+        );
+}
+
+#secao-saas-avisos
+.metrica-comunicacao-saas span {
+    display: block;
+    color: #8892B0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+#secao-saas-avisos
+.metrica-comunicacao-saas strong {
+    display: block;
+    margin-top: 7px;
+    color: #FFFFFF;
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+#secao-saas-avisos
+.metrica-comunicacao-saas small {
+    display: block;
+    margin-top: 8px;
+    color: rgba(136, 146, 176, 0.82);
+    line-height: 1.35;
+}
+
+#secao-saas-avisos
+.metricas-comunicacao-saas-detalhes {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+#secao-saas-avisos
+.metricas-comunicacao-saas-detalhes > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid
+        rgba(136, 146, 176, 0.10);
+    border-radius: 12px;
+    background:
+        rgba(255, 255, 255, 0.018);
+}
+
+#secao-saas-avisos
+.metricas-comunicacao-saas-detalhes span {
+    color: #8892B0;
+    font-size: 0.78rem;
+}
+
+#secao-saas-avisos
+.metricas-comunicacao-saas-detalhes strong {
+    color: #64FFDA;
+    font-size: 0.95rem;
+}
+
+#secao-saas-avisos
+.comunicacao-taxa-leitura-nota-saas {
+    margin: 0 0 16px;
+    padding: 9px 11px;
+    border-left: 2px solid
+        rgba(100, 255, 218, 0.36);
+    color: rgba(136, 146, 176, 0.84);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+    #secao-saas-avisos
+    .metricas-comunicacao-saas {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    #secao-saas-avisos
+    .metricas-comunicacao-saas-detalhes {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    #secao-saas-avisos
+    .metricas-comunicacao-saas {
+        grid-template-columns: 1fr;
+    }
+
+    #secao-saas-avisos
+    .metricas-comunicacao-saas-detalhes {
+        grid-template-columns: 1fr;
+    }
+
+    #secao-saas-avisos
+    .metrica-comunicacao-saas {
+        padding: 12px;
+    }
+
+    #secao-saas-avisos
+    .metrica-comunicacao-saas strong {
+        font-size: 1.5rem;
+    }
+}

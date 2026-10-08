@@ -10366,3 +10366,425 @@ select:focus {
         white-space: normal;
     }
 }
+
+/* FATIA 19D.3 - ACOES DE RECUPERACAO */
+
+#secao-saas-dashboard
+.retencao-risco-acoes-saas {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+#secao-saas-dashboard
+.btn-retencao-recuperacao-saas {
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid rgba(100, 255, 218, 0.28);
+    border-radius: 10px;
+    background: rgba(100, 255, 218, 0.08);
+    color: var(--cor-foco);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#secao-saas-dashboard
+.btn-retencao-recuperacao-saas:hover {
+    background: rgba(100, 255, 218, 0.14);
+}
+
+.modal-recuperacao-saas-card {
+    max-width: 760px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.recuperacao-modal-kicker {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--texto-secundario);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+#recuperacao-observacao {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.recuperacao-historico-saas {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--borda);
+}
+
+.recuperacao-historico-topo-saas {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.recuperacao-historico-topo-saas span {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--texto-secundario);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.recuperacao-historico-topo-saas h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.recuperacao-historico-topo-saas > small {
+    max-width: 280px;
+    color: var(--texto-secundario);
+    text-align: right;
+    line-height: 1.4;
+}
+
+#recuperacao-historico-saas {
+    display: grid;
+    gap: 9px;
+}
+
+.recuperacao-historico-item-saas {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+    background: rgba(15, 23, 42, 0.64);
+}
+
+.recuperacao-historico-item-topo-saas {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.recuperacao-historico-item-topo-saas > div {
+    min-width: 0;
+}
+
+.recuperacao-historico-item-topo-saas strong {
+    display: block;
+}
+
+.recuperacao-historico-item-topo-saas span,
+.recuperacao-historico-item-saas small {
+    display: block;
+    margin-top: 4px;
+    color: var(--texto-secundario);
+    font-size: 0.76rem;
+}
+
+.recuperacao-historico-item-topo-saas select {
+    width: auto;
+    min-width: 145px;
+}
+
+.recuperacao-historico-item-saas p {
+    margin: 0;
+    color: var(--texto-secundario);
+    line-height: 1.45;
+}
+
+
+@media (max-width: 720px) {
+    #secao-saas-dashboard
+    .retencao-risco-acoes-saas {
+        justify-content: stretch;
+    }
+
+    #secao-saas-dashboard
+    .btn-retencao-recuperacao-saas {
+        width: 100%;
+    }
+
+    .modal-recuperacao-saas-card {
+        max-height: calc(100vh - 20px);
+        padding: 18px;
+    }
+
+    .recuperacao-historico-topo-saas,
+    .recuperacao-historico-item-topo-saas {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .recuperacao-historico-topo-saas > small {
+        max-width: none;
+        text-align: left;
+    }
+
+    .recuperacao-historico-item-topo-saas select {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* FATIA 19D.3 - MODAL RECUPERACAO INPUTS PREMIUM */
+
+.modal-recuperacao-saas-card {
+    color-scheme: dark;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+.form-group {
+    display: grid;
+    gap: 8px;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+.form-group > label {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.84rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+.form-group > small {
+    color: rgba(136, 146, 176, 0.9);
+    font-size: 0.74rem;
+    line-height: 1.45;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+input:not([type="hidden"]),
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+select,
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(136, 146, 176, 0.28);
+    border-radius: 13px;
+    outline: none;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 32, 54, 0.96),
+            rgba(10, 25, 47, 0.96)
+        );
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        background 160ms ease,
+        transform 160ms ease;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+input:not([type="hidden"]),
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+select {
+    min-height: 48px;
+    padding: 0 14px;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+textarea {
+    min-height: 108px;
+    padding: 13px 14px;
+    resize: vertical;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+input::placeholder,
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+textarea::placeholder {
+    color: rgba(136, 146, 176, 0.72);
+    font-weight: 500;
+    opacity: 1;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+input:not([type="hidden"]):hover,
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+select:hover,
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+textarea:hover {
+    border-color: rgba(100, 255, 218, 0.42);
+    background:
+        linear-gradient(
+            180deg,
+            rgba(17, 38, 62, 0.98),
+            rgba(10, 28, 50, 0.98)
+        );
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+input:not([type="hidden"]):focus,
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+select:focus,
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+textarea:focus {
+    border-color: #64ffda;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(17, 40, 65, 1),
+            rgba(10, 29, 52, 1)
+        );
+    box-shadow:
+        0 0 0 3px rgba(100, 255, 218, 0.11),
+        0 8px 28px rgba(0, 0, 0, 0.16);
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+select {
+    cursor: pointer;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+select option {
+    background: #0a192f;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.modal-recuperacao-saas-card
+#form-recuperacao-saas
+select option:checked {
+    background: #123047;
+    color: #64ffda;
+}
+
+.modal-recuperacao-saas-card
+#recuperacao-observacao {
+    min-height: 108px;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 32, 54, 0.96),
+            rgba(10, 25, 47, 0.96)
+        );
+    color: #ffffff;
+}
+
+@media (max-width: 640px) {
+    .modal-recuperacao-saas-card
+    #form-recuperacao-saas
+    input:not([type="hidden"]),
+    .modal-recuperacao-saas-card
+    #form-recuperacao-saas
+    select {
+        min-height: 46px;
+    }
+
+    .modal-recuperacao-saas-card
+    #form-recuperacao-saas
+    textarea {
+        min-height: 96px;
+    }
+}
+
+/* FIM FATIA 19D.3 - MODAL RECUPERACAO INPUTS PREMIUM */
+
+/* FATIA 19D.3 - STATUS RECUPERACAO PREMIUM */
+
+.recuperacao-historico-item-topo-saas select {
+    min-width: 168px;
+    min-height: 42px;
+    padding: 0 40px 0 14px;
+    border: 1px solid rgba(100, 255, 218, 0.24);
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(18, 38, 65, 0.98) 0%,
+            rgba(12, 29, 51, 0.98) 100%
+        );
+
+    color: #ffffff;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+
+    outline: none;
+    cursor: pointer;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.035),
+        0 6px 18px rgba(0, 0, 0, 0.12);
+
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        background 0.18s ease;
+}
+
+.recuperacao-historico-item-topo-saas select:hover {
+    border-color: rgba(100, 255, 218, 0.42);
+    background:
+        linear-gradient(
+            180deg,
+            rgba(21, 45, 76, 0.98) 0%,
+            rgba(14, 34, 59, 0.98) 100%
+        );
+}
+
+.recuperacao-historico-item-topo-saas select:focus,
+.recuperacao-historico-item-topo-saas select:focus-visible {
+    border-color: rgba(100, 255, 218, 0.72);
+
+    box-shadow:
+        0 0 0 3px rgba(100, 255, 218, 0.12),
+        0 8px 22px rgba(0, 0, 0, 0.14);
+}
+
+.recuperacao-historico-item-topo-saas select option {
+    background: #10243d;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.recuperacao-historico-item-topo-saas select option:checked {
+    background: #173553;
+    color: #64ffda;
+}
+
+@media (max-width: 560px) {
+    .recuperacao-historico-item-topo-saas select {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* FIM FATIA 19D.3 - STATUS RECUPERACAO PREMIUM */

@@ -1947,3 +1947,329 @@ def obter_metricas_retencao_historica_saas(
             "percentuais_publicados_apenas_com_coorte_madura": True,
         },
     }
+
+
+# ==========================================
+# FATIA 19D - ACOES DE RECUPERACAO B2B
+# ==========================================
+
+STATUS_ACAO_RECUPERACAO_SAAS = {
+    "pendente",
+    "em_andamento",
+    "concluida",
+    "sem_sucesso",
+}
+
+CANAIS_ACAO_RECUPERACAO_SAAS = {
+    "interno",
+    "email",
+    "whatsapp",
+    "telefone",
+}
+
+
+class CriarAcaoRecuperacaoSaas(BaseModel):
+    canal: str = Field(
+        default="interno",
+        max_length=30,
+    )
+
+    motivo: str = Field(
+        min_length=3,
+        max_length=160,
+    )
+
+    observacao: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+
+class AtualizarAcaoRecuperacaoSaas(BaseModel):
+    status: str = Field(
+        min_length=3,
+        max_length=30,
+    )
+
+    observacao: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+
+def serializar_acao_recuperacao_saas(
+    acao,
+) -> dict:
+    return {
+        "id": acao.id,
+        "barbearia_id": acao.barbearia_id,
+        "tenant_slug": acao.tenant_slug,
+        "status": acao.status,
+        "canal": acao.canal,
+        "motivo": acao.motivo,
+        "observacao": acao.observacao,
+        "criado_por": acao.criado_por,
+        "criado_em": (
+            acao.criado_em.isoformat()
+            if acao.criado_em
+            else None
+        ),
+        "atualizado_em": (
+            acao.atualizado_em.isoformat()
+            if acao.atualizado_em
+            else None
+        ),
+        "concluido_em": (
+            acao.concluido_em.isoformat()
+            if acao.concluido_em
+            else None
+        ),
+    }
+
+
+@router.get("/retencao/recuperacao")
+def listar_acoes_recuperacao_saas(
+    barbearia_id: int | None = None,
+    status: str | None = None,
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    consulta = db.query(
+        models.AcaoRecuperacaoSaas
+    )
+
+    if barbearia_id is not None:
+        consulta = consulta.filter(
+            models.AcaoRecuperacaoSaas.barbearia_id
+            == barbearia_id
+        )
+
+    if status:
+        status_normalizado = (
+            str(status)
+            .strip()
+            .lower()
+        )
+
+        if (
+            status_normalizado
+            not in STATUS_ACAO_RECUPERACAO_SAAS
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Status de recuperacao invalido.",
+            )
+
+        consulta = consulta.filter(
+            models.AcaoRecuperacaoSaas.status
+            == status_normalizado
+        )
+
+    acoes = (
+        consulta
+        .order_by(
+            models.AcaoRecuperacaoSaas.criado_em.desc(),
+            models.AcaoRecuperacaoSaas.id.desc(),
+        )
+        .all()
+    )
+
+    return {
+        "total": len(acoes),
+        "acoes": [
+            serializar_acao_recuperacao_saas(
+                acao
+            )
+            for acao in acoes
+        ],
+    }
+
+
+@router.post(
+    "/retencao/recuperacao/{barbearia_id}",
+    status_code=201,
+)
+def criar_acao_recuperacao_saas(
+    barbearia_id: int,
+    dados: CriarAcaoRecuperacaoSaas,
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    barbearia = (
+        db.query(models.Barbearia)
+        .filter(
+            models.Barbearia.id
+            == barbearia_id
+        )
+        .first()
+    )
+
+    if not barbearia:
+        raise HTTPException(
+            status_code=404,
+            detail="Empresa nao encontrada.",
+        )
+
+    canal = (
+        str(dados.canal)
+        .strip()
+        .lower()
+    )
+
+    if (
+        canal
+        not in CANAIS_ACAO_RECUPERACAO_SAAS
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Canal de recuperacao invalido.",
+        )
+
+    motivo = (
+        str(dados.motivo)
+        .strip()
+    )
+
+    if len(motivo) < 3:
+        raise HTTPException(
+            status_code=422,
+            detail="Motivo de recuperacao invalido.",
+        )
+
+    observacao = (
+        str(dados.observacao).strip()
+        if dados.observacao
+        else None
+    )
+
+    acao = models.AcaoRecuperacaoSaas(
+        barbearia_id=barbearia.id,
+        tenant_slug=barbearia.slug,
+        status="pendente",
+        canal=canal,
+        motivo=motivo,
+        observacao=observacao,
+        criado_por=(
+            str(_usuario_admin).strip()
+            if _usuario_admin
+            else None
+        ),
+    )
+
+    db.add(
+        acao
+    )
+
+    db.commit()
+
+    db.refresh(
+        acao
+    )
+
+    return {
+        "mensagem": (
+            "Acao de recuperacao registrada."
+        ),
+        "acao": (
+            serializar_acao_recuperacao_saas(
+                acao
+            )
+        ),
+    }
+
+
+@router.patch(
+    "/retencao/recuperacao/{acao_id}"
+)
+def atualizar_acao_recuperacao_saas(
+    acao_id: int,
+    dados: AtualizarAcaoRecuperacaoSaas,
+    db: Session = Depends(get_db),
+    _usuario_admin: str = Depends(
+        obter_saas_admin_logado
+    ),
+):
+    acao = (
+        db.query(
+            models.AcaoRecuperacaoSaas
+        )
+        .filter(
+            models.AcaoRecuperacaoSaas.id
+            == acao_id
+        )
+        .first()
+    )
+
+    if not acao:
+        raise HTTPException(
+            status_code=404,
+            detail="Acao de recuperacao nao encontrada.",
+        )
+
+    status_normalizado = (
+        str(dados.status)
+        .strip()
+        .lower()
+    )
+
+    if (
+        status_normalizado
+        not in STATUS_ACAO_RECUPERACAO_SAAS
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Status de recuperacao invalido.",
+        )
+
+    acao.status = (
+        status_normalizado
+    )
+
+    if dados.observacao is not None:
+        acao.observacao = (
+            str(dados.observacao)
+            .strip()
+            or None
+        )
+
+    agora = datetime.now(
+        UTC
+    ).replace(
+        tzinfo=None
+    )
+
+    acao.atualizado_em = agora
+
+    if (
+        status_normalizado
+        in {
+            "concluida",
+            "sem_sucesso",
+        }
+    ):
+        if acao.concluido_em is None:
+            acao.concluido_em = agora
+
+    else:
+        acao.concluido_em = None
+
+    db.commit()
+
+    db.refresh(
+        acao
+    )
+
+    return {
+        "mensagem": (
+            "Acao de recuperacao atualizada."
+        ),
+        "acao": (
+            serializar_acao_recuperacao_saas(
+                acao
+            )
+        ),
+    }

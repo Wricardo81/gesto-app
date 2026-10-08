@@ -13,6 +13,7 @@ const secoesSaasCarregando = new Set();
 let planosAssinaturaSaasCache = [];
 let empresasAssinaturasSaasCache = [];
 let metricasDashboardSaasCache = null;
+let riscoRetencaoEmpresasSaasCache = [];
 let listenersNavegacaoSaasRegistrados = false;
 
 
@@ -3362,6 +3363,8 @@ function renderizarRiscoRetencaoSaas(dados) {
         ? dados.empresas
         : [];
 
+    riscoRetencaoEmpresasSaasCache = empresas;
+
     const prioridades = empresas.filter(
         (empresa) => {
             return [
@@ -3447,10 +3450,476 @@ function renderizarRiscoRetencaoSaas(dados) {
                             ${empresa.sinais?.criados_30d ?? 0}
                         </span>
                     </div>
+
+                    <div class="retencao-risco-acoes-saas">
+                        <button
+                            type="button"
+                            class="btn-retencao-recuperacao-saas"
+                            onclick="abrirModalRecuperacaoSaas(
+                                ${Number(empresa.barbearia_id)}
+                            )"
+                        >
+                            Registrar ação
+                        </button>
+                    </div>
                 </article>
             `;
         })
         .join("");
+}
+
+
+function escaparHtmlRecuperacaoSaas(valor) {
+    return String(
+        valor ?? ""
+    )
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function traduzirStatusRecuperacaoSaas(status) {
+    const mapa = {
+        pendente: "Pendente",
+        em_andamento: "Em andamento",
+        concluida: "Conclu\u00edda",
+        sem_sucesso: "Sem sucesso",
+    };
+
+    return (
+        mapa[status]
+        || status
+        || "--"
+    );
+}
+
+
+function formatarDataHoraRecuperacaoSaas(valor) {
+    if (!valor) {
+        return "--";
+    }
+
+    const data = new Date(
+        valor
+    );
+
+    if (Number.isNaN(data.getTime())) {
+        return "--";
+    }
+
+    return data.toLocaleString(
+        "pt-BR"
+    );
+}
+
+
+function obterEmpresaRiscoRetencaoSaas(barbeariaId) {
+    return riscoRetencaoEmpresasSaasCache.find(
+        (empresa) => (
+            Number(empresa.barbearia_id)
+            === Number(barbeariaId)
+        )
+    ) || null;
+}
+
+
+function renderizarHistoricoRecuperacaoSaas(acoes) {
+    const lista = document.getElementById(
+        "recuperacao-historico-saas"
+    );
+
+    if (!lista) {
+        return;
+    }
+
+    const itens = Array.isArray(
+        acoes
+    )
+        ? acoes
+        : [];
+
+    if (!itens.length) {
+        lista.innerHTML = `
+            <p class="texto-vazio-saas">
+                Nenhuma a\u00e7\u00e3o de recupera\u00e7\u00e3o registrada.
+            </p>
+        `;
+
+        return;
+    }
+
+    lista.innerHTML = itens
+        .map((acao) => {
+            const id = Number(
+                acao.id
+            );
+
+            const status = String(
+                acao.status || "pendente"
+            );
+
+            const motivo = escaparHtmlRecuperacaoSaas(
+                acao.motivo || "--"
+            );
+
+            const observacao = escaparHtmlRecuperacaoSaas(
+                acao.observacao || ""
+            );
+
+            const canal = escaparHtmlRecuperacaoSaas(
+                acao.canal || "interno"
+            );
+
+            const criadoEm = escaparHtmlRecuperacaoSaas(
+                formatarDataHoraRecuperacaoSaas(
+                    acao.criado_em
+                )
+            );
+
+            return `
+                <article class="recuperacao-historico-item-saas">
+                    <div class="recuperacao-historico-item-topo-saas">
+                        <div>
+                            <strong>${motivo}</strong>
+                            <span>
+                                ${canal} \u2022 ${criadoEm}
+                            </span>
+                        </div>
+
+                        <select
+                            aria-label="Status da a\u00e7\u00e3o"
+                            onchange="atualizarStatusRecuperacaoSaas(
+                                ${id},
+                                this.value
+                            )"
+                        >
+                            <option
+                                value="pendente"
+                                ${status === "pendente" ? "selected" : ""}
+                            >
+                                Pendente
+                            </option>
+
+                            <option
+                                value="em_andamento"
+                                ${status === "em_andamento" ? "selected" : ""}
+                            >
+                                Em andamento
+                            </option>
+
+                            <option
+                                value="concluida"
+                                ${status === "concluida" ? "selected" : ""}
+                            >
+                                Conclu\u00edda
+                            </option>
+
+                            <option
+                                value="sem_sucesso"
+                                ${status === "sem_sucesso" ? "selected" : ""}
+                            >
+                                Sem sucesso
+                            </option>
+                        </select>
+                    </div>
+
+                    ${
+                        observacao
+                            ? `<p>${observacao}</p>`
+                            : ""
+                    }
+
+                    <small>
+                        Status atual:
+                        ${escaparHtmlRecuperacaoSaas(
+                            traduzirStatusRecuperacaoSaas(
+                                status
+                            )
+                        )}
+                    </small>
+                </article>
+            `;
+        })
+        .join("");
+}
+
+
+async function carregarHistoricoRecuperacaoSaas(
+    barbeariaId
+) {
+    const lista = document.getElementById(
+        "recuperacao-historico-saas"
+    );
+
+    if (lista) {
+        lista.innerHTML = `
+            <p class="texto-vazio-saas">
+                Carregando hist\u00f3rico...
+            </p>
+        `;
+    }
+
+    try {
+        const resposta = await saasRequest(
+            `/api/saas/retencao/recuperacao?barbearia_id=${Number(
+                barbeariaId
+            )}`
+        );
+
+        renderizarHistoricoRecuperacaoSaas(
+            resposta?.acoes || []
+        );
+
+    } catch (erro) {
+        tratarErroSaas(
+            erro
+        );
+
+        if (lista) {
+            lista.innerHTML = `
+                <p class="texto-vazio-saas">
+                    N\u00e3o foi poss\u00edvel carregar o hist\u00f3rico.
+                </p>
+            `;
+        }
+    }
+}
+
+
+async function abrirModalRecuperacaoSaas(
+    barbeariaId
+) {
+    const empresa = obterEmpresaRiscoRetencaoSaas(
+        barbeariaId
+    );
+
+    if (!empresa) {
+        exibirMensagemSaas(
+            "Empresa de risco n\u00e3o encontrada na lista atual.",
+            "erro"
+        );
+
+        return;
+    }
+
+    const modal = document.getElementById(
+        "modal-recuperacao-saas"
+    );
+
+    const campoId = document.getElementById(
+        "recuperacao-empresa-id"
+    );
+
+    const subtitulo = document.getElementById(
+        "recuperacao-modal-subtitulo"
+    );
+
+    const canal = document.getElementById(
+        "recuperacao-canal"
+    );
+
+    const motivo = document.getElementById(
+        "recuperacao-motivo"
+    );
+
+    const observacao = document.getElementById(
+        "recuperacao-observacao"
+    );
+
+    if (
+        !modal
+        || !campoId
+        || !canal
+        || !motivo
+        || !observacao
+    ) {
+        exibirMensagemSaas(
+            "Modal de recupera\u00e7\u00e3o indispon\u00edvel.",
+            "erro"
+        );
+
+        return;
+    }
+
+    campoId.value = String(
+        Number(barbeariaId)
+    );
+
+    canal.value = "interno";
+    motivo.value = "";
+    observacao.value = "";
+
+    if (subtitulo) {
+        subtitulo.textContent =
+            `${empresa.nome || "Empresa"} \u2022 `
+            + `${empresa.slug || "tenant"}`;
+    }
+
+    modal.style.display = "flex";
+
+    await carregarHistoricoRecuperacaoSaas(
+        barbeariaId
+    );
+}
+
+
+function fecharModalRecuperacaoSaas() {
+    const modal = document.getElementById(
+        "modal-recuperacao-saas"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+
+async function salvarAcaoRecuperacaoSaas(event) {
+    event.preventDefault();
+
+    const campoId = document.getElementById(
+        "recuperacao-empresa-id"
+    );
+
+    const canal = document.getElementById(
+        "recuperacao-canal"
+    );
+
+    const motivo = document.getElementById(
+        "recuperacao-motivo"
+    );
+
+    const observacao = document.getElementById(
+        "recuperacao-observacao"
+    );
+
+    const botao = document.getElementById(
+        "btn-salvar-recuperacao-saas"
+    );
+
+    const barbeariaId = Number(
+        campoId?.value
+    );
+
+    const motivoValor = String(
+        motivo?.value || ""
+    ).trim();
+
+    if (
+        !barbeariaId
+        || motivoValor.length < 3
+    ) {
+        exibirMensagemSaas(
+            "Informe um motivo com pelo menos 3 caracteres.",
+            "aviso"
+        );
+
+        return;
+    }
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent =
+            "Registrando...";
+    }
+
+    try {
+        await saasRequest(
+            `/api/saas/retencao/recuperacao/${barbeariaId}`,
+            {
+                method: "POST",
+                body: {
+                    canal: canal?.value || "interno",
+                    motivo: motivoValor,
+                    observacao:
+                        String(
+                            observacao?.value || ""
+                        ).trim()
+                        || null,
+                },
+            }
+        );
+
+        exibirMensagemSaas(
+            "A\u00e7\u00e3o de recupera\u00e7\u00e3o registrada."
+        );
+
+        if (motivo) {
+            motivo.value = "";
+        }
+
+        if (observacao) {
+            observacao.value = "";
+        }
+
+        await carregarHistoricoRecuperacaoSaas(
+            barbeariaId
+        );
+
+    } catch (erro) {
+        tratarErroSaas(
+            erro
+        );
+
+    } finally {
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent =
+                "Registrar a\u00e7\u00e3o";
+        }
+    }
+}
+
+
+async function atualizarStatusRecuperacaoSaas(
+    acaoId,
+    status
+) {
+    const campoId = document.getElementById(
+        "recuperacao-empresa-id"
+    );
+
+    const barbeariaId = Number(
+        campoId?.value
+    );
+
+    try {
+        await saasRequest(
+            `/api/saas/retencao/recuperacao/${Number(
+                acaoId
+            )}`,
+            {
+                method: "PATCH",
+                body: {
+                    status,
+                },
+            }
+        );
+
+        exibirMensagemSaas(
+            "Status da a\u00e7\u00e3o atualizado."
+        );
+
+        if (barbeariaId) {
+            await carregarHistoricoRecuperacaoSaas(
+                barbeariaId
+            );
+        }
+
+    } catch (erro) {
+        tratarErroSaas(
+            erro
+        );
+
+        if (barbeariaId) {
+            await carregarHistoricoRecuperacaoSaas(
+                barbeariaId
+            );
+        }
+    }
 }
 
 
@@ -4685,3 +5154,15 @@ window.exportarEmpresasSaasCsv = exportarEmpresasSaasCsv;
 window.exportarMetricasSaasCsv = exportarMetricasSaasCsv;
 window.exportarRankingSaasCsv = exportarRankingSaasCsv;
 window.exportarAlertasSaasCsv = exportarAlertasSaasCsv;
+
+window.abrirModalRecuperacaoSaas =
+    abrirModalRecuperacaoSaas;
+
+window.fecharModalRecuperacaoSaas =
+    fecharModalRecuperacaoSaas;
+
+window.salvarAcaoRecuperacaoSaas =
+    salvarAcaoRecuperacaoSaas;
+
+window.atualizarStatusRecuperacaoSaas =
+    atualizarStatusRecuperacaoSaas;

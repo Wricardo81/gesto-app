@@ -1873,6 +1873,151 @@ data-secao="secao-saas-criar"
 
 </main>
 
+    <div
+        id="modal-recuperacao-saas"
+        class="modal-saas"
+        style="display: none;"
+    >
+        <div
+            class="modal-saas-overlay"
+            onclick="fecharModalRecuperacaoSaas()"
+        ></div>
+
+        <div class="modal-saas-card modal-recuperacao-saas-card">
+            <div class="modal-saas-header">
+                <div>
+                    <span class="recuperacao-modal-kicker">
+                        RETEN&Ccedil;&Atilde;O B2B
+                    </span>
+
+                    <h2>A&ccedil;&atilde;o de recupera&ccedil;&atilde;o</h2>
+
+                    <p id="recuperacao-modal-subtitulo">
+                        Registre uma a&ccedil;&atilde;o operacional.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-fechar-modal-saas"
+                    onclick="fecharModalRecuperacaoSaas()"
+                    aria-label="Fechar"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <form
+                id="form-recuperacao-saas"
+                class="form-financeiro-saas"
+                onsubmit="salvarAcaoRecuperacaoSaas(event)"
+            >
+                <input
+                    type="hidden"
+                    id="recuperacao-empresa-id"
+                >
+
+                <div class="grid-modal-saas">
+                    <div class="form-group">
+                        <label for="recuperacao-canal">
+                            Canal
+                        </label>
+
+                        <select
+                            id="recuperacao-canal"
+                            required
+                        >
+                            <option value="interno">
+                                A&ccedil;&atilde;o interna
+                            </option>
+
+                            <option value="email">
+                                E-mail
+                            </option>
+
+                            <option value="whatsapp">
+                                WhatsApp
+                            </option>
+
+                            <option value="telefone">
+                                Telefone
+                            </option>
+                        </select>
+
+                        <small>
+                            O registro n&atilde;o envia mensagem automaticamente.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recuperacao-motivo">
+                            Motivo / pr&oacute;xima a&ccedil;&atilde;o
+                        </label>
+
+                        <input
+                            id="recuperacao-motivo"
+                            type="text"
+                            minlength="3"
+                            maxlength="160"
+                            placeholder="Ex: entender queda de uso"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="recuperacao-observacao">
+                        Observa&ccedil;&atilde;o
+                    </label>
+
+                    <textarea
+                        id="recuperacao-observacao"
+                        maxlength="2000"
+                        rows="3"
+                        placeholder="Contexto, combinado ou pr&oacute;ximo passo..."
+                    ></textarea>
+                </div>
+
+                <div class="modal-saas-acoes">
+                    <button
+                        type="button"
+                        class="btn-sair"
+                        onclick="fecharModalRecuperacaoSaas()"
+                    >
+                        Fechar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-criar"
+                        id="btn-salvar-recuperacao-saas"
+                    >
+                        Registrar a&ccedil;&atilde;o
+                    </button>
+                </div>
+            </form>
+
+            <section class="recuperacao-historico-saas">
+                <div class="recuperacao-historico-topo-saas">
+                    <div>
+                        <span>HIST&Oacute;RICO</span>
+                        <h3>Acompanhamento da recupera&ccedil;&atilde;o</h3>
+                    </div>
+
+                    <small>
+                        Atualize o status conforme o atendimento evoluir.
+                    </small>
+                </div>
+
+                <div id="recuperacao-historico-saas">
+                    <p class="texto-vazio-saas">
+                        Carregando hist&oacute;rico...
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+
     <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=96"></script>
     <script src="./js/auth.js?v=95"></script>

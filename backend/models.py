@@ -1747,3 +1747,106 @@ class EventoCicloVidaAssinatura(Base):
         nullable=False,
         index=True,
     )
+
+
+# ==========================================
+# SAAS - ACOES DE RECUPERACAO / RETENCAO
+# ==========================================
+class AcaoRecuperacaoSaas(Base):
+    __tablename__ = "acoes_recuperacao_saas"
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ("
+            "'pendente', "
+            "'em_andamento', "
+            "'concluida', "
+            "'sem_sucesso'"
+            ")",
+            name="ck_acoes_recuperacao_saas_status",
+        ),
+        CheckConstraint(
+            "canal IN ("
+            "'interno', "
+            "'email', "
+            "'whatsapp', "
+            "'telefone'"
+            ")",
+            name="ck_acoes_recuperacao_saas_canal",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_id = Column(
+        Integer,
+        ForeignKey(
+            "barbearias.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    tenant_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    status = Column(
+        String(30),
+        default="pendente",
+        nullable=False,
+        index=True,
+    )
+
+    canal = Column(
+        String(30),
+        default="interno",
+        nullable=False,
+    )
+
+    motivo = Column(
+        String(160),
+        nullable=False,
+    )
+
+    observacao = Column(
+        Text,
+        nullable=True,
+    )
+
+    criado_por = Column(
+        String(160),
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+        index=True,
+    )
+
+    atualizado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        onupdate=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )
+
+    concluido_em = Column(
+        DateTime,
+        nullable=True,
+    )

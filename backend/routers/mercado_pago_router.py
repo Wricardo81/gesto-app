@@ -5,6 +5,10 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 import models
+from services.ciclo_vida_assinatura_service import (
+    capturar_estado_assinatura,
+    registrar_evento_ciclo_vida_assinatura,
+)
 from database import SessaoLocal
 from security import (
     obter_saas_admin_logado,
@@ -75,6 +79,12 @@ def criar_checkout_mercado_pago_saas(
             detail="Empresa não encontrada.",
         )
 
+    estado_anterior_checkout_mp_saas = (
+        capturar_estado_assinatura(
+            barbearia
+        )
+    )
+
     plano = obter_plano_assinatura(
         dados.plano_codigo
     )
@@ -106,6 +116,19 @@ def criar_checkout_mercado_pago_saas(
     barbearia.status_assinatura = "checkout_mercado_pago_criado"
     barbearia.status_pagamento = "pendente"
     barbearia.plano_ativo = False
+
+    registrar_evento_ciclo_vida_assinatura(
+        db,
+        barbearia=barbearia,
+        tipo_evento="mercado_pago_checkout_criado",
+        origem="mercado_pago_checkout_saas",
+        estado_anterior=estado_anterior_checkout_mp_saas,
+        referencia_externa=preferencia.get("id"),
+        detalhes={
+            "plano_codigo": plano.codigo,
+            "origem_checkout": "saas",
+        },
+    )
 
     db.commit()
     db.refresh(barbearia)
@@ -165,6 +188,12 @@ def criar_checkout_mercado_pago_admin(
             ),
         )
 
+    estado_anterior_checkout_mp_admin = (
+        capturar_estado_assinatura(
+            barbearia
+        )
+    )
+
     plano = obter_plano_assinatura(
         dados.plano_codigo
     )
@@ -196,6 +225,19 @@ def criar_checkout_mercado_pago_admin(
     barbearia.status_assinatura = "checkout_mercado_pago_criado"
     barbearia.status_pagamento = "pendente"
     barbearia.plano_ativo = False
+
+    registrar_evento_ciclo_vida_assinatura(
+        db,
+        barbearia=barbearia,
+        tipo_evento="mercado_pago_checkout_criado",
+        origem="mercado_pago_checkout_admin",
+        estado_anterior=estado_anterior_checkout_mp_admin,
+        referencia_externa=preferencia.get("id"),
+        detalhes={
+            "plano_codigo": plano.codigo,
+            "origem_checkout": "admin",
+        },
+    )
 
     db.commit()
     db.refresh(barbearia)
@@ -293,6 +335,12 @@ async def webhook_mercado_pago(
             "motivo": "Empresa desativada manualmente pelo SaaS Master.",
         }
 
+    estado_anterior_webhook_mp = (
+        capturar_estado_assinatura(
+            barbearia
+        )
+    )
+
     plano_codigo = (
         metadata.get("plano_codigo")
         or barbearia.plano_codigo
@@ -334,6 +382,27 @@ async def webhook_mercado_pago(
     }:
         barbearia.status_pagamento = "cancelado"
         barbearia.status_assinatura = f"mercado_pago_{status}"
+
+    tipo_evento_ciclo_vida = (
+        f"mercado_pago_payment_{status}"
+        if status
+        else "mercado_pago_payment_desconhecido"
+    )
+
+    registrar_evento_ciclo_vida_assinatura(
+        db,
+        barbearia=barbearia,
+        tipo_evento=tipo_evento_ciclo_vida,
+        origem="mercado_pago_webhook",
+        estado_anterior=estado_anterior_webhook_mp,
+        referencia_externa=str(payment_id),
+        detalhes={
+            "status_mercado_pago": status,
+            "tipo_webhook": tipo,
+            "external_reference": external_reference,
+            "plano_codigo": plano_codigo,
+        },
+    )
 
     db.commit()
 

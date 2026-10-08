@@ -1620,3 +1620,130 @@ class AudienciaEngenhariaBits(Base):
         ).replace(tzinfo=None),
         nullable=False,
     )
+
+# ==========================================
+# SAAS - CICLO DE VIDA DA ASSINATURA
+# ==========================================
+class EventoCicloVidaAssinatura(Base):
+    __tablename__ = "eventos_ciclo_vida_assinatura"
+
+    __table_args__ = (
+        CheckConstraint(
+            "tipo_evento <> ''",
+            name="ck_evento_ciclo_vida_tipo_nao_vazio",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_id = Column(
+        Integer,
+        ForeignKey(
+            "barbearias.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    tenant_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    tipo_evento = Column(
+        String(60),
+        nullable=False,
+        index=True,
+    )
+
+    origem = Column(
+        String(60),
+        nullable=False,
+        index=True,
+    )
+
+    status_assinatura_anterior = Column(
+        String(40),
+        nullable=True,
+    )
+
+    status_assinatura_novo = Column(
+        String(40),
+        nullable=True,
+    )
+
+    status_pagamento_anterior = Column(
+        String(40),
+        nullable=True,
+    )
+
+    status_pagamento_novo = Column(
+        String(40),
+        nullable=True,
+    )
+
+    plano_codigo_anterior = Column(
+        String(40),
+        nullable=True,
+    )
+
+    plano_codigo_novo = Column(
+        String(40),
+        nullable=True,
+    )
+
+    plano_periodicidade_anterior = Column(
+        String(40),
+        nullable=True,
+    )
+
+    plano_periodicidade_novo = Column(
+        String(40),
+        nullable=True,
+    )
+
+    plano_ativo_anterior = Column(
+        Boolean,
+        nullable=True,
+    )
+
+    plano_ativo_novo = Column(
+        Boolean,
+        nullable=True,
+    )
+
+    valor_mensal_anterior = Column(
+        Float,
+        nullable=True,
+    )
+
+    valor_mensal_novo = Column(
+        Float,
+        nullable=True,
+    )
+
+    referencia_externa = Column(
+        String(200),
+        nullable=True,
+        index=True,
+    )
+
+    detalhes = Column(
+        Text,
+        nullable=True,
+    )
+
+    ocorrido_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+        index=True,
+    )

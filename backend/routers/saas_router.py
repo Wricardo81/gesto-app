@@ -10,6 +10,10 @@ from sqlalchemy.orm import Session
 import re
 from services.trial_service import garantir_periodo_trial
 import models
+from services.ciclo_vida_assinatura_service import (
+    capturar_estado_assinatura,
+    registrar_evento_ciclo_vida_assinatura,
+)
 from database import SessaoLocal
 from security import (
     criar_token_acesso,
@@ -1049,6 +1053,13 @@ def atualizar_ativacao_empresa_saas(
             detail="Empresa não encontrada.",
         )
 
+
+    estado_anterior_assinatura = (
+        capturar_estado_assinatura(
+            barbearia
+        )
+    )
+
     if dados.ativa:
         barbearia.plano_ativo = True
 
@@ -1062,6 +1073,28 @@ def atualizar_ativacao_empresa_saas(
         barbearia.plano_ativo = False
         barbearia.status_assinatura = "desativada"
         barbearia.status_pagamento = "cancelado"
+
+    tipo_evento_ciclo_vida = (
+        "reativacao_manual"
+        if dados.ativa
+        else "cancelamento_manual"
+    )
+
+    registrar_evento_ciclo_vida_assinatura(
+        db,
+        barbearia=barbearia,
+        tipo_evento=tipo_evento_ciclo_vida,
+        origem="saas_master",
+        estado_anterior=estado_anterior_assinatura,
+        detalhes={
+            "acao": (
+                "reativar"
+                if dados.ativa
+                else "desativar"
+            ),
+            "origem_operacao": "painel_saas",
+        },
+    )
 
     db.commit()
     db.refresh(barbearia)

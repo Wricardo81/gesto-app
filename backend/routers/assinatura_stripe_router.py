@@ -8,6 +8,10 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 import models
+from services.ciclo_vida_assinatura_service import (
+    capturar_estado_assinatura,
+    registrar_evento_ciclo_vida_assinatura,
+)
 from database import SessaoLocal
 from security import obter_saas_admin_logado, validar_tenant_logado
 from services.planos_service import (
@@ -434,6 +438,7 @@ def criar_checkout_assinatura_admin(
 def atualizar_barbearia_por_assinatura(
     db: Session,
     subscription: dict,
+    tipo_evento_stripe: str | None = None,
 ):
     metadata = subscription.get("metadata") or {}
 
@@ -461,6 +466,12 @@ def atualizar_barbearia_por_assinatura(
 
     if status_assinatura_atual == "desativada":
         return
+
+    estado_anterior_assinatura = (
+        capturar_estado_assinatura(
+            barbearia
+        )
+    )
 
     plano = None
 
@@ -526,12 +537,28 @@ def atualizar_barbearia_por_assinatura(
         barbearia.status_pagamento = "cancelado"
         barbearia.plano_ativo = False
 
+    registrar_evento_ciclo_vida_assinatura(
+        db,
+        barbearia=barbearia,
+        tipo_evento=(
+            tipo_evento_stripe
+            or "stripe_subscription_updated"
+        ),
+        origem="stripe_subscription",
+        estado_anterior=estado_anterior_assinatura,
+        referencia_externa=subscription.get("id"),
+        detalhes={
+            "status_stripe": status_stripe,
+        },
+    )
+
     db.commit()
 
 
 def atualizar_barbearia_por_invoice(
     db: Session,
     invoice: dict,
+    tipo_evento_stripe: str | None = None,
 ):
     subscription_id = invoice.get("subscription")
 
@@ -557,6 +584,12 @@ def atualizar_barbearia_por_invoice(
     if status_assinatura_atual == "desativada":
         return
 
+    estado_anterior_assinatura = (
+        capturar_estado_assinatura(
+            barbearia
+        )
+    )
+
     status_invoice = invoice.get("status")
 
     barbearia.ultima_cobranca_status = status_invoice
@@ -572,6 +605,25 @@ def atualizar_barbearia_por_invoice(
         "void",
     }:
         barbearia.status_pagamento = "pendente"
+
+    registrar_evento_ciclo_vida_assinatura(
+        db,
+        barbearia=barbearia,
+        tipo_evento=(
+            tipo_evento_stripe
+            or "stripe_invoice_updated"
+        ),
+        origem="stripe_invoice",
+        estado_anterior=estado_anterior_assinatura,
+        referencia_externa=(
+            invoice.get("id")
+            or subscription_id
+        ),
+        detalhes={
+            "status_invoice": status_invoice,
+            "subscription_id": subscription_id,
+        },
+    )
 
     db.commit()
 
@@ -623,6 +675,7 @@ async def webhook_stripe(
         atualizar_barbearia_por_assinatura(
             db,
             objeto,
+            tipo_evento_stripe=tipo_evento,
         )
 
     if tipo_evento in {
@@ -633,6 +686,7 @@ async def webhook_stripe(
         atualizar_barbearia_por_invoice(
             db,
             objeto,
+            tipo_evento_stripe=tipo_evento,
         )
 
     if tipo_evento == "checkout.session.completed":
@@ -667,6 +721,12 @@ async def webhook_stripe(
                     }
 
 
+                estado_anterior_checkout = (
+                    capturar_estado_assinatura(
+                        barbearia
+                    )
+                )
+
                 payment_status = (
                     objeto.get("payment_status")
                     or ""
@@ -683,6 +743,23 @@ async def webhook_stripe(
                     barbearia.status_pagamento = "pendente"
                     barbearia.status_assinatura = "checkout_concluido"
                     barbearia.plano_ativo = False
+
+                registrar_evento_ciclo_vida_assinatura(
+                    db,
+                    barbearia=barbearia,
+                    tipo_evento="checkout.session.completed",
+                    origem="stripe_checkout",
+                    estado_anterior=estado_anterior_checkout,
+                    referencia_externa=(
+                        objeto.get("id")
+                        or subscription_id
+                    ),
+                    detalhes={
+                        "payment_status": payment_status,
+                        "subscription_id": subscription_id,
+                        "customer_id": customer_id,
+                    },
+                )
 
                 db.commit()
 

@@ -86,11 +86,19 @@ def verificar_disponibilidade_e_bloquear(
 def salvar_agendamento(
     db: Session,
     agendamento: models.Agendamento,
+    *,
+    commit: bool = True,
 ):
     try:
         db.add(agendamento)
-        db.commit()
-        db.refresh(agendamento)
+
+        if commit:
+            db.commit()
+            db.refresh(agendamento)
+
+        else:
+            db.flush()
+
         return agendamento
 
     except IntegrityError:
@@ -98,5 +106,5 @@ def salvar_agendamento(
 
         raise HTTPException(
             status_code=409,
-            detail="Este horário acabou de ser reservado por outra pessoa.",
+            detail="Este hor?rio acabou de ser reservado por outra pessoa.",
         )

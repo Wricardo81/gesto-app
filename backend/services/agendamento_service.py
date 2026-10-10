@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from uuid import uuid4
 
 import models
-from services import push_notification_service, servico_profissional_service
+from services import push_notification_service, push_outbox_service, servico_profissional_service
 from repositories import agendamento_repository
 
 
@@ -301,11 +301,32 @@ def criar_novo_agendamento(
     agendamento_salvo = agendamento_repository.salvar_agendamento(
         db=db,
         agendamento=novo_agendamento,
+        commit=False,
     )
 
-    push_notification_service.notificar_novo_agendamento_admin(
-        db=db,
-        agendamento=novo_agendamento,
+    payload_push = (
+        push_notification_service
+        .montar_payload_novo_agendamento_admin(
+            novo_agendamento
+        )
+    )
+
+    push_outbox_service.criar_ou_obter_evento_outbox(
+        db,
+        barbearia_slug=tenant_slug,
+        chave_idempotencia=(
+            "novo-agendamento:"
+            f"{novo_agendamento.id}"
+        ),
+        evento="novo_agendamento",
+        agendamento_id=novo_agendamento.id,
+        payload=payload_push,
+        commit=False,
+    )
+
+    db.commit()
+    db.refresh(
+        novo_agendamento
     )
 
     if isinstance(agendamento_salvo, dict):

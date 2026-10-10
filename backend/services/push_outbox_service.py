@@ -101,6 +101,7 @@ def criar_ou_obter_evento_outbox(
     evento: str,
     payload: str,
     agendamento_id: int | None = None,
+    commit: bool = True,
 ):
     tenant = str(
         barbearia_slug or ""
@@ -162,6 +163,10 @@ def criar_ou_obter_evento_outbox(
     db.add(
         registro
     )
+
+    if not commit:
+        db.flush()
+        return registro
 
     try:
         db.commit()

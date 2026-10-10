@@ -27,247 +27,125 @@ def _desativar_subscription(
     db.add(subscription)
 
 
+def montar_payload_novo_agendamento_admin(
+    agendamento: models.Agendamento,
+) -> str:
+    tenant_slug = str(
+        getattr(
+            agendamento,
+            "barbearia_slug",
+            "",
+        )
+        or ""
+    ).strip()
+
+    cliente = str(
+        getattr(
+            agendamento,
+            "cliente_nome",
+            "",
+        )
+        or "Cliente"
+    ).strip()
+
+    servico = str(
+        getattr(
+            agendamento,
+            "servico",
+            "",
+        )
+        or "Servico"
+    ).strip()
+
+    horario = str(
+        getattr(
+            agendamento,
+            "horario",
+            "",
+        )
+        or ""
+    ).strip()
+
+    data_formatada = (
+        _formatar_data_agendamento(
+            getattr(
+                agendamento,
+                "data",
+                None,
+            )
+        )
+    )
+
+    corpo = (
+        f"{cliente} agendou {servico}"
+    )
+
+    if data_formatada and horario:
+        corpo += (
+            f" para {data_formatada}"
+            f" as {horario}."
+        )
+
+    else:
+        corpo += "."
+
+    return json.dumps(
+        {
+            "title":
+                "Novo agendamento",
+
+            "body":
+                corpo,
+
+            "url": (
+                "./admin.html"
+                "?tenant="
+                f"{quote(tenant_slug)}"
+                "&secao=secao-agenda"
+            ),
+
+            "tag": (
+                "bitsagenda-novo-agendamento-"
+                f"{getattr(agendamento, 'id', 'novo')}"
+            ),
+
+            "renotify":
+                True,
+
+            "data": {
+                "tipo":
+                    "novo_agendamento",
+
+                "agendamento_id":
+                    getattr(
+                        agendamento,
+                        "id",
+                        None,
+                    ),
+
+                "tenant_slug":
+                    tenant_slug,
+            },
+        },
+        ensure_ascii=False,
+    )
+
+
 def notificar_novo_agendamento_admin(
     db: Session,
     agendamento: models.Agendamento,
 ) -> dict:
-    resultado = {
-        "enviadas": 0,
-        "falhas": 0,
-        "desativadas": 0,
-    }
-
-    try:
-        if (
-            not settings.vapid_private_key
-            or not settings.vapid_subject
-        ):
-            logger.info(
-                "push_skip_vapid_not_configured",
-                extra={
-                    "tenant_slug":
-                        getattr(
-                            agendamento,
-                            "barbearia_slug",
-                            None,
-                        ),
-                },
-            )
-
-            return resultado
-
-        tenant_slug = str(
-            getattr(
-                agendamento,
-                "barbearia_slug",
-                "",
-            )
-            or ""
-        ).strip()
-
-        if not tenant_slug:
-            return resultado
-
-        empresa = (
-            db.query(models.Barbearia)
-            .filter(
-                models.Barbearia.slug
-                == tenant_slug
-            )
-            .first()
+    payload = (
+        montar_payload_novo_agendamento_admin(
+            agendamento
         )
+    )
 
-        if not empresa:
-            return resultado
-
-        subscriptions = (
-            db.query(models.PushSubscription)
-            .filter(
-                models.PushSubscription.barbearia_id
-                == empresa.id,
-                models.PushSubscription.contexto
-                == "admin",
-                models.PushSubscription.ativo.is_(True),
-            )
-            .all()
-        )
-
-        if not subscriptions:
-            return resultado
-
-        cliente = str(
-            getattr(
-                agendamento,
-                "cliente_nome",
-                "",
-            )
-            or "Cliente"
-        ).strip()
-
-        servico = str(
-            getattr(
-                agendamento,
-                "servico",
-                "",
-            )
-            or "Servico"
-        ).strip()
-
-        horario = str(
-            getattr(
-                agendamento,
-                "horario",
-                "",
-            )
-            or ""
-        ).strip()
-
-        data_formatada = (
-            _formatar_data_agendamento(
-                getattr(
-                    agendamento,
-                    "data",
-                    None,
-                )
-            )
-        )
-
-        corpo = (
-            f"{cliente} agendou {servico}"
-        )
-
-        if data_formatada and horario:
-            corpo += (
-                f" para {data_formatada}"
-                f" as {horario}."
-            )
-        else:
-            corpo += "."
-
-        payload = json.dumps(
-            {
-                "title":
-                    "Novo agendamento",
-                "body":
-                    corpo,
-                "url": (
-                    "./admin.html"
-                    "?tenant="
-                    f"{quote(tenant_slug)}"
-                    "&secao=secao-agenda"
-                ),
-                "tag": (
-                    "bitsagenda-novo-agendamento-"
-                    f"{getattr(agendamento, 'id', 'novo')}"
-                ),
-                "renotify": True,
-                "data": {
-                    "tipo":
-                        "novo_agendamento",
-                    "agendamento_id":
-                        getattr(
-                            agendamento,
-                            "id",
-                            None,
-                        ),
-                    "tenant_slug":
-                        tenant_slug,
-                },
-            },
-            ensure_ascii=False,
-        )
-
-        houve_desativacao = False
-
-        for subscription in subscriptions:
-            try:
-                webpush(
-                    subscription_info={
-                        "endpoint":
-                            subscription.endpoint,
-                        "keys": {
-                            "p256dh":
-                                subscription.p256dh,
-                            "auth":
-                                subscription.auth,
-                        },
-                    },
-                    data=payload,
-                    vapid_private_key=(
-                        settings.vapid_private_key
-                    ),
-                    vapid_claims={
-                        "sub":
-                            settings.vapid_subject,
-                    },
-                    ttl=120,
-                    timeout=10,
-                )
-
-                resultado["enviadas"] += 1
-
-            except WebPushException as erro:
-                resultado["falhas"] += 1
-
-                status_code = (
-                    erro.response.status_code
-                    if erro.response is not None
-                    else None
-                )
-
-                if status_code in {404, 410}:
-                    _desativar_subscription(
-                        db,
-                        subscription,
-                    )
-
-                    resultado["desativadas"] += 1
-                    houve_desativacao = True
-
-                logger.warning(
-                    "push_delivery_failed",
-                    extra={
-                        "tenant_slug":
-                            tenant_slug,
-                        "subscription_id":
-                            subscription.id,
-                        "status_code":
-                            status_code,
-                    },
-                )
-
-            except Exception:
-                resultado["falhas"] += 1
-
-                logger.exception(
-                    "push_delivery_unexpected_error",
-                    extra={
-                        "tenant_slug":
-                            tenant_slug,
-                        "subscription_id":
-                            subscription.id,
-                    },
-                )
-
-        if houve_desativacao:
-            db.commit()
-
-        return resultado
-
-    except Exception:
-        logger.exception(
-            "push_notification_failed_without_affecting_booking",
-            extra={
-                "tenant_slug":
-                    getattr(
-                        agendamento,
-                        "barbearia_slug",
-                        None,
-                    ),
-            },
-        )
-
-        return resultado
+    return _enviar_payload_push_admin(
+        db=db,
+        agendamento=agendamento,
+        payload=payload,
+    )
 
 def _enviar_payload_push_admin_por_tenant(
     db: Session,

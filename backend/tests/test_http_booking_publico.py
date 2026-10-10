@@ -37,6 +37,7 @@ def ambiente_booking_publico(
         models.ServicoProfissional.__table__,
         models.Agendamento.__table__,
         models.BloqueioAgenda.__table__,
+        models.OutboxPush.__table__,
     ]
 
     for tabela in tabelas:

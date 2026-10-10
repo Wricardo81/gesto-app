@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 import models
 from database import SessaoLocal
 from security import validar_tenant_logado, obter_contexto_usuario_logado
-from services import agendamento_service, push_notification_service
+from services import agendamento_service, push_notification_service, push_outbox_service
 from services import comissao_service
 from pydantic import BaseModel
 
@@ -3339,12 +3339,29 @@ def cancelar_agendamento_cliente_publico(
     agendamento.cancelado_por = "cliente"
     agendamento.cancelado_em = datetime.now(UTC).replace(tzinfo=None)
 
-    db.commit()
-    db.refresh(agendamento)
+    payload_push = (
+        push_notification_service
+        .montar_payload_cancelamento_agendamento_admin(
+            agendamento
+        )
+    )
 
-    push_notification_service.notificar_cancelamento_agendamento_admin(
-        db=db,
-        agendamento=agendamento,
+    push_outbox_service.criar_ou_obter_evento_outbox(
+        db,
+        barbearia_slug=tenant_slug,
+        chave_idempotencia=(
+            "cancelamento-agendamento:"
+            f"{agendamento.id}"
+        ),
+        evento="cancelamento_agendamento",
+        agendamento_id=agendamento.id,
+        payload=payload_push,
+        commit=False,
+    )
+
+    db.commit()
+    db.refresh(
+        agendamento
     )
 
     return {

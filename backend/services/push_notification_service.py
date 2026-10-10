@@ -501,10 +501,9 @@ def notificar_cancelamento_agendamento_admin(
         payload=payload,
     )
 
-def notificar_confirmacao_presenca_admin(
-    db: Session,
+def montar_payload_confirmacao_presenca_admin(
     agendamento: models.Agendamento,
-) -> dict:
+) -> str:
     tenant_slug = str(
         getattr(
             agendamento,
@@ -595,6 +594,19 @@ def notificar_confirmacao_presenca_admin(
             },
         },
         ensure_ascii=False,
+    )
+
+    return payload
+
+
+def notificar_confirmacao_presenca_admin(
+    db: Session,
+    agendamento: models.Agendamento,
+) -> dict:
+    payload = (
+        montar_payload_confirmacao_presenca_admin(
+            agendamento
+        )
     )
 
     return _enviar_payload_push_admin(

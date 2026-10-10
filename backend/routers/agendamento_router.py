@@ -3250,12 +3250,29 @@ def confirmar_presenca_cliente_publico(
         "publico"
     )
 
-    db.commit()
-    db.refresh(agendamento)
+    payload_push = (
+        push_notification_service
+        .montar_payload_confirmacao_presenca_admin(
+            agendamento
+        )
+    )
 
-    push_notification_service.notificar_confirmacao_presenca_admin(
-        db=db,
-        agendamento=agendamento,
+    push_outbox_service.criar_ou_obter_evento_outbox(
+        db,
+        barbearia_slug=tenant_slug,
+        chave_idempotencia=(
+            "confirmacao-presenca:"
+            f"{agendamento.id}"
+        ),
+        evento="confirmacao_presenca",
+        agendamento_id=agendamento.id,
+        payload=payload_push,
+        commit=False,
+    )
+
+    db.commit()
+    db.refresh(
+        agendamento
     )
 
     return {

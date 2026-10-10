@@ -615,12 +615,11 @@ def notificar_confirmacao_presenca_admin(
         payload=payload,
     )
 
-def notificar_reagendamento_agendamento_admin(
-    db: Session,
+def montar_payload_reagendamento_agendamento_admin(
     agendamento: models.Agendamento,
     data_anterior,
     horario_anterior: str,
-) -> dict:
+) -> str:
     tenant_slug = str(
         getattr(
             agendamento,
@@ -721,6 +720,23 @@ def notificar_reagendamento_agendamento_admin(
             },
         },
         ensure_ascii=False,
+    )
+
+    return payload
+
+
+def notificar_reagendamento_agendamento_admin(
+    db: Session,
+    agendamento: models.Agendamento,
+    data_anterior,
+    horario_anterior: str,
+) -> dict:
+    payload = (
+        montar_payload_reagendamento_agendamento_admin(
+            agendamento=agendamento,
+            data_anterior=data_anterior,
+            horario_anterior=horario_anterior,
+        )
     )
 
     return _enviar_payload_push_admin(

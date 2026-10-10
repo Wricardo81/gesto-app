@@ -3099,14 +3099,65 @@ def reagendar_agendamento_cliente_publico(
             agendamento=agendamento,
             nova_data=dados.data,
             novo_horario=dados.horario,
+            commit=False,
         )
     )
 
-    push_notification_service.notificar_reagendamento_agendamento_admin(
-        db=db,
-        agendamento=agendamento,
-        data_anterior=data_anterior,
-        horario_anterior=horario_anterior,
+    data_nova = (
+        agendamento.data.isoformat()
+        if hasattr(
+            agendamento.data,
+            "isoformat",
+        )
+        else str(
+            agendamento.data
+        )
+    )
+
+    horario_novo = str(
+        agendamento.horario
+        or ""
+    )
+
+    data_anterior_chave = (
+        data_anterior.isoformat()
+        if hasattr(
+            data_anterior,
+            "isoformat",
+        )
+        else str(
+            data_anterior
+        )
+    )
+
+    payload_push = (
+        push_notification_service
+        .montar_payload_reagendamento_agendamento_admin(
+            agendamento=agendamento,
+            data_anterior=data_anterior,
+            horario_anterior=horario_anterior,
+        )
+    )
+
+    chave_idempotencia = (
+        f"reagendamento:{agendamento.id}:"
+        f"{data_anterior_chave}:{horario_anterior}:"
+        f"{data_nova}:{horario_novo}"
+    )
+
+    push_outbox_service.criar_ou_obter_evento_outbox(
+        db,
+        barbearia_slug=tenant_slug,
+        chave_idempotencia=chave_idempotencia,
+        evento="reagendamento_agendamento",
+        agendamento_id=agendamento.id,
+        payload=payload_push,
+        commit=False,
+    )
+
+    db.commit()
+    db.refresh(
+        agendamento
     )
 
     return {

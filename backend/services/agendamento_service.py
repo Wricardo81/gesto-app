@@ -431,6 +431,8 @@ def reagendar_agendamento_existente(
     agendamento: models.Agendamento,
     nova_data: str,
     novo_horario: str,
+    *,
+    commit: bool = True,
 ):
     try:
         data_formatada = datetime.strptime(
@@ -590,10 +592,13 @@ def reagendar_agendamento_existente(
         agendamento
     )
 
-    db.commit()
-    db.refresh(
-        agendamento
-    )
+    if commit:
+        db.commit()
+        db.refresh(
+            agendamento
+        )
+    else:
+        db.flush()
 
     return agendamento
 

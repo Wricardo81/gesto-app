@@ -873,8 +873,16 @@ async function carregarAssinaturaAdmin() {
 
 
 async function assinarPlanoAdmin(planoCodigo) {
+    const seletorPeriodicidade = document.getElementById(
+        "periodicidade-assinatura-admin"
+    );
+
+    const periodicidade = String(
+        seletorPeriodicidade?.value || "mensal"
+    ).trim().toLowerCase();
+
     const confirmar = window.confirm(
-        `Deseja assinar o plano ${planoCodigo.toUpperCase()}?`
+        `Deseja assinar o plano ${planoCodigo.toUpperCase()} com ciclo ${periodicidade.toUpperCase()}?`
     );
 
     if (!confirmar) {
@@ -906,6 +914,7 @@ async function assinarPlanoAdmin(planoCodigo) {
                 body: JSON.stringify({
                     barbearia_id: 0,
                     plano_codigo: planoCodigo,
+                    periodicidade,
                 }),
             }
         );
@@ -949,8 +958,16 @@ async function assinarPlanoMercadoPagoAdmin(planoCodigo) {
         return;
     }
 
+    const seletorPeriodicidade = document.getElementById(
+        "periodicidade-assinatura-admin"
+    );
+
+    const periodicidade = String(
+        seletorPeriodicidade?.value || "mensal"
+    ).trim().toLowerCase();
+
     const confirmar = window.confirm(
-        `Deseja assinar o plano ${planoCodigo.toUpperCase()} por pagamento online?`
+        `Deseja assinar o plano ${planoCodigo.toUpperCase()} com ciclo ${periodicidade.toUpperCase()} por pagamento online?`
     );
 
     if (!confirmar) {
@@ -970,6 +987,7 @@ async function assinarPlanoMercadoPagoAdmin(planoCodigo) {
                 },
                 body: JSON.stringify({
                     plano_codigo: planoCodigo,
+                    periodicidade,
                 }),
             }
         );

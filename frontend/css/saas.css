@@ -10788,3 +10788,51 @@ select option:checked {
 }
 
 /* FIM FATIA 19D.3 - STATUS RECUPERACAO PREMIUM */
+
+/* Fatia 20E3 - seletores de checkout */
+.grupo-gateway-assinatura label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+}
+
+.grupo-gateway-assinatura select {
+    min-width: 135px;
+    min-height: 42px;
+    padding: 8px 34px 8px 12px;
+    border: 1px solid rgba(100, 255, 218, 0.35);
+    border-radius: 12px;
+    background: #0a192f;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+}
+
+.grupo-gateway-assinatura select:hover {
+    border-color: rgba(100, 255, 218, 0.65);
+}
+
+.grupo-gateway-assinatura select:focus {
+    border-color: #64ffda;
+    box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.12);
+}
+
+.grupo-gateway-assinatura select option {
+    background: #0a192f;
+    color: #ffffff;
+}
+
+@media (max-width: 760px) {
+    .grupo-gateway-assinatura label {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .grupo-gateway-assinatura select {
+        flex: 1;
+        min-width: 0;
+        max-width: 220px;
+    }
+}

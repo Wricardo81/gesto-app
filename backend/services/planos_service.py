@@ -62,19 +62,19 @@ PERIODICIDADES_ASSINATURA = {
         codigo="trimestral",
         nome="Trimestral",
         meses=3,
-        desconto_percentual=0,
+        desconto_percentual=5,
     ),
     "semestral": PeriodicidadeAssinatura(
         codigo="semestral",
         nome="Semestral",
         meses=6,
-        desconto_percentual=0,
+        desconto_percentual=10,
     ),
     "anual": PeriodicidadeAssinatura(
         codigo="anual",
         nome="Anual",
         meses=12,
-        desconto_percentual=0,
+        desconto_percentual=15,
     ),
 }
 

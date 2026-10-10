@@ -44,8 +44,19 @@ class Settings(BaseSettings):
     stripe_price_anual: str | None = None
 
     stripe_price_essencial: str | None = None
+    stripe_price_essencial_trimestral: str | None = None
+    stripe_price_essencial_semestral: str | None = None
+    stripe_price_essencial_anual: str | None = None
+
     stripe_price_profissional: str | None = None
+    stripe_price_profissional_trimestral: str | None = None
+    stripe_price_profissional_semestral: str | None = None
+    stripe_price_profissional_anual: str | None = None
+
     stripe_price_empresa: str | None = None
+    stripe_price_empresa_trimestral: str | None = None
+    stripe_price_empresa_semestral: str | None = None
+    stripe_price_empresa_anual: str | None = None
 
     supabase_url: str | None = None
     supabase_service_role_key: str | None = None

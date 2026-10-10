@@ -11,6 +11,8 @@ from services.planos_service import (
         "periodicidade",
         "meses",
         "valor_total",
+        "valor_mensal_equivalente",
+        "desconto_percentual",
         "stripe_env",
     ),
     [
@@ -18,24 +20,32 @@ from services.planos_service import (
             "mensal",
             1,
             129.00,
+            129.00,
+            0,
             "stripe_price_profissional",
         ),
         (
             "trimestral",
             3,
-            387.00,
+            367.65,
+            122.55,
+            5,
             "stripe_price_profissional_trimestral",
         ),
         (
             "semestral",
             6,
-            774.00,
+            696.60,
+            116.10,
+            10,
             "stripe_price_profissional_semestral",
         ),
         (
             "anual",
             12,
-            1548.00,
+            1315.80,
+            109.65,
+            15,
             "stripe_price_profissional_anual",
         ),
     ],
@@ -44,6 +54,8 @@ def test_profissional_suporta_todos_os_ciclos(
     periodicidade,
     meses,
     valor_total,
+    valor_mensal_equivalente,
+    desconto_percentual,
     stripe_env,
 ):
     plano = obter_plano_assinatura(
@@ -54,9 +66,9 @@ def test_profissional_suporta_todos_os_ciclos(
     assert plano.codigo == "profissional"
     assert plano.periodicidade == periodicidade
     assert plano.meses == meses
-    assert plano.valor_mensal_equivalente == 129.00
+    assert plano.valor_mensal_equivalente == valor_mensal_equivalente
     assert plano.valor_total == valor_total
-    assert plano.desconto_percentual == 0
+    assert plano.desconto_percentual == desconto_percentual
     assert plano.stripe_price_env == stripe_env
 
 
@@ -70,7 +82,7 @@ def test_essencial_semestral_preserva_identidade_do_plano():
     assert plano.nome == "Plano Essencial"
     assert plano.periodicidade == "semestral"
     assert plano.meses == 6
-    assert plano.valor_total == 354.00
+    assert plano.valor_total == 318.60
 
 
 def test_empresa_anual_preserva_identidade_do_plano():
@@ -82,7 +94,7 @@ def test_empresa_anual_preserva_identidade_do_plano():
     assert plano.codigo == "empresa"
     assert plano.periodicidade == "anual"
     assert plano.meses == 12
-    assert plano.valor_total == 3588.00
+    assert plano.valor_total == 3049.80
 
 
 def test_plano_canonico_sem_periodicidade_continua_mensal():

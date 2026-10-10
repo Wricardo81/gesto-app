@@ -21922,3 +21922,30 @@ td:nth-child(6) {
 ) {
     opacity: 0.92;
 }
+
+/* Fatia 20E3 - ciclo de cobranca */
+.assinatura-periodicidade-admin {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.assinatura-periodicidade-admin label {
+    font-weight: 700;
+}
+
+.assinatura-periodicidade-admin select {
+    width: min(100%, 320px);
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font: inherit;
+}
+
+.assinatura-periodicidade-admin small {
+    opacity: 0.72;
+}

@@ -3012,26 +3012,31 @@ function renderizarAssinaturasEmpresasSaasSemAtualizarCache(empresas) {
                         <div class="grupo-gateway-assinatura">
                             <strong>PAGAMENTO SEGURO</strong>
 
-                            <button
-                                type="button"
-                                onclick="criarCheckoutAssinaturaSaas(${empresa.id}, 'mensal')"
-                            >
-                                Mensal
-                            </button>
+                            <label>
+                                Plano
+                                <select id="checkout-plano-saas-${empresa.id}">
+                                    <option value="essencial">Essencial</option>
+                                    <option value="profissional">Profissional</option>
+                                    <option value="empresa">Empresa</option>
+                                </select>
+                            </label>
 
-                            <button
-                                type="button"
-                                onclick="criarCheckoutAssinaturaSaas(${empresa.id}, 'trimestral')"
-                            >
-                                Trimestral
-                            </button>
+                            <label>
+                                Ciclo
+                                <select id="checkout-periodicidade-saas-${empresa.id}">
+                                    <option value="mensal">Mensal</option>
+                                    <option value="trimestral">Trimestral</option>
+                                    <option value="semestral">Semestral</option>
+                                    <option value="anual">Anual</option>
+                                </select>
+                            </label>
 
                             <button
                                 type="button"
                                 class="destaque"
-                                onclick="criarCheckoutAssinaturaSaas(${empresa.id}, 'anual')"
+                                onclick="criarCheckoutAssinaturaSaas(${empresa.id})"
                             >
-                                Anual
+                                Gerar checkout
                             </button>
                         </div>
 
@@ -4561,9 +4566,33 @@ async function carregarAssinaturasSaas() {
 }
 
 
-async function criarCheckoutAssinaturaSaas(empresaId, planoCodigo) {
+async function criarCheckoutAssinaturaSaas(empresaId) {
+    const seletorPlano = document.getElementById(
+        `checkout-plano-saas-${empresaId}`
+    );
+
+    const seletorPeriodicidade = document.getElementById(
+        `checkout-periodicidade-saas-${empresaId}`
+    );
+
+    const planoCodigo = String(
+        seletorPlano?.value || ""
+    ).trim().toLowerCase();
+
+    const periodicidade = String(
+        seletorPeriodicidade?.value || ""
+    ).trim().toLowerCase();
+
+    if (!planoCodigo || !periodicidade) {
+        exibirMensagemSaas(
+            "Selecione o plano e o ciclo de cobranca.",
+            "erro"
+        );
+        return;
+    }
+
     const confirmar = window.confirm(
-        `Deseja gerar checkout do plano ${planoCodigo.toUpperCase()} para esta empresa?`
+        `Deseja gerar checkout do plano ${planoCodigo.toUpperCase()} com ciclo ${periodicidade.toUpperCase()} para esta empresa?`
     );
 
     if (!confirmar) {
@@ -4578,6 +4607,7 @@ async function criarCheckoutAssinaturaSaas(empresaId, planoCodigo) {
                 body: {
                     barbearia_id: empresaId,
                     plano_codigo: planoCodigo,
+                    periodicidade,
                 },
             }
         );
@@ -4592,7 +4622,7 @@ async function criarCheckoutAssinaturaSaas(empresaId, planoCodigo) {
             || !resposta.checkout_url
         ) {
             exibirMensagemSaas(
-               "Pagamento iniciado, mas não foi possível abrir a página de pagamento.",
+                "Pagamento iniciado, mas n?o foi poss?vel abrir a p?gina de pagamento.",
                 "erro"
             );
 
@@ -4611,7 +4641,6 @@ async function criarCheckoutAssinaturaSaas(empresaId, planoCodigo) {
         tratarErroSaas(erro);
     }
 }
-
 
 async function criarCheckoutMercadoPagoSaas(empresaId, planoCodigo) {
     const confirmar = window.confirm(

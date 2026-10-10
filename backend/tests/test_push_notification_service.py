@@ -184,3 +184,102 @@ def test_sem_subscription_nao_envia(
 
     finally:
         db.close()
+
+def test_envia_push_de_cancelamento_para_admin(
+    monkeypatch,
+):
+    Session = criar_sessao()
+    db = Session()
+
+    try:
+        empresa = models.Barbearia(
+            nome="Tenant Cancelamento",
+            slug="tenant-cancelamento",
+            plano_ativo=True,
+        )
+
+        db.add(empresa)
+        db.commit()
+        db.refresh(empresa)
+
+        subscription = models.PushSubscription(
+            barbearia_id=empresa.id,
+            endpoint="https://push.example/cancelamento",
+            p256dh="p256dh",
+            auth="auth",
+            contexto="admin",
+            ativo=True,
+        )
+
+        db.add(subscription)
+        db.commit()
+
+        envios = []
+
+        def fake_webpush(**kwargs):
+            envios.append(kwargs)
+
+            return SimpleNamespace(
+                status_code=201,
+            )
+
+        monkeypatch.setattr(
+            push_notification_service,
+            "webpush",
+            fake_webpush,
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_private_key",
+            "private-test",
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_subject",
+            "mailto:test@example.com",
+        )
+
+        agendamento = SimpleNamespace(
+            id=77,
+            barbearia_slug="tenant-cancelamento",
+            cliente_nome="Ricardo",
+            servico="Corte",
+            data=SimpleNamespace(
+                strftime=lambda formato:
+                    "10/10/2026"
+            ),
+            horario="15:30",
+            motivo_cancelamento="Imprevisto",
+        )
+
+        resultado = (
+            push_notification_service
+            .notificar_cancelamento_agendamento_admin(
+                db=db,
+                agendamento=agendamento,
+            )
+        )
+
+        assert resultado["enviadas"] == 1
+        assert resultado["falhas"] == 0
+        assert len(envios) == 1
+
+        payload = envios[0]["data"]
+
+        assert "Agendamento cancelado" in payload
+        assert "Ricardo" in payload
+        assert "Corte" in payload
+        assert "15:30" in payload
+        assert "Imprevisto" in payload
+
+        assert (
+            '"tag": "bitsagenda-cancelamento-77"'
+            in payload
+        )
+
+        assert '"renotify": true' in payload
+
+    finally:
+        db.close()

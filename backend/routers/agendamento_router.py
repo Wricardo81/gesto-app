@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 import models
 from database import SessaoLocal
 from security import validar_tenant_logado, obter_contexto_usuario_logado
-from services import agendamento_service
+from services import agendamento_service, push_notification_service
 from services import comissao_service
 from pydantic import BaseModel
 
@@ -3323,6 +3323,11 @@ def cancelar_agendamento_cliente_publico(
 
     db.commit()
     db.refresh(agendamento)
+
+    push_notification_service.notificar_cancelamento_agendamento_admin(
+        db=db,
+        agendamento=agendamento,
+    )
 
     return {
         "mensagem": "Agendamento cancelado com sucesso.",

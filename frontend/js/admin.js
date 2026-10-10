@@ -3241,14 +3241,42 @@ function inicializarNavegacaoAdmin() {
         listenersNavegacaoAdminRegistrados = true;
     }
 
+    const parametrosUrl = new URLSearchParams(
+        window.location.search
+    );
+
+    const secaoUrl = parametrosUrl.get(
+        "secao"
+    );
+
+    const secoesPermitidasUrl = new Set([
+        "secao-dashboard",
+        "secao-agenda",
+        "secao-bloqueios-agenda",
+        "secao-clientes-crm",
+        "secao-configuracoes",
+        "secao-admin-assinatura",
+    ]);
+
     const secaoSalva = localStorage.getItem(
         "gesto_admin_secao_ativa"
     );
 
+    const secaoInicialUrl = (
+        secaoUrl
+        && secoesPermitidasUrl.has(secaoUrl)
+        && document.getElementById(secaoUrl)
+    )
+        ? secaoUrl
+        : null;
+
     const secaoInicial =
-        secaoSalva === "secao-estoque"
-            ? "secao-dashboard"
-            : (secaoSalva || "secao-dashboard");
+        secaoInicialUrl
+        || (
+            secaoSalva === "secao-estoque"
+                ? "secao-dashboard"
+                : (secaoSalva || "secao-dashboard")
+        );
 
     mostrarSecaoAdmin(secaoInicial);
 }

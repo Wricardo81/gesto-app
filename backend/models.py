@@ -1936,3 +1936,107 @@ class PushSubscription(Base):
         ).replace(tzinfo=None),
         nullable=False,
     )
+
+# ==========================================
+# PUSH - OUTBOX DURAVEL
+# ==========================================
+class OutboxPush(Base):
+    __tablename__ = "outbox_push"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "barbearia_slug",
+            "chave_idempotencia",
+            name="uq_outbox_push_tenant_chave",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    chave_idempotencia = Column(
+        String(240),
+        nullable=False,
+        index=True,
+    )
+
+    evento = Column(
+        String(80),
+        nullable=False,
+        index=True,
+    )
+
+    agendamento_id = Column(
+        Integer,
+        nullable=True,
+        index=True,
+    )
+
+    payload = Column(
+        Text,
+        nullable=False,
+    )
+
+    status = Column(
+        String(30),
+        nullable=False,
+        default="pendente",
+        index=True,
+    )
+
+    tentativas = Column(
+        Integer,
+        nullable=False,
+        default=0,
+    )
+
+    ultimo_erro = Column(
+        Text,
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(
+            tzinfo=None
+        ),
+        nullable=False,
+    )
+
+    atualizado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(
+            tzinfo=None
+        ),
+        nullable=False,
+    )
+
+    enviado_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    processando_desde = Column(
+        DateTime,
+        nullable=True,
+        index=True,
+    )
+
+    proxima_tentativa_em = Column(
+        DateTime,
+        nullable=True,
+        index=True,
+    )

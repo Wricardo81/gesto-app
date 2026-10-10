@@ -269,9 +269,9 @@ def notificar_novo_agendamento_admin(
 
         return resultado
 
-def _enviar_payload_push_admin(
+def _enviar_payload_push_admin_por_tenant(
     db: Session,
-    agendamento: models.Agendamento,
+    tenant_slug: str,
     payload: str,
 ) -> dict:
     resultado = {
@@ -287,23 +287,18 @@ def _enviar_payload_push_admin(
         ):
             return resultado
 
-        tenant_slug = str(
-            getattr(
-                agendamento,
-                "barbearia_slug",
-                "",
-            )
-            or ""
+        tenant = str(
+            tenant_slug or ""
         ).strip()
 
-        if not tenant_slug:
+        if not tenant:
             return resultado
 
         empresa = (
             db.query(models.Barbearia)
             .filter(
                 models.Barbearia.slug
-                == tenant_slug
+                == tenant
             )
             .first()
         )
@@ -374,7 +369,7 @@ def _enviar_payload_push_admin(
                     "push_delivery_failed",
                     extra={
                         "tenant_slug":
-                            tenant_slug,
+                            tenant,
                         "subscription_id":
                             subscription.id,
                         "status_code":
@@ -389,7 +384,7 @@ def _enviar_payload_push_admin(
                     "push_delivery_unexpected_error",
                     extra={
                         "tenant_slug":
-                            tenant_slug,
+                            tenant,
                         "subscription_id":
                             subscription.id,
                     },
@@ -402,18 +397,105 @@ def _enviar_payload_push_admin(
 
     except Exception:
         logger.exception(
-            "push_cancelamento_failed_without_affecting_booking",
+            "push_delivery_failed_without_affecting_business_flow",
             extra={
                 "tenant_slug":
-                    getattr(
-                        agendamento,
-                        "barbearia_slug",
-                        None,
-                    ),
+                    str(
+                        tenant_slug or ""
+                    ).strip()
+                    or None,
             },
         )
 
         return resultado
+
+
+def _enviar_payload_push_admin(
+    db: Session,
+    agendamento: models.Agendamento,
+    payload: str,
+) -> dict:
+    tenant_slug = str(
+        getattr(
+            agendamento,
+            "barbearia_slug",
+            "",
+        )
+        or ""
+    ).strip()
+
+    return _enviar_payload_push_admin_por_tenant(
+        db=db,
+        tenant_slug=tenant_slug,
+        payload=payload,
+    )
+
+
+def entregar_evento_outbox_push(
+    db: Session,
+    evento: models.OutboxPush,
+    payload: dict,
+) -> dict:
+    tenant_slug = str(
+        getattr(
+            evento,
+            "barbearia_slug",
+            "",
+        )
+        or ""
+    ).strip()
+
+    payload_serializado = json.dumps(
+        payload,
+        ensure_ascii=False,
+    )
+
+    resultado = (
+        _enviar_payload_push_admin_por_tenant(
+            db=db,
+            tenant_slug=tenant_slug,
+            payload=payload_serializado,
+        )
+    )
+
+    enviadas = int(
+        resultado.get(
+            "enviadas",
+            0,
+        )
+        or 0
+    )
+
+    falhas = int(
+        resultado.get(
+            "falhas",
+            0,
+        )
+        or 0
+    )
+
+    desativadas = int(
+        resultado.get(
+            "desativadas",
+            0,
+        )
+        or 0
+    )
+
+    falhas_transitorias = max(
+        0,
+        falhas - desativadas,
+    )
+
+    if (
+        enviadas == 0
+        and falhas_transitorias > 0
+    ):
+        raise RuntimeError(
+            "Falha temporaria ao entregar Push."
+        )
+
+    return resultado
 
 
 def notificar_cancelamento_agendamento_admin(

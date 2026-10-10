@@ -17,7 +17,7 @@ def obter_access_token_mercado_pago() -> str:
     if not token:
         raise HTTPException(
             status_code=400,
-            detail="MERCADO_PAGO_ACCESS_TOKEN não configurado no .env.",
+            detail="MERCADO_PAGO_ACCESS_TOKEN nÃ£o configurado no .env.",
         )
 
     token = token.strip()
@@ -25,7 +25,7 @@ def obter_access_token_mercado_pago() -> str:
     if not token:
         raise HTTPException(
             status_code=400,
-            detail="MERCADO_PAGO_ACCESS_TOKEN não configurado no .env.",
+            detail="MERCADO_PAGO_ACCESS_TOKEN nÃ£o configurado no .env.",
         )
 
     return token
@@ -123,7 +123,10 @@ def criar_preferencia_mercado_pago(
         },
         "back_urls": back_urls,
         "auto_return": "approved",
-        "external_reference": f"barbearia:{barbearia_id}:plano:{plano.codigo}",
+        "external_reference": (
+            f"barbearia:{barbearia_id}:plano:{plano.codigo}"
+            f":periodicidade:{plano.periodicidade}"
+        ),
         "metadata": metadata,
     }
 
@@ -149,7 +152,7 @@ def criar_preferencia_mercado_pago(
         raise HTTPException(
             status_code=400,
             detail={
-                "mensagem": "Erro ao criar preferência no Mercado Pago.",
+                "mensagem": "Erro ao criar preferÃªncia no Mercado Pago.",
                 "mercado_pago": dados,
             },
         )

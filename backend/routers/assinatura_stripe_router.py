@@ -29,6 +29,7 @@ router = APIRouter(
 class CriarCheckoutAssinatura(BaseModel):
     barbearia_id: int
     plano_codigo: str
+    periodicidade: str | None = None
 
 
 def get_db():
@@ -45,7 +46,7 @@ def configurar_stripe():
     if not settings.stripe_secret_key:
         raise HTTPException(
             status_code=500,
-            detail="STRIPE_SECRET_KEY não configurada.",
+            detail="STRIPE_SECRET_KEY nÃ£o configurada.",
         )
 
     stripe.api_key = settings.stripe_secret_key
@@ -53,9 +54,11 @@ def configurar_stripe():
 
 def obter_price_id_por_plano(
     plano_codigo: str,
+    periodicidade: str | None = None,
 ) -> str:
     plano = obter_plano_assinatura(
-        plano_codigo
+        plano_codigo,
+        periodicidade,
     )
 
     price_id = getattr(
@@ -67,7 +70,7 @@ def obter_price_id_por_plano(
     if not price_id:
         raise HTTPException(
             status_code=500,
-            detail=f"Price ID do plano {plano.codigo} não configurado no .env.",
+            detail=f"Price ID do plano {plano.codigo} nÃ£o configurado no .env.",
         )
 
     price_id = str(price_id).strip()
@@ -76,9 +79,9 @@ def obter_price_id_por_plano(
         raise HTTPException(
             status_code=500,
             detail=(
-                f"Price ID inválido para o plano {plano.codigo}. "
-                "Use o ID real do Stripe que começa com 'price_', "
-                "não o valor em reais."
+                f"Price ID invÃ¡lido para o plano {plano.codigo}. "
+                "Use o ID real do Stripe que comeÃ§a com 'price_', "
+                "nÃ£o o valor em reais."
             ),
         )
 
@@ -181,6 +184,7 @@ def criar_sessao_checkout_stripe(
     success_url: str,
     cancel_url: str,
     plano_codigo: str,
+    periodicidade: str,
 ):
     parametros_checkout = {
         "mode": "subscription",
@@ -196,12 +200,14 @@ def criar_sessao_checkout_stripe(
             "barbearia_id": str(barbearia.id),
             "tenant_slug": str(barbearia.slug),
             "plano_codigo": str(plano_codigo),
+            "periodicidade": str(periodicidade),
         },
         "subscription_data": {
             "metadata": {
                 "barbearia_id": str(barbearia.id),
                 "tenant_slug": str(barbearia.slug),
                 "plano_codigo": str(plano_codigo),
+                "periodicidade": str(periodicidade),
             }
         },
     }
@@ -223,15 +229,18 @@ def criar_checkout_stripe_para_barbearia(
     plano_codigo: str,
     db: Session,
     origem: str = "admin",
+    periodicidade: str | None = None,
 ) -> dict:
     configurar_stripe()
 
     plano = obter_plano_assinatura(
-        plano_codigo
+        plano_codigo,
+        periodicidade,
     )
 
     price_id = obter_price_id_por_plano(
-        plano.codigo
+        plano.codigo,
+        plano.periodicidade,
     )
 
     frontend_base_url = settings.frontend_base_url.rstrip("/")
@@ -271,6 +280,7 @@ def criar_checkout_stripe_para_barbearia(
             success_url=success_url,
             cancel_url=cancel_url,
             plano_codigo=plano.codigo,
+            periodicidade=plano.periodicidade,
         )
 
     except stripe.error.InvalidRequestError as erro:
@@ -297,7 +307,7 @@ def criar_checkout_stripe_para_barbearia(
                 detail=(
                     "Erro ao criar checkout no Stripe. "
                     "Verifique se o Price ID existe no painel do Stripe "
-                    "ou se os dados da empresa estão corretos. "
+                    "ou se os dados da empresa estÃ£o corretos. "
                     f"Detalhe: {str(erro)}"
                 ),
             )
@@ -306,7 +316,7 @@ def criar_checkout_stripe_para_barbearia(
         raise HTTPException(
             status_code=502,
             detail=(
-                "Erro de comunicação com o Stripe. "
+                "Erro de comunicaÃ§Ã£o com o Stripe. "
                 f"Detalhe: {str(erro)}"
             ),
         )
@@ -352,7 +362,7 @@ def criar_checkout_assinatura_saas(
     if not barbearia:
         raise HTTPException(
             status_code=404,
-            detail="Empresa não encontrada.",
+            detail="Empresa nÃ£o encontrada.",
         )
 
     plano = obter_plano_assinatura(
@@ -381,6 +391,7 @@ def criar_checkout_assinatura_saas(
         barbearia=barbearia,
         plano_codigo=dados.plano_codigo,
         db=db,
+        periodicidade=dados.periodicidade,
         origem="saas",
     )
 
@@ -397,7 +408,7 @@ def criar_checkout_assinatura_admin(
     if tenant_slug != _tenant_logado:
         raise HTTPException(
             status_code=403,
-            detail="Tenant inválido para esta sessão.",
+            detail="Tenant invÃ¡lido para esta sessÃ£o.",
         )
 
     barbearia = (
@@ -411,7 +422,7 @@ def criar_checkout_assinatura_admin(
     if not barbearia:
         raise HTTPException(
             status_code=404,
-            detail="Empresa não encontrada.",
+            detail="Empresa nÃ£o encontrada.",
         )
 
     status_assinatura = (
@@ -423,7 +434,7 @@ def criar_checkout_assinatura_admin(
         raise HTTPException(
             status_code=403,
             detail=(
-                "Esta empresa foi desativada pela administração da plataforma. "
+                "Esta empresa foi desativada pela administraÃ§Ã£o da plataforma. "
                 "Somente o Painel Mestre pode reativar o acesso."
             ),
         )
@@ -432,6 +443,7 @@ def criar_checkout_assinatura_admin(
         barbearia=barbearia,
         plano_codigo=dados.plano_codigo,
         db=db,
+        periodicidade=dados.periodicidade,
     )
 
 
@@ -640,7 +652,7 @@ async def webhook_stripe(
     if not settings.stripe_webhook_secret:
         raise HTTPException(
             status_code=500,
-            detail="STRIPE_WEBHOOK_SECRET não configurada.",
+            detail="STRIPE_WEBHOOK_SECRET nÃ£o configurada.",
         )
 
     payload = await request.body()
@@ -655,13 +667,13 @@ async def webhook_stripe(
     except ValueError:
         raise HTTPException(
             status_code=400,
-            detail="Payload inválido.",
+            detail="Payload invÃ¡lido.",
         )
 
     except stripe.error.SignatureVerificationError:
         raise HTTPException(
             status_code=400,
-            detail="Assinatura do webhook inválida.",
+            detail="Assinatura do webhook invÃ¡lida.",
         )
 
     tipo_evento = evento["type"]

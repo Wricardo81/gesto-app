@@ -30,9 +30,11 @@ router = APIRouter(
 class CriarCheckoutMercadoPago(BaseModel):
     barbearia_id: int
     plano_codigo: str
+    periodicidade: str | None = None
 
 class CriarCheckoutMercadoPagoAdmin(BaseModel):
     plano_codigo: str
+    periodicidade: str | None = None
 
 
 def get_db():
@@ -47,9 +49,11 @@ def get_db():
 
 def calcular_vencimento_por_plano(
     plano_codigo: str,
+    periodicidade: str | None = None,
 ):
     plano = obter_plano_assinatura(
-        plano_codigo
+        plano_codigo,
+        periodicidade,
     )
 
     return datetime.utcnow().date() + timedelta(
@@ -76,7 +80,7 @@ def criar_checkout_mercado_pago_saas(
     if not barbearia:
         raise HTTPException(
             status_code=404,
-            detail="Empresa não encontrada.",
+            detail="Empresa nÃ£o encontrada.",
         )
 
     estado_anterior_checkout_mp_saas = (
@@ -86,7 +90,8 @@ def criar_checkout_mercado_pago_saas(
     )
 
     plano = obter_plano_assinatura(
-        dados.plano_codigo
+        dados.plano_codigo,
+        dados.periodicidade,
     )
 
     preferencia = criar_preferencia_mercado_pago(
@@ -106,7 +111,7 @@ def criar_checkout_mercado_pago_saas(
     if not checkout_url:
         raise HTTPException(
             status_code=500,
-            detail="Mercado Pago não retornou URL de checkout.",
+            detail="Mercado Pago nÃ£o retornou URL de checkout.",
         )
 
     barbearia.gateway_pagamento = "mercado_pago"
@@ -159,7 +164,7 @@ def criar_checkout_mercado_pago_admin(
     if tenant_slug != _tenant_logado:
         raise HTTPException(
             status_code=403,
-            detail="Tenant inválido para esta sessão.",
+            detail="Tenant invÃ¡lido para esta sessÃ£o.",
         )
 
     barbearia = (
@@ -171,7 +176,7 @@ def criar_checkout_mercado_pago_admin(
     if not barbearia:
         raise HTTPException(
             status_code=404,
-            detail="Empresa não encontrada.",
+            detail="Empresa nÃ£o encontrada.",
         )
 
     status_assinatura = (
@@ -183,7 +188,7 @@ def criar_checkout_mercado_pago_admin(
         raise HTTPException(
             status_code=403,
             detail=(
-                "Esta empresa foi desativada pela administração da plataforma. "
+                "Esta empresa foi desativada pela administraÃ§Ã£o da plataforma. "
                 "Somente o Painel Mestre pode reativar o acesso."
             ),
         )
@@ -195,7 +200,8 @@ def criar_checkout_mercado_pago_admin(
     )
 
     plano = obter_plano_assinatura(
-        dados.plano_codigo
+        dados.plano_codigo,
+        dados.periodicidade,
     )
 
     preferencia = criar_preferencia_mercado_pago(
@@ -204,6 +210,7 @@ def criar_checkout_mercado_pago_admin(
         nome_empresa=barbearia.nome,
         email_empresa=barbearia.email,
         plano_codigo=plano.codigo,
+        periodicidade=plano.periodicidade,
         origem="admin",
     )
 
@@ -215,7 +222,7 @@ def criar_checkout_mercado_pago_admin(
     if not checkout_url:
         raise HTTPException(
             status_code=500,
-            detail="Mercado Pago não retornou URL de checkout.",
+            detail="Mercado Pago nÃ£o retornou URL de checkout.",
         )
 
     barbearia.gateway_pagamento = "mercado_pago"
@@ -276,7 +283,7 @@ async def webhook_mercado_pago(
         return {
             "recebido": True,
             "ignorado": True,
-            "motivo": "Evento não tratado nesta sprint.",
+            "motivo": "Evento nÃ£o tratado nesta sprint.",
         }
 
     if not payment_id:
@@ -320,7 +327,7 @@ async def webhook_mercado_pago(
         return {
             "recebido": True,
             "ignorado": True,
-            "motivo": "Empresa não encontrada.",
+            "motivo": "Empresa nÃ£o encontrada.",
         }
     
     status_assinatura_atual = (

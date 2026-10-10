@@ -3240,6 +3240,11 @@ def confirmar_presenca_cliente_publico(
     db.commit()
     db.refresh(agendamento)
 
+    push_notification_service.notificar_confirmacao_presenca_admin(
+        db=db,
+        agendamento=agendamento,
+    )
+
     return {
         "mensagem": (
             "Presenca confirmada com sucesso."

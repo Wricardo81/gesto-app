@@ -17,7 +17,9 @@ from routers import agendamento_router
 
 
 @pytest.fixture()
-def ambiente_confirmacao_http():
+def ambiente_confirmacao_http(
+    monkeypatch,
+):
     engine = create_engine(
         "sqlite://",
         connect_args={
@@ -143,12 +145,34 @@ def ambiente_confirmacao_http():
     finally:
         db.close()
 
+    envios_push = []
+
+    def fake_notificar_confirmacao_presenca_admin(
+        **kwargs,
+    ):
+        envios_push.append(
+            kwargs["agendamento"].id
+        )
+
+        return {
+            "enviadas": 1,
+            "falhas": 0,
+            "desativadas": 0,
+        }
+
+    monkeypatch.setattr(
+        agendamento_router.push_notification_service,
+        "notificar_confirmacao_presenca_admin",
+        fake_notificar_confirmacao_presenca_admin,
+    )
+
     client = TestClient(app)
 
     try:
         yield {
             "client": client,
             "Session": Session,
+            "envios_push": envios_push,
         }
 
     finally:
@@ -190,6 +214,11 @@ def test_cliente_confirma_presenca(
     )
 
     assert resposta.status_code == 200
+
+    assert (
+        ambiente_confirmacao_http["envios_push"]
+        == [7101]
+    )
 
     dados = resposta.json()
 
@@ -265,6 +294,11 @@ def test_confirmacao_repetida_e_idempotente(
         dados["agendamento"]
         ["confirmado_cliente_em"]
         == primeiro_timestamp
+    )
+
+    assert (
+        ambiente_confirmacao_http["envios_push"]
+        == [7101]
     )
 
     db = Session()

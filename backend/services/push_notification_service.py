@@ -528,3 +528,105 @@ def notificar_cancelamento_agendamento_admin(
         agendamento=agendamento,
         payload=payload,
     )
+
+def notificar_confirmacao_presenca_admin(
+    db: Session,
+    agendamento: models.Agendamento,
+) -> dict:
+    tenant_slug = str(
+        getattr(
+            agendamento,
+            "barbearia_slug",
+            "",
+        )
+        or ""
+    ).strip()
+
+    cliente = str(
+        getattr(
+            agendamento,
+            "cliente_nome",
+            "",
+        )
+        or "Cliente"
+    ).strip()
+
+    servico = str(
+        getattr(
+            agendamento,
+            "servico",
+            "",
+        )
+        or "Servico"
+    ).strip()
+
+    horario = str(
+        getattr(
+            agendamento,
+            "horario",
+            "",
+        )
+        or ""
+    ).strip()
+
+    data_formatada = (
+        _formatar_data_agendamento(
+            getattr(
+                agendamento,
+                "data",
+                None,
+            )
+        )
+    )
+
+    corpo = (
+        f"{cliente} confirmou presenca"
+        f" para {servico}"
+    )
+
+    if data_formatada and horario:
+        corpo += (
+            f" em {data_formatada}"
+            f" as {horario}."
+        )
+    else:
+        corpo += "."
+
+    payload = json.dumps(
+        {
+            "title":
+                "Presenca confirmada",
+            "body":
+                corpo,
+            "url": (
+                "./admin.html"
+                "?tenant="
+                f"{quote(tenant_slug)}"
+                "&secao=secao-agenda"
+            ),
+            "tag": (
+                "bitsagenda-confirmacao-presenca-"
+                f"{getattr(agendamento, 'id', 'novo')}"
+            ),
+            "renotify": True,
+            "data": {
+                "tipo":
+                    "confirmacao_presenca",
+                "agendamento_id":
+                    getattr(
+                        agendamento,
+                        "id",
+                        None,
+                    ),
+                "tenant_slug":
+                    tenant_slug,
+            },
+        },
+        ensure_ascii=False,
+    )
+
+    return _enviar_payload_push_admin(
+        db=db,
+        agendamento=agendamento,
+        payload=payload,
+    )

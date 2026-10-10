@@ -3085,6 +3085,12 @@ def reagendar_agendamento_cliente_publico(
             ),
         )
 
+    data_anterior = agendamento.data
+    horario_anterior = str(
+        agendamento.horario
+        or ""
+    )
+
     agendamento = (
         agendamento_service
         .reagendar_agendamento_existente(
@@ -3094,6 +3100,13 @@ def reagendar_agendamento_cliente_publico(
             nova_data=dados.data,
             novo_horario=dados.horario,
         )
+    )
+
+    push_notification_service.notificar_reagendamento_agendamento_admin(
+        db=db,
+        agendamento=agendamento,
+        data_anterior=data_anterior,
+        horario_anterior=horario_anterior,
     )
 
     return {

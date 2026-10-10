@@ -103,6 +103,16 @@ def ambiente_booking_publico(
         },
     )
 
+    monkeypatch.setattr(
+        agendamento_router.push_notification_service,
+        "notificar_reagendamento_agendamento_admin",
+        lambda **kwargs: {
+            "enviadas": 0,
+            "falhas": 0,
+            "desativadas": 0,
+        },
+    )
+
     client = TestClient(app)
 
     data_alvo = (

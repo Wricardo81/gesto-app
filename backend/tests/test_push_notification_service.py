@@ -386,3 +386,113 @@ def test_envia_push_de_confirmacao_presenca_para_admin(
 
     finally:
         db.close()
+
+def test_envia_push_de_reagendamento_para_admin(
+    monkeypatch,
+):
+    Session = criar_sessao()
+    db = Session()
+
+    try:
+        empresa = models.Barbearia(
+            nome="Tenant Reagendamento",
+            slug="tenant-reagendamento",
+            plano_ativo=True,
+        )
+
+        db.add(empresa)
+        db.commit()
+        db.refresh(empresa)
+
+        subscription = models.PushSubscription(
+            barbearia_id=empresa.id,
+            endpoint="https://push.example/reagendamento",
+            p256dh="p256dh",
+            auth="auth",
+            contexto="admin",
+            ativo=True,
+        )
+
+        db.add(subscription)
+        db.commit()
+
+        envios = []
+
+        def fake_webpush(**kwargs):
+            envios.append(kwargs)
+
+            return SimpleNamespace(
+                status_code=201,
+            )
+
+        monkeypatch.setattr(
+            push_notification_service,
+            "webpush",
+            fake_webpush,
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_private_key",
+            "private-test",
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_subject",
+            "mailto:test@example.com",
+        )
+
+        data_antiga = SimpleNamespace(
+            strftime=lambda formato:
+                "12/10/2026"
+        )
+
+        agendamento = SimpleNamespace(
+            id=99,
+            barbearia_slug="tenant-reagendamento",
+            cliente_nome="Ricardo",
+            servico="Corte",
+            data=SimpleNamespace(
+                strftime=lambda formato:
+                    "13/10/2026"
+            ),
+            horario="16:00",
+        )
+
+        resultado = (
+            push_notification_service
+            .notificar_reagendamento_agendamento_admin(
+                db=db,
+                agendamento=agendamento,
+                data_anterior=data_antiga,
+                horario_anterior="14:00",
+            )
+        )
+
+        assert resultado["enviadas"] == 1
+        assert resultado["falhas"] == 0
+        assert len(envios) == 1
+
+        payload = envios[0]["data"]
+
+        assert "Agendamento reagendado" in payload
+        assert "Ricardo" in payload
+        assert "Corte" in payload
+
+        assert "12/10/2026" in payload
+        assert "14:00" in payload
+
+        assert "13/10/2026" in payload
+        assert "16:00" in payload
+
+        assert (
+            '"tag": "bitsagenda-reagendamento-99"'
+            in payload
+        )
+
+        assert "&secao=secao-agenda" in payload
+        assert '"renotify": true' in payload
+
+    finally:
+        db.close()

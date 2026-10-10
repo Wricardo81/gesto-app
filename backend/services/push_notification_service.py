@@ -630,3 +630,117 @@ def notificar_confirmacao_presenca_admin(
         agendamento=agendamento,
         payload=payload,
     )
+
+def notificar_reagendamento_agendamento_admin(
+    db: Session,
+    agendamento: models.Agendamento,
+    data_anterior,
+    horario_anterior: str,
+) -> dict:
+    tenant_slug = str(
+        getattr(
+            agendamento,
+            "barbearia_slug",
+            "",
+        )
+        or ""
+    ).strip()
+
+    cliente = str(
+        getattr(
+            agendamento,
+            "cliente_nome",
+            "",
+        )
+        or "Cliente"
+    ).strip()
+
+    servico = str(
+        getattr(
+            agendamento,
+            "servico",
+            "",
+        )
+        or "Servico"
+    ).strip()
+
+    data_antiga = _formatar_data_agendamento(
+        data_anterior
+    )
+
+    horario_antigo = str(
+        horario_anterior
+        or ""
+    ).strip()
+
+    data_nova = _formatar_data_agendamento(
+        getattr(
+            agendamento,
+            "data",
+            None,
+        )
+    )
+
+    horario_novo = str(
+        getattr(
+            agendamento,
+            "horario",
+            "",
+        )
+        or ""
+    ).strip()
+
+    corpo = (
+        f"{cliente} reagendou {servico}."
+    )
+
+    if data_antiga and horario_antigo:
+        corpo += (
+            f" Antes: {data_antiga}"
+            f" as {horario_antigo}."
+        )
+
+    if data_nova and horario_novo:
+        corpo += (
+            f" Novo horario: {data_nova}"
+            f" as {horario_novo}."
+        )
+
+    payload = json.dumps(
+        {
+            "title":
+                "Agendamento reagendado",
+            "body":
+                corpo,
+            "url": (
+                "./admin.html"
+                "?tenant="
+                f"{quote(tenant_slug)}"
+                "&secao=secao-agenda"
+            ),
+            "tag": (
+                "bitsagenda-reagendamento-"
+                f"{getattr(agendamento, 'id', 'novo')}"
+            ),
+            "renotify": True,
+            "data": {
+                "tipo":
+                    "reagendamento_agendamento",
+                "agendamento_id":
+                    getattr(
+                        agendamento,
+                        "id",
+                        None,
+                    ),
+                "tenant_slug":
+                    tenant_slug,
+            },
+        },
+        ensure_ascii=False,
+    )
+
+    return _enviar_payload_push_admin(
+        db=db,
+        agendamento=agendamento,
+        payload=payload,
+    )

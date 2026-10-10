@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+from pywebpush import WebPushException
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -493,6 +495,298 @@ def test_envia_push_de_reagendamento_para_admin(
 
         assert "&secao=secao-agenda" in payload
         assert '"renotify": true' in payload
+
+    finally:
+        db.close()
+
+def test_push_410_desativa_subscription_admin(
+    monkeypatch,
+):
+    Session = criar_sessao()
+    db = Session()
+
+    try:
+        empresa = models.Barbearia(
+            nome="Tenant Push Gone",
+            slug="tenant-push-gone",
+            plano_ativo=True,
+        )
+
+        db.add(empresa)
+        db.commit()
+        db.refresh(empresa)
+
+        subscription = models.PushSubscription(
+            barbearia_id=empresa.id,
+            endpoint="https://push.example/gone",
+            p256dh="p256dh",
+            auth="auth",
+            contexto="admin",
+            ativo=True,
+        )
+
+        db.add(subscription)
+        db.commit()
+        db.refresh(subscription)
+
+        response = SimpleNamespace(
+            status_code=410,
+        )
+
+        def fake_webpush(**kwargs):
+            raise WebPushException(
+                "subscription gone",
+                response=response,
+            )
+
+        monkeypatch.setattr(
+            push_notification_service,
+            "webpush",
+            fake_webpush,
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_private_key",
+            "private-test",
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_subject",
+            "mailto:test@example.com",
+        )
+
+        agendamento = SimpleNamespace(
+            id=501,
+            barbearia_slug="tenant-push-gone",
+            cliente_nome="Ricardo",
+            servico="Corte",
+            data=SimpleNamespace(
+                strftime=lambda formato:
+                    "10/10/2026"
+            ),
+            horario="15:00",
+            motivo_cancelamento="Teste",
+        )
+
+        resultado = (
+            push_notification_service
+            .notificar_cancelamento_agendamento_admin(
+                db=db,
+                agendamento=agendamento,
+            )
+        )
+
+        db.expire_all()
+
+        subscription_db = (
+            db.query(models.PushSubscription)
+            .filter(
+                models.PushSubscription.id
+                == subscription.id
+            )
+            .one()
+        )
+
+        assert resultado["enviadas"] == 0
+        assert resultado["falhas"] == 1
+        assert resultado["desativadas"] == 1
+        assert subscription_db.ativo is False
+
+    finally:
+        db.close()
+
+
+def test_push_erro_inesperado_nao_quebra_fluxo(
+    monkeypatch,
+):
+    Session = criar_sessao()
+    db = Session()
+
+    try:
+        empresa = models.Barbearia(
+            nome="Tenant Push Erro",
+            slug="tenant-push-erro",
+            plano_ativo=True,
+        )
+
+        db.add(empresa)
+        db.commit()
+        db.refresh(empresa)
+
+        subscription = models.PushSubscription(
+            barbearia_id=empresa.id,
+            endpoint="https://push.example/error",
+            p256dh="p256dh",
+            auth="auth",
+            contexto="admin",
+            ativo=True,
+        )
+
+        db.add(subscription)
+        db.commit()
+        db.refresh(subscription)
+
+        def fake_webpush(**kwargs):
+            raise RuntimeError(
+                "falha simulada no provedor push"
+            )
+
+        monkeypatch.setattr(
+            push_notification_service,
+            "webpush",
+            fake_webpush,
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_private_key",
+            "private-test",
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_subject",
+            "mailto:test@example.com",
+        )
+
+        agendamento = SimpleNamespace(
+            id=502,
+            barbearia_slug="tenant-push-erro",
+            cliente_nome="Ricardo",
+            servico="Corte",
+            data=SimpleNamespace(
+                strftime=lambda formato:
+                    "10/10/2026"
+            ),
+            horario="16:00",
+            motivo_cancelamento="Teste",
+        )
+
+        resultado = (
+            push_notification_service
+            .notificar_cancelamento_agendamento_admin(
+                db=db,
+                agendamento=agendamento,
+            )
+        )
+
+        db.expire_all()
+
+        subscription_db = (
+            db.query(models.PushSubscription)
+            .filter(
+                models.PushSubscription.id
+                == subscription.id
+            )
+            .one()
+        )
+
+        assert resultado["enviadas"] == 0
+        assert resultado["falhas"] == 1
+        assert resultado["desativadas"] == 0
+
+        # Erro temporario nao deve matar a subscription.
+        assert subscription_db.ativo is True
+
+    finally:
+        db.close()
+
+
+def test_novo_agendamento_410_desativa_subscription(
+    monkeypatch,
+):
+    Session = criar_sessao()
+    db = Session()
+
+    try:
+        empresa = models.Barbearia(
+            nome="Tenant Novo Gone",
+            slug="tenant-novo-gone",
+            plano_ativo=True,
+        )
+
+        db.add(empresa)
+        db.commit()
+        db.refresh(empresa)
+
+        subscription = models.PushSubscription(
+            barbearia_id=empresa.id,
+            endpoint="https://push.example/new-gone",
+            p256dh="p256dh",
+            auth="auth",
+            contexto="admin",
+            ativo=True,
+        )
+
+        db.add(subscription)
+        db.commit()
+        db.refresh(subscription)
+
+        response = SimpleNamespace(
+            status_code=410,
+        )
+
+        def fake_webpush(**kwargs):
+            raise WebPushException(
+                "subscription gone",
+                response=response,
+            )
+
+        monkeypatch.setattr(
+            push_notification_service,
+            "webpush",
+            fake_webpush,
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_private_key",
+            "private-test",
+        )
+
+        monkeypatch.setattr(
+            push_notification_service.settings,
+            "vapid_subject",
+            "mailto:test@example.com",
+        )
+
+        agendamento = SimpleNamespace(
+            id=503,
+            barbearia_slug="tenant-novo-gone",
+            cliente_nome="Ricardo",
+            servico="Corte",
+            data=SimpleNamespace(
+                strftime=lambda formato:
+                    "10/10/2026"
+            ),
+            horario="17:00",
+        )
+
+        resultado = (
+            push_notification_service
+            .notificar_novo_agendamento_admin(
+                db=db,
+                agendamento=agendamento,
+            )
+        )
+
+        db.expire_all()
+
+        subscription_db = (
+            db.query(models.PushSubscription)
+            .filter(
+                models.PushSubscription.id
+                == subscription.id
+            )
+            .one()
+        )
+
+        assert resultado["enviadas"] == 0
+        assert resultado["falhas"] == 1
+        assert resultado["desativadas"] == 1
+        assert subscription_db.ativo is False
 
     finally:
         db.close()

@@ -3279,6 +3279,24 @@ function inicializarNavegacaoAdmin() {
         );
 
     mostrarSecaoAdmin(secaoInicial);
+
+if (secaoInicialUrl) {
+    parametrosUrl.delete("secao");
+
+    const novaQuery =
+        parametrosUrl.toString();
+
+    const novaUrl =
+        window.location.pathname
+        + (novaQuery ? `?${novaQuery}` : "")
+        + window.location.hash;
+
+    window.history.replaceState(
+        window.history.state,
+        "",
+        novaUrl
+    );
+}
 }
 
 

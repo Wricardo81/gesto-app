@@ -778,16 +778,41 @@
           await registro.pushManager.getSubscription();
 
         if (subscription) {
-          card.dataset.status = "ativo";
+          try {
+            await registrarSubscriptionNoBackend(
+              subscription
+            );
 
-          botao.disabled = true;
-          botao.textContent =
-            "Notificacoes ativadas";
+            card.dataset.status = "ativo";
 
-          status.textContent =
-            "Este dispositivo esta inscrito para receber notificacoes do BitsAgenda.";
+            botao.disabled = true;
+            botao.textContent =
+              "Notificacoes ativadas";
 
-          return;
+            status.textContent =
+              "Este dispositivo esta inscrito e sincronizado para receber notificacoes do BitsAgenda.";
+
+            return;
+
+          } catch (erroSincronizacao) {
+            console.warn(
+              "Subscription Push existe no navegador, mas nao foi sincronizada com o backend.",
+              erroSincronizacao
+            );
+
+            card.dataset.status =
+              "dessincronizado";
+
+            botao.disabled = false;
+            botao.textContent =
+              "Sincronizar notificacoes";
+
+            status.textContent =
+              erroSincronizacao?.message
+              || "A inscricao deste dispositivo precisa ser sincronizada novamente.";
+
+            return;
+          }
         }
       } catch (erro) {
         console.warn(

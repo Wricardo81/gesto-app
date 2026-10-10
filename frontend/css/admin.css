@@ -22058,3 +22058,41 @@ td:nth-child(6) {
         width: 100%;
     }
 }
+
+/* =========================================================
+   LOGIN - AUTOFILL PREMIUM
+========================================================= */
+
+#tela-login input:-webkit-autofill,
+#tela-login input:-webkit-autofill:hover,
+#tela-login input:-webkit-autofill:focus,
+#tela-login input:-webkit-autofill:active {
+    -webkit-text-fill-color: #f8fafc !important;
+    caret-color: #f8fafc !important;
+
+    -webkit-box-shadow:
+        0 0 0 1000px #0b1628 inset !important;
+
+    box-shadow:
+        0 0 0 1000px #0b1628 inset !important;
+
+    border-color:
+        rgba(100, 255, 218, 0.30) !important;
+
+    transition:
+        background-color 9999s ease-out 0s;
+}
+
+#tela-login input:-webkit-autofill:focus {
+    border-color:
+        rgba(100, 255, 218, 0.72) !important;
+
+    box-shadow:
+        0 0 0 1000px #0b1628 inset,
+        0 0 0 3px rgba(100, 255, 218, 0.10) !important;
+}
+
+#tela-login input:autofill {
+    color: #f8fafc !important;
+    background: #0b1628 !important;
+}

@@ -10836,3 +10836,247 @@ select option:checked {
         max-width: 220px;
     }
 }
+
+/* =========================================================
+   LOGIN SAAS - AUTOFILL PREMIUM
+========================================================= */
+
+#tela-login-saas input:-webkit-autofill,
+#tela-login-saas input:-webkit-autofill:hover,
+#tela-login-saas input:-webkit-autofill:focus,
+#tela-login-saas input:-webkit-autofill:active {
+    -webkit-text-fill-color: #f8fafc !important;
+    caret-color: #f8fafc !important;
+
+    -webkit-box-shadow:
+        0 0 0 1000px #0b1628 inset !important;
+
+    box-shadow:
+        0 0 0 1000px #0b1628 inset !important;
+
+    border-color:
+        rgba(100, 255, 218, 0.30) !important;
+
+    transition:
+        background-color 9999s ease-out 0s;
+}
+
+#tela-login-saas input:-webkit-autofill:focus {
+    border-color:
+        rgba(100, 255, 218, 0.72) !important;
+
+    box-shadow:
+        0 0 0 1000px #0b1628 inset,
+        0 0 0 3px rgba(100, 255, 218, 0.10) !important;
+}
+
+#tela-login-saas input:autofill {
+    color: #f8fafc !important;
+    background: #0b1628 !important;
+}
+
+/* =========================================================
+   LOGIN SAAS PREMIUM
+========================================================= */
+
+#tela-login-saas {
+    overflow-y: auto;
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(100, 255, 218, 0.10),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at bottom left,
+            rgba(59, 130, 246, 0.12),
+            transparent 32%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(10, 25, 47, 0.98) 0%,
+            rgba(2, 6, 23, 1) 100%
+        );
+}
+
+#tela-login-saas .login-box.saas-login-card {
+    max-width: 470px;
+    padding: 30px 28px 24px;
+    border-radius: 22px;
+    border: 1px solid rgba(100, 255, 218, 0.18);
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 23, 42, 0.96) 0%,
+            rgba(10, 25, 47, 0.94) 100%
+        );
+    box-shadow:
+        0 24px 64px rgba(2, 6, 23, 0.52),
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+}
+
+#tela-login-saas .saas-login-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64ffda;
+    background: rgba(100, 255, 218, 0.08);
+    border: 1px solid rgba(100, 255, 218, 0.16);
+}
+
+#tela-login-saas .saas-login-kicker::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #64ffda;
+    box-shadow: 0 0 14px rgba(100, 255, 218, 0.65);
+}
+
+#tela-login-saas .login-box h2 {
+    margin-bottom: 8px;
+    font-size: 20px;
+    line-height: 1.15;
+}
+
+#tela-login-saas .saas-login-subtitle {
+    margin: 0 0 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+#tela-login-saas .saas-login-brand {
+    margin: 0 0 18px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#tela-login-saas .saas-login-brand strong {
+    color: #e2e8f0;
+}
+
+#tela-login-saas .saas-login-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+#tela-login-saas .saas-login-chip {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(100, 255, 218, 0.12);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+#tela-login-saas .saas-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+#tela-login-saas .saas-campo-label {
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#tela-login-saas .saas-input-login {
+    margin-bottom: 0;
+}
+
+#tela-login-saas .saas-password-wrap {
+    position: relative;
+}
+
+#tela-login-saas .saas-password-wrap input {
+    padding-right: 110px;
+}
+
+#tela-login-saas .saas-toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    min-width: 86px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(100, 255, 218, 0.22);
+    background: rgba(100, 255, 218, 0.08);
+    color: #64ffda;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease;
+}
+
+#tela-login-saas .saas-toggle-password:hover {
+    transform: translateY(-50%) scale(1.02);
+    border-color: rgba(100, 255, 218, 0.45);
+    background: rgba(100, 255, 218, 0.14);
+}
+
+#tela-login-saas .saas-toggle-password:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.16);
+}
+
+#tela-login-saas .btn-login {
+    margin-top: 4px;
+}
+
+#tela-login-saas .saas-footer-note {
+    margin-top: 14px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+#tela-login-saas .saas-footer-note strong {
+    color: #e2e8f0;
+}
+
+#msg-erro-login-saas {
+    margin-top: 12px;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    #tela-login-saas .login-box.saas-login-card {
+        padding: 24px 18px 20px;
+        border-radius: 18px;
+    }
+
+    #tela-login-saas .saas-login-highlights {
+        grid-template-columns: 1fr;
+    }
+
+    #tela-login-saas .saas-password-wrap input {
+        padding-right: 98px;
+    }
+
+    #tela-login-saas .saas-toggle-password {
+        min-width: 78px;
+        height: 34px;
+        font-size: 11px;
+    }
+}

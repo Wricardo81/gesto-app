@@ -5094,6 +5094,8 @@ function dispensarBannerComercialSaas() {
 
 
 async function iniciarPainelSaas() {
+    melhorarTelaLoginSaas();
+
     const formLoginSaas = document.getElementById("form-login-saas");
 
     if (formLoginSaas) {
@@ -5195,3 +5197,225 @@ window.salvarAcaoRecuperacaoSaas =
 
 window.atualizarStatusRecuperacaoSaas =
     atualizarStatusRecuperacaoSaas;
+
+function criarCampoLoginSaas(input, labelText) {
+    if (!input) {
+        return null;
+    }
+
+    const campoExistente = input.closest(".saas-campo");
+
+    if (campoExistente) {
+        return campoExistente;
+    }
+
+    const campo = document.createElement("div");
+    campo.className = "saas-campo";
+
+    const label = document.createElement("label");
+    label.className = "saas-campo-label";
+
+    if (input.id) {
+        label.setAttribute("for", input.id);
+    }
+
+    label.textContent = labelText;
+
+    input.classList.add("saas-input-login");
+
+    input.parentNode.insertBefore(campo, input);
+    campo.appendChild(label);
+    campo.appendChild(input);
+
+    return campo;
+}
+
+
+function melhorarTelaLoginSaas() {
+    const tela = document.getElementById(
+        "tela-login-saas"
+    );
+
+    if (!tela) {
+        return;
+    }
+
+    const box = tela.querySelector(".login-box");
+
+    if (!box || box.dataset.loginSaasEnhancement === "true") {
+        return;
+    }
+
+    box.dataset.loginSaasEnhancement = "true";
+    box.classList.add("saas-login-card");
+
+    const titulo = box.querySelector("h2");
+    const descricao = box.querySelector(
+        "p:not(#msg-erro-login-saas)"
+    );
+    const form = document.getElementById(
+        "form-login-saas"
+    );
+    const emailInput = document.getElementById(
+        "login-saas-email"
+    );
+    const senhaInput = document.getElementById(
+        "login-saas-senha"
+    );
+    const mensagemErro = document.getElementById(
+        "msg-erro-login-saas"
+    );
+
+    if (!box.querySelector(".saas-login-kicker")) {
+        const kicker = document.createElement("span");
+        kicker.className = "saas-login-kicker";
+        kicker.textContent = "Engenharia de Bits";
+
+        box.insertBefore(kicker, box.firstChild);
+    }
+
+    if (titulo) {
+        titulo.textContent = "Painel Mestre";
+    }
+
+    if (descricao) {
+        descricao.classList.add(
+            "saas-login-subtitle"
+        );
+        descricao.textContent =
+            "Acesso pessoal ao controle central da plataforma BitsAgenda OS.";
+    }
+
+    if (!box.querySelector(".saas-login-brand")) {
+        const brand = document.createElement("p");
+        brand.className = "saas-login-brand";
+        brand.innerHTML =
+            "<strong>Ambiente interno da Engenharia de Bits.</strong> " +
+            "Gerencie clientes, planos, operacao e crescimento do SaaS em um unico lugar.";
+
+        if (descricao) {
+            descricao.insertAdjacentElement(
+                "afterend",
+                brand
+            );
+        } else if (form) {
+            box.insertBefore(brand, form);
+        }
+    }
+
+    if (!box.querySelector(".saas-login-highlights")) {
+        const highlights = document.createElement("div");
+        highlights.className = "saas-login-highlights";
+
+        [
+            "Clientes",
+            "Assinaturas",
+            "Metricas"
+        ].forEach((texto) => {
+            const item = document.createElement("div");
+            item.className = "saas-login-chip";
+            item.textContent = texto;
+            highlights.appendChild(item);
+        });
+
+        if (form) {
+            box.insertBefore(highlights, form);
+        }
+    }
+
+    if (emailInput) {
+        emailInput.setAttribute(
+            "autocomplete",
+            "username"
+        );
+        criarCampoLoginSaas(
+            emailInput,
+            "E-mail administrativo"
+        );
+    }
+
+    if (senhaInput) {
+        senhaInput.setAttribute(
+            "autocomplete",
+            "current-password"
+        );
+
+        const campoSenha = criarCampoLoginSaas(
+            senhaInput,
+            "Senha"
+        );
+
+        if (
+            campoSenha
+            && !campoSenha.querySelector(
+                "[data-toggle-saas-password]"
+            )
+        ) {
+            const wrap = document.createElement("div");
+            wrap.className = "saas-password-wrap";
+
+            campoSenha.appendChild(wrap);
+            wrap.appendChild(senhaInput);
+
+            const toggle = document.createElement(
+                "button"
+            );
+
+            toggle.type = "button";
+            toggle.className = "saas-toggle-password";
+            toggle.setAttribute(
+                "data-toggle-saas-password",
+                "true"
+            );
+            toggle.setAttribute(
+                "aria-label",
+                "Mostrar senha"
+            );
+            toggle.textContent = "Mostrar";
+
+            toggle.addEventListener(
+                "click",
+                function () {
+                    const exibindo =
+                        senhaInput.type === "text";
+
+                    senhaInput.type = exibindo
+                        ? "password"
+                        : "text";
+
+                    toggle.textContent = exibindo
+                        ? "Mostrar"
+                        : "Ocultar";
+
+                    toggle.setAttribute(
+                        "aria-label",
+                        exibindo
+                            ? "Mostrar senha"
+                            : "Ocultar senha"
+                    );
+                }
+            );
+
+            wrap.appendChild(toggle);
+        }
+    }
+
+    if (
+        form
+        && !box.querySelector(".saas-footer-note")
+    ) {
+        const footerNote = document.createElement("div");
+        footerNote.className = "saas-footer-note";
+        footerNote.innerHTML =
+            "<strong>BitsAgenda OS</strong> &bull; Painel restrito da Engenharia de Bits para administracao da plataforma.";
+
+        if (mensagemErro) {
+            form.insertAdjacentElement(
+                "afterend",
+                footerNote
+            );
+        } else {
+            box.appendChild(footerNote);
+        }
+    }
+}

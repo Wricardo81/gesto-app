@@ -29,3 +29,20 @@ services:
         value: production
       - key: WHATSAPP_TRANSPORT_MODE
         value: fake
+
+  - type: cron
+    name: gesto-app-push-outbox
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/executar_outbox_push.py --limite 50
+    schedule: "* * * * *"
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ENV
+        value: production
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:contato@engenhariadebits.com.br

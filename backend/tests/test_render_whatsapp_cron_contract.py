@@ -225,15 +225,8 @@ def test_cron_lembretes_mantem_database_url_externa():
     )
 
 
-def test_render_declara_exatamente_dois_crons_whatsapp():
+def test_render_declara_dois_crons_whatsapp():
     texto = carregar_render_yaml()
-
-    assert (
-        texto.count(
-            "type: cron"
-        )
-        == 2
-    )
 
     assert (
         texto.count(
@@ -245,6 +238,103 @@ def test_render_declara_exatamente_dois_crons_whatsapp():
     assert (
         texto.count(
             "name: gesto-app-whatsapp-lembretes"
+        )
+        == 1
+    )
+
+
+def test_cron_push_aponta_para_executor_correto():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-push-outbox",
+    )
+
+    assert (
+        "type: cron"
+        in bloco
+    )
+
+    assert (
+        "rootDir: backend"
+        in bloco
+    )
+
+    assert (
+        "python scripts/executar_outbox_push.py --limite 50"
+        in bloco
+    )
+
+    assert (
+        'schedule: "* * * * *"'
+        in bloco
+    )
+
+
+def test_cron_push_mantem_database_url_externa():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-push-outbox",
+    )
+
+    assert (
+        "- key: DATABASE_URL"
+        in bloco
+    )
+
+    assert (
+        "sync: false"
+        in bloco
+    )
+
+
+def test_cron_push_recebe_chave_vapid_privada_externa():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-push-outbox",
+    )
+
+    assert (
+        "- key: VAPID_PRIVATE_KEY"
+        in bloco
+    )
+
+    assert (
+        "sync: false"
+        in bloco
+    )
+
+    assert (
+        "VAPID_PUBLIC_KEY"
+        not in bloco
+    )
+
+
+def test_cron_push_define_subject_vapid():
+    bloco = extrair_bloco_cron(
+        nome="gesto-app-push-outbox",
+    )
+
+    assert (
+        "- key: VAPID_SUBJECT"
+        in bloco
+    )
+
+    assert (
+        "mailto:contato@engenhariadebits.com.br"
+        in bloco
+    )
+
+
+def test_render_declara_exatamente_tres_crons():
+    texto = carregar_render_yaml()
+
+    assert (
+        texto.count(
+            "type: cron"
+        )
+        == 3
+    )
+
+    assert (
+        texto.count(
+            "name: gesto-app-push-outbox"
         )
         == 1
     )

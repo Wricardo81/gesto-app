@@ -76,6 +76,11 @@ class Settings(BaseSettings):
     whatsapp_http_timeout_seconds: int = 20
     whatsapp_transport_mode: str = "fake"
 
+    # Web Push / VAPID
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = None
+    vapid_subject: str = "mailto:contato@engenhariadebits.com.br"
+
     # Trial / Teste gratuito
     trial_dias_padrao: int = 7
     trial_limite_agendamentos: int = 30

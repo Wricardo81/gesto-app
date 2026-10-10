@@ -1850,3 +1850,89 @@ class AcaoRecuperacaoSaas(Base):
         DateTime,
         nullable=True,
     )
+
+# ==========================================
+# PWA - PUSH SUBSCRIPTIONS
+# ==========================================
+class PushSubscription(Base):
+    __tablename__ = "push_subscriptions"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "endpoint",
+            name="uq_push_subscriptions_endpoint",
+        ),
+        CheckConstraint(
+            "contexto IN ('admin', 'cliente', 'saas')",
+            name="ck_push_subscriptions_contexto",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    barbearia_id = Column(
+        Integer,
+        ForeignKey(
+            "barbearias.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    endpoint = Column(
+        Text,
+        nullable=False,
+    )
+
+    p256dh = Column(
+        Text,
+        nullable=False,
+    )
+
+    auth = Column(
+        Text,
+        nullable=False,
+    )
+
+    contexto = Column(
+        String(20),
+        default="admin",
+        nullable=False,
+        index=True,
+    )
+
+    user_agent = Column(
+        String(500),
+        nullable=True,
+    )
+
+    ativo = Column(
+        Boolean,
+        default=True,
+        nullable=False,
+        index=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )
+
+    atualizado_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        onupdate=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )

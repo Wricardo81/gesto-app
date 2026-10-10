@@ -1,4 +1,4 @@
-const CACHE_NAME = "bitsagenda-os-pwa-v73";
+const CACHE_NAME = "bitsagenda-os-pwa-v74";
 
 const APP_SHELL = [
   "./offline.html",
@@ -303,5 +303,112 @@ self.addEventListener(
         )
       );
     }
+  }
+);
+
+// =========================================================
+// WEB PUSH
+// =========================================================
+
+self.addEventListener("push", function (event) {
+  let dados = {};
+
+  try {
+    dados = event.data
+      ? event.data.json()
+      : {};
+  } catch (erro) {
+    dados = {
+      body: event.data
+        ? event.data.text()
+        : "",
+    };
+  }
+
+  const titulo =
+    dados.title
+    || dados.titulo
+    || "BitsAgenda";
+
+  const corpo =
+    dados.body
+    || dados.mensagem
+    || "Voce recebeu uma nova notificacao.";
+
+  const url =
+    dados.url
+    || "./admin.html";
+
+  const opcoes = {
+    body: corpo,
+
+    icon:
+      dados.icon
+      || "./icons/icon-192.png",
+
+    badge:
+      dados.badge
+      || "./icons/icon-192.png",
+
+    tag:
+      dados.tag
+      || "bitsagenda-notificacao",
+
+    renotify:
+      Boolean(dados.renotify),
+
+    data: {
+      url: url,
+      ...(dados.data || {}),
+    },
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(
+      titulo,
+      opcoes
+    )
+  );
+});
+
+
+self.addEventListener(
+  "notificationclick",
+  function (event) {
+    event.notification.close();
+
+    const destino =
+      event.notification.data?.url
+      || "./admin.html";
+
+    event.waitUntil(
+      clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      }).then(function (janelas) {
+        const destinoAbsoluto =
+          new URL(
+            destino,
+            self.location.origin
+          ).href;
+
+        for (const janela of janelas) {
+          if (
+            janela.url === destinoAbsoluto
+            && "focus" in janela
+          ) {
+            return janela.focus();
+          }
+        }
+
+        if (clients.openWindow) {
+          return clients.openWindow(
+            destinoAbsoluto
+          );
+        }
+
+        return undefined;
+      })
+    );
   }
 );

@@ -432,6 +432,249 @@
       };
     };
 
+  function obterApiBasePushPwa() {
+    const config =
+      window.GESTO_CONFIG || {};
+
+    return String(
+      config.API_BASE_URL || ""
+    ).replace(/\/+$/, "");
+  }
+
+  function obterTokenPushPwa() {
+    return localStorage.getItem(
+      "gesto_token"
+    );
+  }
+
+  function suportaPushPwa() {
+    return (
+      "Notification" in window
+      && "PushManager" in window
+      && "serviceWorker" in navigator
+    );
+  }
+
+  function converterChaveVapid(
+    chaveBase64
+  ) {
+    const padding =
+      "=".repeat(
+        (4 - chaveBase64.length % 4) % 4
+      );
+
+    const base64 =
+      (chaveBase64 + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const rawData =
+      window.atob(base64);
+
+    const outputArray =
+      new Uint8Array(rawData.length);
+
+    for (
+      let i = 0;
+      i < rawData.length;
+      i += 1
+    ) {
+      outputArray[i] =
+        rawData.charCodeAt(i);
+    }
+
+    return outputArray;
+  }
+
+  async function obterChavePublicaPush() {
+    const apiBase =
+      obterApiBasePushPwa();
+
+    if (!apiBase) {
+      throw new Error(
+        "API do BitsAgenda nao configurada."
+      );
+    }
+
+    const resposta = await fetch(
+      `${apiBase}/api/push/public-key`,
+      {
+        method: "GET",
+        cache: "no-store",
+      }
+    );
+
+    if (!resposta.ok) {
+      throw new Error(
+        "Nao foi possivel obter a chave Push."
+      );
+    }
+
+    const dados = await resposta.json();
+
+    if (!dados.public_key) {
+      throw new Error(
+        "Chave publica Push ausente."
+      );
+    }
+
+    return dados.public_key;
+  }
+
+  async function registrarSubscriptionNoBackend(
+    subscription
+  ) {
+    const apiBase =
+      obterApiBasePushPwa();
+
+    const token =
+      obterTokenPushPwa();
+
+    if (!apiBase) {
+      throw new Error(
+        "API do BitsAgenda nao configurada."
+      );
+    }
+
+    if (!token) {
+      throw new Error(
+        "Sessao do administrador nao encontrada."
+      );
+    }
+
+    const serializada =
+      subscription.toJSON();
+
+    if (
+      !serializada.endpoint
+      || !serializada.keys?.p256dh
+      || !serializada.keys?.auth
+    ) {
+      throw new Error(
+        "Subscription Push invalida."
+      );
+    }
+
+    const resposta = await fetch(
+      `${apiBase}/api/push/subscriptions`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization:
+            `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          endpoint:
+            serializada.endpoint,
+          keys: {
+            p256dh:
+              serializada.keys.p256dh,
+            auth:
+              serializada.keys.auth,
+          },
+          contexto: "admin",
+        }),
+      }
+    );
+
+    if (!resposta.ok) {
+      let detalhe =
+        "Nao foi possivel registrar notificacoes.";
+
+      try {
+        const erro =
+          await resposta.json();
+
+        detalhe =
+          erro.detail || detalhe;
+      } catch (erro) {
+        // Mantem mensagem padrao.
+      }
+
+      throw new Error(detalhe);
+    }
+
+    return resposta.json();
+  }
+
+  async function ativarNotificacoesPushPwa() {
+    if (!suportaPushPwa()) {
+      return {
+        ok: false,
+        motivo: "nao_suportado",
+        mensagem:
+          "Este navegador nao oferece suporte a notificacoes Push.",
+      };
+    }
+
+    if (Notification.permission === "denied") {
+      return {
+        ok: false,
+        motivo: "bloqueado",
+        mensagem:
+          "As notificacoes estao bloqueadas nas configuracoes do navegador.",
+      };
+    }
+
+    let permissao =
+      Notification.permission;
+
+    if (permissao !== "granted") {
+      permissao =
+        await Notification.requestPermission();
+    }
+
+    if (permissao !== "granted") {
+      return {
+        ok: false,
+        motivo: "nao_autorizado",
+        mensagem:
+          "Permissao para notificacoes nao concedida.",
+      };
+    }
+
+    const registro =
+      await navigator.serviceWorker.ready;
+
+    let subscription =
+      await registro.pushManager.getSubscription();
+
+    if (!subscription) {
+      const chavePublica =
+        await obterChavePublicaPush();
+
+      subscription =
+        await registro.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey:
+            converterChaveVapid(
+              chavePublica
+            ),
+        });
+    }
+
+    const resultadoBackend =
+      await registrarSubscriptionNoBackend(
+        subscription
+      );
+
+    return {
+      ok: true,
+      subscription,
+      backend: resultadoBackend,
+      mensagem:
+        "Notificacoes ativadas com sucesso.",
+    };
+  }
+
+  window.ativarNotificacoesBitsAgenda =
+    ativarNotificacoesPushPwa;
+
+  window.bitsAgendaSuportaPush =
+    suportaPushPwa;
+
+
   window.instalarGestoApp =
     window.instalarBitsAgenda;
 
@@ -480,9 +723,188 @@
     }
   );
 
+  async function atualizarEstadoVisualPushPwa() {
+    const card =
+      document.getElementById(
+        "push-notificacoes-admin"
+      );
+
+    const botao =
+      document.getElementById(
+        "btn-push-notificacoes-admin"
+      );
+
+    const status =
+      document.getElementById(
+        "push-notificacoes-admin-status"
+      );
+
+    if (!card || !botao || !status) {
+      return;
+    }
+
+    if (!suportaPushPwa()) {
+      card.dataset.status = "nao-suportado";
+
+      botao.disabled = true;
+      botao.textContent =
+        "Nao disponivel";
+
+      status.textContent =
+        "Este navegador nao oferece suporte a notificacoes Push.";
+
+      return;
+    }
+
+    if (Notification.permission === "denied") {
+      card.dataset.status = "bloqueado";
+
+      botao.disabled = true;
+      botao.textContent =
+        "Notificacoes bloqueadas";
+
+      status.textContent =
+        "As notificacoes foram bloqueadas. Libere a permissao nas configuracoes do navegador.";
+
+      return;
+    }
+
+    if (Notification.permission === "granted") {
+      try {
+        const registro =
+          await navigator.serviceWorker.ready;
+
+        const subscription =
+          await registro.pushManager.getSubscription();
+
+        if (subscription) {
+          card.dataset.status = "ativo";
+
+          botao.disabled = true;
+          botao.textContent =
+            "Notificacoes ativadas";
+
+          status.textContent =
+            "Este dispositivo esta inscrito para receber notificacoes do BitsAgenda.";
+
+          return;
+        }
+      } catch (erro) {
+        console.warn(
+          "Nao foi possivel verificar a inscricao Push.",
+          erro
+        );
+      }
+    }
+
+    card.dataset.status = "disponivel";
+
+    botao.disabled = false;
+    botao.textContent =
+      "Ativar notificacoes";
+
+    status.textContent =
+      "Receba alertas importantes mesmo quando o painel nao estiver aberto.";
+  }
+
+
+  async function tratarCliqueAtivarPushPwa(
+    botao
+  ) {
+    const card =
+      document.getElementById(
+        "push-notificacoes-admin"
+      );
+
+    const status =
+      document.getElementById(
+        "push-notificacoes-admin-status"
+      );
+
+    botao.disabled = true;
+    botao.textContent =
+      "Ativando...";
+
+    if (card) {
+      card.dataset.status =
+        "carregando";
+    }
+
+    if (status) {
+      status.textContent =
+        "Solicitando permissao e preparando este dispositivo...";
+    }
+
+    try {
+      const resultado =
+        await ativarNotificacoesPushPwa();
+
+      if (!resultado.ok) {
+        if (card) {
+          card.dataset.status =
+            resultado.motivo || "erro";
+        }
+
+        if (status) {
+          status.textContent =
+            resultado.mensagem;
+        }
+
+        await atualizarEstadoVisualPushPwa();
+        return;
+      }
+
+      await atualizarEstadoVisualPushPwa();
+
+    } catch (erro) {
+      console.error(
+        "Falha ao ativar notificacoes Push.",
+        erro
+      );
+
+      if (card) {
+        card.dataset.status = "erro";
+      }
+
+      botao.disabled = false;
+      botao.textContent =
+        "Tentar novamente";
+
+      if (status) {
+        status.textContent =
+          erro?.message
+          || "Nao foi possivel ativar as notificacoes.";
+      }
+    }
+  }
+
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+      atualizarEstadoVisualPushPwa();
+    }
+  );
+
+
   window.addEventListener(
     "click",
     async function (evento) {
+      const botaoPush =
+        evento.target.closest(
+          "[data-push-enable]"
+        );
+
+      if (botaoPush) {
+        evento.preventDefault();
+
+        await tratarCliqueAtivarPushPwa(
+          botaoPush
+        );
+
+        return;
+      }
+
       const botao =
         evento.target.closest(
           "[data-pwa-install]"

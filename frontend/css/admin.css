@@ -21949,3 +21949,112 @@ td:nth-child(6) {
 .assinatura-periodicidade-admin small {
     opacity: 0.72;
 }
+
+
+/* =========================================================
+   PWA - NOTIFICACOES PUSH
+========================================================= */
+
+#secao-configuracoes .push-notificacoes-admin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-top: 14px;
+    padding: 14px 15px;
+
+    border: 1px solid rgba(100, 255, 218, 0.16);
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        rgba(100, 255, 218, 0.07),
+        rgba(10, 25, 47, 0.38)
+    );
+}
+
+#secao-configuracoes .push-notificacoes-admin-copy {
+    min-width: 0;
+}
+
+#secao-configuracoes .push-notificacoes-admin-kicker {
+    display: block;
+    margin-bottom: 3px;
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+
+    color: #64ffda;
+}
+
+#secao-configuracoes .push-notificacoes-admin-copy strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+#secao-configuracoes .push-notificacoes-admin-copy p {
+    margin: 0;
+    max-width: 620px;
+
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+#secao-configuracoes .btn-push-notificacoes-admin {
+    flex: 0 0 auto;
+
+    min-height: 38px;
+    padding: 9px 14px;
+
+    border: 1px solid rgba(100, 255, 218, 0.35);
+    border-radius: 11px;
+
+    background: rgba(100, 255, 218, 0.1);
+    color: #64ffda;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+#secao-configuracoes .btn-push-notificacoes-admin:hover:not(:disabled) {
+    transform: translateY(-1px);
+
+    background: rgba(100, 255, 218, 0.16);
+    border-color: rgba(100, 255, 218, 0.55);
+}
+
+#secao-configuracoes .btn-push-notificacoes-admin:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+#push-notificacoes-admin[data-status="ativo"] {
+    border-color: rgba(100, 255, 218, 0.38);
+}
+
+#push-notificacoes-admin[data-status="bloqueado"],
+#push-notificacoes-admin[data-status="erro"] {
+    border-color: rgba(255, 184, 77, 0.35);
+}
+
+#push-notificacoes-admin[data-status="ativo"]
+.btn-push-notificacoes-admin {
+    background: rgba(100, 255, 218, 0.16);
+}
+
+@media (max-width: 720px) {
+    #secao-configuracoes .push-notificacoes-admin {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #secao-configuracoes .btn-push-notificacoes-admin {
+        width: 100%;
+    }
+}

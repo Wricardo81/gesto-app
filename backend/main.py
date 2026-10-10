@@ -32,6 +32,7 @@ from routers import mercado_pago_router
 from routers import usuario_operacional_router
 from routers import estoque_router
 from routers import whatsapp_webhook_router
+from routers import push_router
 
 configurar_logging()
 
@@ -111,6 +112,7 @@ app.include_router(mercado_pago_router.router)
 app.include_router(usuario_operacional_router.router)
 app.include_router(estoque_router.router)
 app.include_router(whatsapp_webhook_router.router)
+app.include_router(push_router.router)
 
 # ==========================================
 # MÓDULO MESTRE: PAINEL SAAS & STRIPE

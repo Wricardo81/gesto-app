@@ -44,7 +44,7 @@
       titulo: "Sua rotina de atendimento",
       descricao: "Utilize sua agenda para acompanhar atendimentos e manter sua rotina organizada.",
       secao: "secao-agenda",
-      perfis: ["recepcao", "prestador"]
+      perfis: ["prestador"]
     }
   ];
 

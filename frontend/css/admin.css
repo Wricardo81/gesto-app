@@ -22638,3 +22638,221 @@ td:nth-child(6) {
     max-height: calc(100dvh - 16px) !important;
   }
 }
+
+
+/* BITSAGENDA UI - CONTRASTE FORMULARIOS 22D3 */
+
+#painel-principal {
+  --bits-form-texto: #F8FAFC;
+  --bits-form-placeholder: #B0BED0;
+  --bits-form-label: #DCE6F2;
+  --bits-form-fundo: #111D2D;
+  --bits-form-borda: rgba(176, 190, 208, 0.48);
+  --bits-form-foco: #64FFDA;
+}
+
+#painel-principal .campo > label,
+#painel-principal .campo-form > label,
+#painel-principal .form-group > label {
+  color: var(--bits-form-label);
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+#painel-principal select,
+#painel-principal textarea {
+  color: var(--bits-form-texto);
+  background-color: var(--bits-form-fundo);
+  border: 1px solid var(--bits-form-borda);
+  font-size: 14px;
+  line-height: 1.45;
+  caret-color: var(--bits-form-foco);
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"])::placeholder,
+#painel-principal textarea::placeholder {
+  color: var(--bits-form-placeholder);
+  opacity: 1;
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):hover:not(:disabled),
+#painel-principal select:hover:not(:disabled),
+#painel-principal textarea:hover:not(:disabled) {
+  border-color: rgba(203, 213, 225, 0.70);
+}
+
+#painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):focus,
+#painel-principal select:focus,
+#painel-principal textarea:focus {
+  color: #FFFFFF;
+  border-color: var(--bits-form-foco);
+  box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.13);
+}
+
+#painel-principal input:focus-visible,
+#painel-principal select:focus-visible,
+#painel-principal textarea:focus-visible {
+  outline: 2px solid rgba(100, 255, 218, 0.75);
+  outline-offset: 2px;
+}
+
+#painel-principal input:disabled,
+#painel-principal select:disabled,
+#painel-principal textarea:disabled,
+#painel-principal input[readonly],
+#painel-principal textarea[readonly] {
+  background-color: #202B3B;
+  color: #CAD5E2;
+  border-color: rgba(148, 163, 184, 0.30);
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  #painel-principal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  #painel-principal select,
+  #painel-principal textarea {
+    font-size: 16px;
+    max-width: 100%;
+  }
+}
+
+
+/* BITSAGENDA UI - CARDS CONTRASTE 22D7 */
+
+#painel-principal {
+  --bits-card-borda: rgba(176, 190, 208, 0.34);
+  --bits-card-texto-secundario: #C5D1E0;
+}
+
+/* Dashboard */
+#secao-dashboard .dashboard-hoje-card,
+#secao-dashboard .dashboard-acoes-card,
+#secao-dashboard .dashboard-insight-card,
+#secao-dashboard .metric-card {
+  border-color: var(--bits-card-borda);
+}
+
+/* Agenda */
+#secao-agenda .agenda-resumo-card {
+  background-color: rgba(30, 41, 59, 0.82);
+  border-color: var(--bits-card-borda);
+}
+
+/* Clientes e CRM */
+#secao-clientes-crm .metric-card,
+#secao-clientes-crm .crm-retencao-card {
+  border-color: var(--bits-card-borda);
+}
+
+/* Configuracoes */
+#secao-configuracoes .bloco-config {
+  background-color: rgba(30, 41, 59, 0.94);
+  border-color: var(--bits-card-borda);
+}
+
+/* Labels dos indicadores */
+#secao-dashboard .metric-card > p,
+#secao-clientes-crm .metric-card > p,
+#secao-agenda .agenda-resumo-card > span,
+#secao-clientes-crm .crm-retencao-card > span {
+  color: var(--bits-card-texto-secundario);
+}
+
+/* Descricoes de configuracoes */
+#secao-configuracoes .descricao-bloco {
+  color: var(--bits-card-texto-secundario);
+  line-height: 1.55;
+}
+
+/* Textos auxiliares de indicadores */
+#secao-dashboard .metric-card > small,
+#secao-clientes-crm .metric-card > small {
+  color: var(--bits-card-texto-secundario);
+}
+
+@media (max-width: 600px) {
+  #secao-dashboard .dashboard-hoje-card,
+  #secao-dashboard .dashboard-acoes-card,
+  #secao-dashboard .dashboard-insight-card,
+  #secao-dashboard .metric-card,
+  #secao-agenda .agenda-resumo-card,
+  #secao-clientes-crm .metric-card,
+  #secao-clientes-crm .crm-retencao-card,
+  #secao-configuracoes .bloco-config {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+
+/* BITSAGENDA UI - ESTADOS VAZIOS 22D10 */
+
+#painel-principal .estado-vazio-inteligente-admin {
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 18px;
+  border-radius: 16px;
+  border-color: rgba(100, 255, 218, 0.38);
+  background-color: rgba(20, 32, 48, 0.88);
+}
+
+#painel-principal .estado-vazio-inteligente-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 1.2rem;
+}
+
+#painel-principal .estado-vazio-inteligente-admin h3 {
+  color: #F8FAFC;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.4;
+  margin-bottom: 5px;
+}
+
+#painel-principal .estado-vazio-inteligente-admin p {
+  color: #CBD5E1;
+  font-size: 13px;
+  line-height: 1.55;
+  margin-bottom: 12px;
+  max-width: 62ch;
+}
+
+#painel-principal .estado-vazio-admin-botao {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  #painel-principal .estado-vazio-inteligente-admin {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 16px 14px;
+  }
+
+  #painel-principal .estado-vazio-inteligente-icone {
+    width: 40px;
+    height: 40px;
+  }
+
+  #painel-principal .estado-vazio-inteligente-admin p {
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 10px;
+  }
+
+  #painel-principal .estado-vazio-admin-botao {
+    width: 100%;
+    min-height: 42px;
+  }
+}

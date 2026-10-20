@@ -4296,25 +4296,57 @@ window.copiarLinkPublicoAdmin = copiarLinkPublicoAdmin;
 window.abrirLinkPublicoAdmin = abrirLinkPublicoAdmin;
 
 
-function irParaSecaoAdminOnboarding(secaoId) {
-  if (typeof mostrarSecaoAdmin === "function") {
-    mostrarSecaoAdmin(secaoId);
+function irParaSecaoAdminOnboarding(secaoId, alvoId = null) {
+  const destinos = {
+    "secao-admin-configuracoes": {
+      secao: "secao-configuracoes",
+      alvo: "config-marca",
+    },
+    "secao-servicos": {
+      secao: "secao-configuracoes",
+      alvo: "novo-servico-nome",
+    },
+    "secao-profissionais": {
+      secao: "secao-configuracoes",
+      alvo: "config-equipe",
+    },
+  };
 
-    setTimeout(function () {
-      ultimoCarregamentoOnboardingAdmin = 0;
-      carregarOnboardingAdmin();
-    }, 700);
+  const destino = destinos[secaoId] || {
+    secao: secaoId,
+    alvo: alvoId,
+  };
 
+  const secao = document.getElementById(destino.secao);
+
+  if (!secao || !secao.classList.contains("secao-admin")) {
+    console.warn("Destino do onboarding inexistente:", destino.secao);
     return;
   }
 
-  const elemento = document.getElementById(secaoId);
+  if (
+    typeof usuarioPodeAcessarSecaoAdmin === "function" &&
+    !usuarioPodeAcessarSecaoAdmin(destino.secao)
+  ) {
+    if (typeof avisarPermissaoNegadaAdmin === "function") {
+      avisarPermissaoNegadaAdmin(destino.secao);
+    }
+    return;
+  }
 
-  if (elemento) {
-    elemento.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+  if (typeof mostrarSecaoAdmin === "function") {
+    mostrarSecaoAdmin(destino.secao);
+  }
+
+  const alvo = document.getElementById(destino.alvo || destino.secao);
+
+  if (alvo && secao.contains(alvo)) {
+    setTimeout(function () {
+      alvo.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 180);
   }
 
   setTimeout(function () {
@@ -4322,286 +4354,6 @@ function irParaSecaoAdminOnboarding(secaoId) {
     carregarOnboardingAdmin();
   }, 700);
 }
-
-
-
-async function carregarResumoOnboardingAdmin() {
-  if (!tenantSlugLogado) {
-    return null;
-  }
-
-  const [
-    resultadoConfig,
-    resultadoServicos,
-    resultadoProfissionais,
-    resultadoAgendamentos,
-  ] = await Promise.allSettled([
-    apiRequest(`/api/${tenantSlugLogado}/configuracoes`, {
-      method: "GET",
-      auth: true,
-    }),
-    apiRequest(`/api/${tenantSlugLogado}/servicos`, {
-      method: "GET",
-      auth: true,
-    }),
-    apiRequest(`/api/${tenantSlugLogado}/profissionais`, {
-      method: "GET",
-      auth: true,
-    }),
-    apiRequest(`/api/${tenantSlugLogado}/admin/agendamentos`, {
-      method: "GET",
-      auth: true,
-    }),
-  ]);
-
-  const config =
-    resultadoConfig.status === "fulfilled" ? resultadoConfig.value : null;
-
-  const servicosResposta =
-    resultadoServicos.status === "fulfilled" ? resultadoServicos.value : [];
-
-  const profissionaisResposta =
-    resultadoProfissionais.status === "fulfilled"
-      ? resultadoProfissionais.value
-      : [];
-
-  const agendamentosResposta =
-    resultadoAgendamentos.status === "fulfilled"
-      ? resultadoAgendamentos.value
-      : [];
-
-  const servicos = Array.isArray(servicosResposta)
-    ? servicosResposta
-    : servicosResposta?.servicos || [];
-
-  const profissionais = Array.isArray(profissionaisResposta)
-    ? profissionaisResposta
-    : profissionaisResposta?.profissionais || [];
-
-  const agendamentos = Array.isArray(agendamentosResposta)
-    ? agendamentosResposta
-    : agendamentosResposta?.agendamentos || [];
-
-  return {
-    config,
-    totalServicos: servicos.length,
-    totalProfissionais: profissionais.length,
-    totalAgendamentos: agendamentos.length,
-  };
-}
-
-
-function definirProximoPassoOnboardingAdmin(resumo = {}) {
-  const config = resumo?.config || {};
-
-  const possuiPerfil = Boolean(
-    String(
-      config?.nome_publico ||
-        config?.nome_empresa ||
-        config?.nome ||
-        config?.nome_estabelecimento ||
-        "",
-    ).trim(),
-  );
-
-  const possuiServico = Number(resumo?.totalServicos || 0) > 0;
-  const possuiProfissional = Number(resumo?.totalProfissionais || 0) > 0;
-  const possuiAgendamento = Number(resumo?.totalAgendamentos || 0) > 0;
-
-
-  if (!possuiPerfil) {
-    return {
-      chave: "perfil",
-      titulo: "Configure o perfil da sua empresa",
-      descricao:
-        "Adicione nome público, telefone, WhatsApp, cores e informações principais para sua agenda ficar pronta para os clientes.",
-      textoBotao: "Configurar perfil",
-      secao: "secao-admin-configuracoes",
-    };
-  }
-
-  if (!possuiServico) {
-    return {
-      chave: "servico",
-      titulo: "Crie seu primeiro serviço",
-      descricao:
-        "Cadastre o serviço que seus clientes poderão escolher na página pública de agendamento.",
-      textoBotao: "Criar serviço",
-      secao: "secao-servicos",
-    };
-  }
-
-  if (!possuiProfissional) {
-    return {
-      chave: "profissional",
-      titulo: "Cadastre um profissional",
-      descricao:
-        "Adicione quem irá atender os clientes. Depois disso, sua agenda pública já fica pronta para receber horários.",
-      textoBotao: "Criar profissional",
-      secao: "secao-profissionais",
-    };
-  }
-
-  if (!possuiAgendamento) {
-    return {
-      chave: "divulgar",
-      titulo: "Divulgue sua agenda pública",
-      descricao:
-        "Sua configuração inicial está pronta. Compartilhe o link público com seus clientes para receber o primeiro agendamento.",
-      textoBotao: "Copiar link público",
-      acao: "copiar-link",
-    };
-  }
-
-  return {
-    chave: "concluido",
-    titulo: "Sua agenda já está funcionando",
-    descricao:
-      "Você já configurou a empresa, cadastrou serviço, profissional e recebeu agendamento. Agora acompanhe sua agenda pelo painel.",
-    textoBotao: "Ver agenda",
-    secao: "secao-agenda",
-  };
-}
-
-function renderizarProximoPassoOnboardingAdmin(resumo = {}) {
-  const card = document.getElementById("onboarding-proximo-passo");
-  const titulo = document.getElementById("onboarding-proximo-titulo");
-  const descricao = document.getElementById("onboarding-proximo-descricao");
-  const botao = document.getElementById("onboarding-proximo-botao");
-
-  if (!card || !titulo || !descricao || !botao) {
-    return;
-  }
-
-  const proximoPasso = definirProximoPassoOnboardingAdmin(resumo);
-
-  proximoPassoOnboardingAdmin = proximoPasso;
-
-  titulo.textContent = proximoPasso.titulo;
-  descricao.textContent = proximoPasso.descricao;
-  botao.textContent = proximoPasso.textoBotao;
-
-  card.classList.remove("onboarding-proximo-concluido");
-
-  if (proximoPasso.chave === "concluido") {
-    card.classList.add("onboarding-proximo-concluido");
-  }
-}
-
-function executarProximoPassoOnboardingAdmin() {
-  if (!proximoPassoOnboardingAdmin) {
-    return;
-  }
-
-  if (proximoPassoOnboardingAdmin.acao === "copiar-link") {
-    copiarLinkPublicoAdmin();
-    return;
-  }
-
-  if (proximoPassoOnboardingAdmin.secao) {
-    mostrarSecaoAdmin(proximoPassoOnboardingAdmin.secao);
-  }
-}
-
-window.executarProximoPassoOnboardingAdmin =
-  executarProximoPassoOnboardingAdmin;
-
-
-function montarChecklistOnboardingAdmin(resumo) {
-  const config = resumo?.config || {};
-
-  const possuiDadosBasicos = Boolean(
-    String(
-      config?.nome_publico ||
-        config?.nome_empresa ||
-        config?.nome ||
-        config?.nome_estabelecimento ||
-        "",
-    ).trim(),
-  );
-
-  const possuiServicos = Number(resumo?.totalServicos || 0) > 0;
-  const possuiProfissionais = Number(resumo?.totalProfissionais || 0) > 0;
-  const possuiAgendamentos = Number(resumo?.totalAgendamentos || 0) > 0;
-
-  const possuiConfiguracoes = Boolean(
-        config &&
-        Number(config?.abertura || 0) >= 0 &&
-        Number(config?.fechamento || 0) > 0,
-    );
-
-  return [
-    {
-      id: "horarios",
-      titulo: "Conferir horários de atendimento",
-      descricao:
-        "Garanta que os horários estão corretos antes de divulgar o link.",
-      concluido: possuiDadosBasicos && possuiConfiguracoes,
-      acaoTexto: "Conferir horários",
-      acao: function () {
-        irParaSecaoAdminOnboarding("secao-configuracoes");
-      },
-    },
-    {
-      id: "servicos",
-      titulo: "Cadastrar serviços",
-      descricao:
-        "Adicione serviços com duração e preço para liberar a agenda pública.",
-      concluido: possuiServicos,
-      acaoTexto: "Cadastrar serviços",
-      acao: function () {
-        irParaSecaoAdminOnboarding("secao-servicos");
-      },
-    },
-    {
-      id: "profissionais",
-      titulo: "Cadastrar profissionais",
-      descricao: "Inclua os profissionais que atenderão os clientes.",
-      concluido: possuiProfissionais,
-      acaoTexto: "Cadastrar profissionais",
-      acao: function () {
-        irParaSecaoAdminOnboarding("secao-profissionais");
-      },
-    },
-    {
-      id: "link",
-      titulo: "Copiar link público de agendamento",
-      descricao: "Envie o link para clientes pelo WhatsApp, Instagram ou site.",
-      concluido: Boolean(tenantSlugLogado && tenantSlugLogado.trim()),
-      acaoTexto: "Copiar link",
-      acao: copiarLinkPublicoAdmin,
-    },
-    {
-      id: "primeiro-agendamento",
-      titulo: "Receber o primeiro agendamento",
-      descricao:
-        "Quando o primeiro cliente agendar, este passo será concluído automaticamente.",
-      concluido: possuiAgendamentos,
-      acaoTexto: "Abrir agenda pública",
-      acao: function () {
-        window.open(obterUrlPublicaTenantAdmin(), "_blank");
-      },
-    },
-  ];
-}
-
-function obterChaveOnboardingDispensadoAdmin() {
-  return `bitsagenda_onboarding_dispensado_${tenantSlugLogado || "sem_tenant"}`;
-}
-
-function dispensarOnboardingAdmin() {
-  localStorage.setItem(obterChaveOnboardingDispensadoAdmin(), "sim");
-
-  const card = document.getElementById("card-onboarding-admin");
-
-  if (card) {
-    card.style.display = "none";
-  }
-
-  exibirMensagemAdmin("Checklist de primeiros passos dispensado.");
-}
-
-
 
 async function atualizarResumoAdminAposMudanca() {
   if (atualizandoResumoAdmin) {
@@ -4627,198 +4379,17 @@ async function atualizarResumoAdminAposMudanca() {
 
 
 
-function atualizarEstadoOnboardingDashboardAdmin(
-    resumo = {}
-) {
-    const card = document.getElementById(
-        "card-onboarding-admin"
-    );
-
-    if (!card || !usuarioAdminEhGestor()) {
-        return;
-    }
-
-    const proximoPasso =
-        definirProximoPassoOnboardingAdmin(resumo);
-
-    const concluido = !proximoPasso;
-
-    card.classList.toggle(
-        "onboarding-dashboard-concluido",
-        concluido
-    );
-
-    card.classList.toggle(
-        "onboarding-dashboard-pendente",
-        !concluido
-    );
-
-    card.dataset.estadoOnboarding = concluido
-        ? "concluido"
-        : "pendente";
-}
-
-
-function renderizarOnboardingAdminComResumo(resumo) {
-    renderizarProximoPassoOnboardingAdmin(resumo);
-    atualizarEstadoOnboardingDashboardAdmin(resumo);
-  const card = document.getElementById("card-onboarding-admin");
-  const lista = document.getElementById("onboarding-admin-lista");
-  const progresso = document.getElementById("onboarding-admin-progresso");
-
-  if (!card || !lista || !progresso || !tenantSlugLogado) {
-    return;
-  }
-
-//   const dispensado = localStorage.getItem(
-//     obterChaveOnboardingDispensadoAdmin(),
-//   );
-
-//   if (dispensado === "sim") {
-//     card.style.display = "none";
-//     return;
-//   }
-
-  const itens = montarChecklistOnboardingAdmin(resumo);
-
-  const totalConcluido = itens.filter(function (item) {
-    return item.concluido;
-  }).length;
-
-  const itensPendentes = itens.filter(function (item) {
-    return !item.concluido;
-  });
-
-  if (!itensPendentes.length) {
-    card.style.display = "none";
-    card.hidden = true;
-    card.setAttribute("aria-hidden", "true");
-
-    progresso.textContent = `${totalConcluido}/${itens.length} concluídos`;
-
-    lista.innerHTML = `
-        <div class="onboarding-admin-compacto onboarding-admin-concluido">
-            <div class="onboarding-admin-compacto-info">
-                <span class="onboarding-admin-status">✓</span>
-
-                <div>
-                    <strong>Sua agenda já está funcionando</strong>
-                    <p>
-                        Perfil configurado, serviço cadastrado, profissional cadastrado
-                        e primeiro agendamento recebido.
-                    </p>
-                </div>
-            </div>
-
-            <div class="onboarding-admin-compacto-acoes">
-                <button
-                    type="button"
-                    class="btn-secondary btn-onboarding-admin"
-                    onclick="mostrarSecaoAdmin('secao-agenda')"
-                >
-                    Ver agenda
-                </button>
-            </div>
-        </div>
-    `;
-
-    return;
-  }
-
-  card.style.display = "block";
-
-  progresso.textContent =
-    totalConcluido === 1
-      ? `${totalConcluido}/${itens.length} concluído`
-      : `${totalConcluido}/${itens.length} concluídos`;
-
-  const proximoItem = itensPendentes[0];
-
-  lista.innerHTML = `
-        <div class="onboarding-admin-compacto">
-            <div class="onboarding-admin-compacto-info">
-                <span class="onboarding-admin-status">${totalConcluido + 1}</span>
-
-                <div>
-                    <strong>Próximo passo: ${proximoItem.titulo}</strong>
-                    <p>${proximoItem.descricao}</p>
-                </div>
-            </div>
-
-            <div class="onboarding-admin-compacto-acoes">
-                <button
-                    type="button"
-                    class="btn-secondary btn-onboarding-admin"
-                    data-onboarding-id="${proximoItem.id}"
-                >
-                    ${proximoItem.acaoTexto}
-                </button>
-
-
-            </div>
-        </div>
-    `;
-
-  document.querySelectorAll("[data-onboarding-id]").forEach(function (botao) {
-    botao.addEventListener("click", function () {
-      const id = botao.getAttribute("data-onboarding-id");
-
-      const item = itens.find(function (checklistItem) {
-        return checklistItem.id === id;
-      });
-
-      if (item && typeof item.acao === "function") {
-        item.acao();
-      }
-    });
-  });
-}
-
 async function carregarOnboardingAdmin() {
-  if (onboardingAdminCarregando || !tenantSlugLogado) {
+  if (!window.BitsAgendaTourUI || !contextoUsuarioAdmin) {
     return;
   }
 
-//   if (
-//     Date.now() - ultimoCarregamentoOnboardingAdmin <
-//     TEMPO_CACHE_ONBOARDING_ADMIN_MS
-//   ) {
-//     return;
-//   }
+  window.BitsAgendaTourUI.iniciar(
+    contextoUsuarioAdmin,
+    usuarioPodeAcessarSecaoAdmin
+  );
 
-  onboardingAdminCarregando = true;
-
-  const lista = document.getElementById("onboarding-admin-lista");
-
-  if (lista) {
-    lista.innerHTML = "Carregando checklist...";
-  }
-
-  try {
-    const resumo = await carregarResumoOnboardingAdmin();
-
-    renderizarOnboardingAdminComResumo(resumo);
-
-    ultimoCarregamentoOnboardingAdmin = Date.now();
-  } catch (erro) {
-    console.error("Erro ao carregar onboarding admin:", erro);
-
-    if (lista) {
-      lista.innerHTML = `
-                <div class="onboarding-admin-item">
-                    <div class="onboarding-admin-item-info">
-                        <span class="onboarding-admin-status">!</span>
-                        <div>
-                            <h4>Não foi possível carregar o checklist</h4>
-                            <p>Atualize a página ou tente novamente em alguns instantes.</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-    }
-  } finally {
-    onboardingAdminCarregando = false;
-  }
+  window.BitsAgendaTourUI.manterOcultoSeConcluido();
 }
 
 window.carregarOnboardingAdmin = carregarOnboardingAdmin;
@@ -4889,10 +4460,11 @@ async function iniciarPainel() {
   tratarRetornoPagamentoAdmin();
   carregarAssinaturaAdmin();
 
-  if (usuarioAdminEhGestor()) {
-    carregarOnboardingAdmin();
-  } else {
-    ocultarElementoDashboardAdmin("card-onboarding-admin", true);
+  if (window.BitsAgendaTourUI && contextoUsuarioAdmin) {
+    window.BitsAgendaTourUI.iniciar(
+      contextoUsuarioAdmin,
+      usuarioPodeAcessarSecaoAdmin
+    );
   }
 
   aplicarDashboardLimpoPorPerfilAdmin();
@@ -7102,7 +6674,12 @@ function aplicarDashboardLimpoPorPerfilAdmin() {
     const ocultarCardsGestao = ehRecepcao || ehPrestador;
 
     ocultarElementoDashboardAdmin("card-link-publico-admin", ocultarCardsGestao);
-    ocultarElementoDashboardAdmin("card-onboarding-admin", ocultarCardsGestao);
+    if (
+    window.BitsAgendaTourUI &&
+    typeof window.BitsAgendaTourUI.manterOcultoSeConcluido === "function"
+  ) {
+    window.BitsAgendaTourUI.manterOcultoSeConcluido();
+  }
     ocultarElementoDashboardAdmin("dashboard-acoes-rapidas", ocultarCardsGestao);
     ocultarElementoDashboardAdmin("dashboard-insight-dia", ehPrestador);
 

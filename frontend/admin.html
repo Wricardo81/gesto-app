@@ -507,6 +507,16 @@
                     <span>Plano / Assinatura</span>
                 </button>
             </nav>
+            <div class="admin-tour-ajuda" style="padding: 12px 16px;">
+                <button
+                    type="button"
+                    class="admin-tour-ajuda-botao"
+                    onclick="window.BitsAgendaTourUI?.reabrir()"
+                    style="width:100%;padding:10px;border:1px solid currentColor;border-radius:10px;background:transparent;cursor:pointer;"
+                >
+                    <span aria-hidden="true">&#9432;</span> Rever apresenta&ccedil;&atilde;o
+                </button>
+            </div>
         </aside>
 
         <div id="aviso-bloqueio-admin"
@@ -521,52 +531,40 @@
         </div>
 
 
-        <section id="card-onboarding-admin" class="admin-card onboarding-admin-card">
-            <div class="onboarding-admin-header">
-                <div>
-                    <span class="admin-card-kicker">Primeiros passos</span>
+        <section id="card-onboarding-admin" class="admin-card onboarding-admin-card onboarding-v2">
+  <div class="onboarding-admin-header">
+    <div class="onboarding-v2-identidade">
+      <span class="onboarding-v2-icone" aria-hidden="true">&#10003;</span>
+      <div>
+        <h3>Conhe&ccedil;a o BitsAgenda</h3>
+        <p>Apresenta&ccedil;&atilde;o r&aacute;pida das funcionalidades.</p>
+      </div>
+    </div>
+    <span id="onboarding-admin-progresso" class="onboarding-admin-progresso">0/5</span>
+  </div>
 
-                    <h3>Configure sua agenda para começar a vender</h3>
+  <div class="onboarding-v2-trilha" aria-hidden="true">
+    <div id="onboarding-v2-barra" class="onboarding-v2-barra"></div>
+  </div>
 
-                    <p>
-                        Siga este checklist para deixar seu estabelecimento pronto para receber agendamentos.
-                    </p>
+  <div id="onboarding-proximo-passo" class="onboarding-proximo-passo">
+    <div class="onboarding-v2-conteudo">
+      <span class="onboarding-proximo-kicker">CONHE?A ESTE RECURSO</span>
+      <strong id="onboarding-proximo-titulo">Carregando...</strong>
+      <p id="onboarding-proximo-descricao">Verificando sua agenda.</p>
+    </div>
+    <button
+      type="button"
+      id="onboarding-proximo-botao"
+      class="btn-add"
+      onclick="executarProximoPassoOnboardingAdmin()"
+    >Continuar</button>
+  </div>
 
-                    <div id="onboarding-proximo-passo" class="onboarding-proximo-passo">
-                        <span class="onboarding-proximo-kicker">
-                            Próximo passo
-                        </span>
+  <div id="onboarding-admin-lista" class="onboarding-admin-lista" hidden></div>
+</section>
 
-                        <strong id="onboarding-proximo-titulo">
-                            Carregando orientação...
-                        </strong>
-
-                        <p id="onboarding-proximo-descricao">
-                            Estamos verificando sua configuração.
-                        </p>
-
-                        <button
-                            type="button"
-                            id="onboarding-proximo-botao"
-                            class="btn-add"
-                            onclick="executarProximoPassoOnboardingAdmin()"
-                        >
-                            Continuar configuração
-                        </button>
-                    </div>
-                </div>
-
-                <span id="onboarding-admin-progresso" class="onboarding-admin-progresso">
-                    0/6 concluído
-                </span>
-            </div>
-
-            <div id="onboarding-admin-lista" class="onboarding-admin-lista">
-                Carregando checklist...
-            </div>
-        </section>
-
-        <section class="secao-admin ativa dashboard-pro-section" id="secao-dashboard">
+<section class="secao-admin ativa dashboard-pro-section" id="secao-dashboard">
 
 <section
             id="card-trial-admin"
@@ -3246,7 +3244,9 @@
         </div>
     </div>
 
-    <script src="./js/admin.js?v=183"></script>
+    <script src="./js/bitsagenda-tour.js?v=1"></script>
+<script src="./js/bitsagenda-tour-ui.js?v=1"></script>
+<script src="./js/admin.js?v=183"></script>
         <script src="./js/pwa.js?v=10"></script>
         <script src="./js/diagnostico.js?v=1"></script>
 </body>

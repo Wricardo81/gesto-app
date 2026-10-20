@@ -22096,3 +22096,545 @@ td:nth-child(6) {
     color: #f8fafc !important;
     background: #0b1628 !important;
 }
+
+
+/* BITSAGENDA ONBOARDING 2.0 - FATIA 22C1 */
+#card-onboarding-admin.onboarding-v2 {
+  padding: 18px 22px;
+  border-radius: 16px;
+  max-width: 100%;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-v2-identidade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-v2-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 10px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-admin-header h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-admin-header p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-admin-progresso {
+  flex: 0 0 auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-v2-trilha {
+  width: 100%;
+  height: 6px;
+  margin-bottom: 15px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-v2-barra {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #4ade80;
+  transition: width 220ms ease;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-proximo-passo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-v2-conteudo {
+  flex: 1;
+  min-width: 0;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-proximo-kicker {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-proximo-passo strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-proximo-passo p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-proximo-passo .btn-add {
+  width: auto;
+  min-width: 120px;
+  max-width: 220px;
+  flex: 0 0 auto;
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+#card-onboarding-admin.onboarding-v2 .onboarding-admin-lista {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  #card-onboarding-admin.onboarding-v2 {
+    padding: 16px;
+  }
+
+  #card-onboarding-admin.onboarding-v2 .onboarding-proximo-passo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #card-onboarding-admin.onboarding-v2 .onboarding-proximo-passo .btn-add {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+
+/* BITSAGENDA TOUR RESPONSIVO - FATIA 22C12 */
+
+#card-onboarding-admin.onboarding-tour-flutuante {
+  position: fixed !important;
+  inset: auto 20px 20px auto !important;
+  width: min(360px, calc(100vw - 40px)) !important;
+  max-width: calc(100vw - 40px) !important;
+  max-height: min(75dvh, 450px) !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+  z-index: 10000 !important;
+  margin: 0 !important;
+  padding: 18px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-header {
+  gap: 10px !important;
+  align-items: center !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-header h3 {
+  font-size: 17px !important;
+  line-height: 1.25 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-header p {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-icone {
+  width: 32px !important;
+  height: 32px !important;
+  flex: 0 0 32px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo strong {
+  font-size: 16px !important;
+  line-height: 1.35 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo p {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+#onboarding-proximo-botao {
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-controles {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-secundario {
+  width: auto !important;
+  min-height: 34px !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  cursor: pointer;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-secundario:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  #card-onboarding-admin.onboarding-tour-flutuante {
+    inset: auto 12px 12px 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(48dvh, 360px) !important;
+    padding: 14px !important;
+    border-radius: 14px !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-v2-icone {
+    display: none !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-admin-header h3 {
+    font-size: 15px !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-proximo-passo {
+    gap: 8px !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-v2-secundario {
+    flex: 1 1 auto;
+  }
+}
+
+
+/* BITSAGENDA TOUR - AJUDA SIDEBAR 22C17 */
+
+.admin-sidebar .admin-tour-ajuda {
+  padding: 12px 16px !important;
+}
+
+.admin-sidebar .admin-tour-ajuda-botao {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 10px 14px !important;
+
+  color: #e5f4f0 !important;
+  background: rgba(25, 52, 64, 0.75) !important;
+  border: 1px solid rgba(94, 188, 163, 0.35) !important;
+  border-radius: 10px !important;
+
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+
+  cursor: pointer !important;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease !important;
+}
+
+.admin-sidebar .admin-tour-ajuda-botao:hover {
+  color: #ffffff !important;
+  background: rgba(28, 110, 93, 0.55) !important;
+  border-color: rgba(103, 232, 189, 0.75) !important;
+}
+
+.admin-sidebar .admin-tour-ajuda-botao:focus-visible {
+  outline: 2px solid #6ee7b7 !important;
+  outline-offset: 3px !important;
+}
+
+@media (max-width: 600px) {
+  .admin-sidebar .admin-tour-ajuda {
+    padding: 10px 12px !important;
+  }
+
+  .admin-sidebar .admin-tour-ajuda-botao {
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
+}
+
+
+/* BITSAGENDA TOUR COMPACTO - FATIA 22C18 */
+
+#card-onboarding-admin.onboarding-tour-flutuante {
+  width: min(340px, calc(100vw - 32px)) !important;
+  max-height: min(65dvh, 420px) !important;
+  padding: 14px 16px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-header {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-identidade {
+  min-width: 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-progresso {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 5px 9px !important;
+  font-size: 12px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-trilha {
+  margin: 10px 0 !important;
+  height: 5px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo {
+  margin-top: 8px !important;
+  gap: 8px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-kicker {
+  font-size: 10px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo p {
+  margin: 4px 0 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-controles {
+  margin-top: 8px !important;
+  gap: 6px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+#onboarding-proximo-botao {
+  min-height: 36px !important;
+}
+
+@media (max-width: 600px) {
+  #card-onboarding-admin.onboarding-tour-flutuante {
+    position: fixed !important;
+    inset: auto 8px 8px 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(48dvh, 310px) !important;
+    padding: 12px !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-admin-header p {
+    display: none !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-v2-secundario {
+    min-height: 32px !important;
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+  }
+}
+
+
+/* BITSAGENDA TOUR - FATIA 22C21 */
+
+#card-onboarding-admin.onboarding-tour-flutuante {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 9px !important;
+  width: min(340px, calc(100vw - 24px)) !important;
+  max-height: min(70dvh, 430px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante[hidden] {
+  display: none !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-header {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-identidade {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-header h3 {
+  margin: 0 !important;
+  font-size: 15px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-header p {
+  display: none !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-admin-progresso {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-trilha {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  gap: 8px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-conteudo {
+  min-width: 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo strong {
+  font-size: 15px !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-proximo-passo p {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+#onboarding-proximo-botao {
+  flex-shrink: 0 !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-controles {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+#card-onboarding-admin.onboarding-tour-flutuante
+.onboarding-v2-secundario {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  line-height: 1.2 !important;
+}
+
+@media (max-width: 600px) {
+  #card-onboarding-admin.onboarding-tour-flutuante {
+    inset: auto 8px 8px 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(44dvh, 300px) !important;
+    padding: 11px !important;
+    gap: 7px !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-v2-icone {
+    display: none !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-proximo-kicker {
+    display: none !important;
+  }
+
+  #card-onboarding-admin.onboarding-tour-flutuante
+  .onboarding-v2-secundario {
+    font-size: 11px !important;
+    min-height: 32px !important;
+    padding: 6px !important;
+  }
+}
+
+@media (max-height: 500px) {
+  #card-onboarding-admin.onboarding-tour-flutuante {
+    max-height: calc(100dvh - 16px) !important;
+  }
+}

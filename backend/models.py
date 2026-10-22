@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 
 from database import Base
 from datetime import UTC, datetime
@@ -93,12 +93,15 @@ class Agendamento(Base):
     __tablename__ = "agendamentos"
 
     __table_args__ = (
-        UniqueConstraint(
+        Index(
+            "uq_agendamentos_slot_ativo",
             "barbearia_slug",
             "profissional",
             "data",
             "horario",
-            name="uq_agendamentos_slot_exato",
+            unique=True,
+            postgresql_where=text("status <> 'cancelado'"),
+            sqlite_where=text("status <> 'cancelado'"),
         ),
         UniqueConstraint(
             "agendamento_origem_id",

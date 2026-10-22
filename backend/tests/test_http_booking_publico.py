@@ -1941,3 +1941,79 @@ def test_booking_publico_persiste_servico_id(
         assert dados["servico_id"] == servico.id
     finally:
         db.close()
+
+
+# BITSAGENDA REGRESSAO HORARIO CANCELADO 22F22
+def test_reutilizar_horario_cancelado_deve_ser_permitido(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    primeira = client.post(
+        "/api/tenant-booking/agendar",
+        json=payload_agendamento(
+            data_alvo,
+            "10:00",
+        ),
+    )
+
+    assert primeira.status_code == 200
+
+    db = Session()
+
+    try:
+        agendamento = (
+            db.query(models.Agendamento)
+            .filter(
+                models.Agendamento.barbearia_slug
+                == "tenant-booking",
+                models.Agendamento.profissional
+                == "Ana",
+                models.Agendamento.data
+                == data_alvo,
+                models.Agendamento.horario
+                == "10:00",
+            )
+            .one()
+        )
+
+        agendamento.status = "cancelado"
+        db.commit()
+
+        disponibilidade = (
+            agendamento_service.obter_horarios_disponiveis(
+                db=db,
+                tenant_slug="tenant-booking",
+                data_agendamento=data_alvo.isoformat(),
+                duracao_minutos=30,
+                profissional_nome="Ana",
+            )
+        )
+
+        assert (
+            "10:00"
+            in disponibilidade["horarios_disponiveis"]
+        )
+
+    finally:
+        db.close()
+
+    segunda = client.post(
+        "/api/tenant-booking/agendar",
+        json={
+            **payload_agendamento(
+                data_alvo,
+                "10:00",
+            ),
+            "cliente_nome": "Segundo Cliente",
+            "telefone_cliente": "81977777777",
+        },
+    )
+
+    assert segunda.status_code == 200, (
+        f"Horario cancelado nao reutilizado: "
+        f"HTTP {segunda.status_code} - "
+        f"{segunda.text[:300]}"
+    )

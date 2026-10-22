@@ -127,6 +127,7 @@ def deletar_profissional(
             models.Profissional.id == prof_id,
             models.Profissional.barbearia_slug == tenant_slug,
         )
+        .with_for_update()
         .first()
     )
 

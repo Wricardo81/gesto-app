@@ -234,7 +234,11 @@ def criar_novo_agendamento(
             )
         )
 
-    profissional = consulta_profissional.first()
+    profissional = (
+        consulta_profissional
+        .with_for_update()
+        .first()
+    )
 
     if not profissional:
         raise HTTPException(

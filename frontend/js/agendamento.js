@@ -155,6 +155,42 @@ function atualizarRevisaoFinalAgendamento() {
 }
 
 
+// BITSAGENDA RESUMO EXPANSIVEL 22F18
+function inicializarResumoExpansivel() {
+    const painel = document.getElementById(
+        "resumo-agendamento-publico"
+    );
+    const botao = document.getElementById(
+        "btn-resumo-mobile"
+    );
+
+    if (!painel || !botao) {
+        return;
+    }
+
+    botao.hidden = false;
+
+    botao.addEventListener("click", () => {
+        const expandido = painel.classList.toggle(
+            "resumo-expandido"
+        );
+
+        botao.setAttribute(
+            "aria-expanded",
+            String(expandido)
+        );
+
+        botao.textContent = expandido
+            ? "Ocultar detalhes do agendamento"
+            : "Ver detalhes do agendamento";
+    });
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    inicializarResumoExpansivel
+);
+
 function atualizarResumoAgendamentoPublico() {
     definirTextoResumo(
         "resumo-servico",

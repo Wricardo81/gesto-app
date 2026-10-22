@@ -2395,3 +2395,59 @@ body > a {
         transition: none;
     }
 }
+
+/* BITSAGENDA RESUMO EXPANSIVEL 22F18 */
+
+.btn-resumo-mobile {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    #resumo-agendamento-publico {
+        position: static;
+    }
+
+    #resumo-agendamento-publico .resumo-agendamento-topo {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    #resumo-agendamento-publico .btn-resumo-mobile {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 12px;
+        padding: 10px 14px;
+        border: 1px solid rgba(148, 163, 184, 0.32);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #f2f7fa;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    #resumo-agendamento-publico .btn-resumo-mobile:focus-visible {
+        outline: 2px solid #64ffda;
+        outline-offset: 3px;
+    }
+
+    #resumo-agendamento-publico .resumo-agendamento-grid {
+        display: none;
+    }
+
+    #resumo-agendamento-publico.resumo-expandido
+    .resumo-agendamento-grid {
+        display: grid;
+        margin-top: 14px;
+    }
+
+    #resumo-agendamento-publico.resumo-expandido
+    .resumo-agendamento-topo {
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+}

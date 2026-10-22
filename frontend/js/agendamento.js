@@ -440,10 +440,27 @@ function mostrarEtapaPublica(etapaId) {
         menu.classList.remove("aberto");
     }
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-    });
+    // BITSAGENDA ROLAGEM ESTAVEL 22F16
+    // Rola somente quando o inicio da etapa nao esta visivel.
+    const etapaAtiva = document.getElementById(etapaId);
+
+    if (etapaAtiva) {
+        const topo = etapaAtiva.getBoundingClientRect().top;
+        const margem = 16;
+        const alturaVisivel = window.innerHeight;
+
+        if (topo < margem || topo > alturaVisivel - 100) {
+            const destino = Math.max(
+                0,
+                window.scrollY + topo - margem
+            );
+
+            window.scrollTo({
+                top: destino,
+                behavior: "auto"
+            });
+        }
+    }
 }
 
 
@@ -1574,9 +1591,9 @@ async function confirmarAgendamento() {
             "sucesso"
         );
 
-        setTimeout(() => {
-            limparMensagem();
-        }, 7000);
+
+        // FATIA 22F14.2 - CONFIRMACAO PERSISTENTE
+        // O resultado permanece visivel ate a proxima interacao.
 
     } catch (erro) {
         console.error(erro);

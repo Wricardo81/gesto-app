@@ -570,11 +570,47 @@ function aplicarIdentidadePublica(config) {
         );
     }
 
+    // BITSAGENDA CONTRASTE PUBLICO 22E5
+    const motorContraste = globalThis.BitsAgendaContraste;
+
+    if (motorContraste) {
+        const corDestaqueAtual = getComputedStyle(
+            document.documentElement
+        ).getPropertyValue("--destaque").trim();
+
+        const textoSobreDestaque =
+            motorContraste.corTextoLegivel(corDestaqueAtual);
+
+        if (textoSobreDestaque) {
+            document.documentElement.style.setProperty(
+                "--bits-texto-sobre-destaque",
+                textoSobreDestaque
+            );
+        }
+    }
+
     if (config.cor_fundo) {
         document.documentElement.style.setProperty(
             "--bg-principal",
             config.cor_fundo
         );
+    }
+
+    // BITSAGENDA CONTRASTE FUNDO 22E7
+    if (motorContraste) {
+        const fundoAtual = getComputedStyle(
+            document.documentElement
+        ).getPropertyValue("--bg-principal").trim();
+
+        const textoSobreFundo =
+            motorContraste.corTextoLegivel(fundoAtual);
+
+        if (textoSobreFundo) {
+            document.documentElement.style.setProperty(
+                "--bits-texto-sobre-fundo",
+                textoSobreFundo
+            );
+        }
     }
 
     const tituloPublicoEmpresa = document.getElementById(

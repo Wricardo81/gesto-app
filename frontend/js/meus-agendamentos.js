@@ -157,6 +157,54 @@ async function carregarConfiguracaoVisual() {
             );
         }
 
+        // BITSAGENDA CONTRASTE MEUS AGENDAMENTOS 22E9
+        const motorContraste = globalThis.BitsAgendaContraste;
+
+        if (motorContraste) {
+            const raiz = document.documentElement;
+            const estilos = getComputedStyle(raiz);
+
+            const destaque = estilos
+                .getPropertyValue("--cor-destaque").trim();
+
+            const fundo = estilos
+                .getPropertyValue("--cor-fundo").trim();
+
+            const textoBotao =
+                motorContraste.corTextoLegivel(destaque);
+
+            const textoFundo =
+                motorContraste.corTextoLegivel(fundo);
+
+            if (textoBotao) {
+                raiz.style.setProperty(
+                    "--bits-texto-sobre-destaque",
+                    textoBotao
+                );
+            }
+
+            if (textoFundo) {
+                raiz.style.setProperty(
+                    "--bits-texto-sobre-fundo",
+                    textoFundo
+                );
+
+                const contrasteDestaque =
+                    motorContraste.razaoContraste(destaque, fundo);
+
+                const corLink =
+                    contrasteDestaque !== null &&
+                    contrasteDestaque >= 4.5
+                        ? destaque
+                        : textoFundo;
+
+                raiz.style.setProperty(
+                    "--bits-cor-link-fundo",
+                    corLink
+                );
+            }
+        }
+
     } catch (erro) {
         console.warn(
             "Não foi possível carregar identidade visual:",

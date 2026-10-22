@@ -140,7 +140,7 @@ button {
     font-weight: 900;
     cursor: pointer;
     background: var(--cor-destaque);
-    color: #111827;
+    color: var(--bits-texto-sobre-destaque, #0F172A);
 }
 
 button:disabled {
@@ -1551,4 +1551,22 @@ body {
     .presenca-confirmada-cliente {
         width: 100%;
     }
+}
+
+
+/* BITSAGENDA CONTRASTE MEUS AGENDAMENTOS 22E9 */
+
+/* Texto externo acompanha a cor personalizada do fundo. */
+body {
+    color: var(--bits-texto-sobre-fundo, #F8FAFC);
+}
+
+/* Descricao do estabelecimento fica legivel no fundo. */
+.topo-publico .marca p {
+    color: var(--bits-texto-sobre-fundo, #CBD5E1);
+}
+
+/* Link de retorno respeita o contraste com o fundo. */
+.topo-publico .link-voltar {
+    color: var(--bits-cor-link-fundo, var(--cor-destaque));
 }

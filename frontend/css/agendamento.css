@@ -2211,3 +2211,40 @@ body {
         transform: none;
     }
 }
+
+
+/* BITSAGENDA CONTRASTE BOTOES 22E5 */
+
+.btn-opcao.selecionado,
+.btn-horario.selecionado,
+.btn-finalizar {
+    color: var(--bits-texto-sobre-destaque, #0F172A);
+}
+
+#lista-servicos .btn-opcao.selecionado,
+#lista-profissionais .btn-opcao.selecionado,
+#lista-horarios .btn-horario.selecionado {
+    color: var(--bits-texto-sobre-destaque, #0F172A);
+}
+
+#lista-servicos .btn-opcao.selecionado strong,
+#lista-profissionais .btn-opcao.selecionado strong,
+#lista-horarios .btn-horario.selecionado strong {
+    color: inherit;
+}
+
+
+/* BITSAGENDA CONTRASTE FUNDO 22E7 */
+
+/*
+ * O body acompanha a cor personalizada.
+ * Cards e formularios continuam usando a paleta escura.
+ */
+body {
+    color: var(--bits-texto-sobre-fundo, #F8FAFC);
+}
+
+/* Links externos aos cards acompanham o contraste do fundo. */
+body > a {
+    color: var(--bits-texto-sobre-fundo, #F8FAFC);
+}

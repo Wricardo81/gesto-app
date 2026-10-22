@@ -270,7 +270,10 @@ function atualizarBotaoFinalizar() {
         && reserva.horario
     );
 
-    botao.disabled = !reservaCompleta;
+    botao.disabled = (
+        !reservaCompleta
+        || confirmacaoAgendamentoEmAndamento
+    );
 
     atualizarEstadoEtapasPublicas();
     atualizarResumoAgendamentoPublico();
@@ -1667,7 +1670,14 @@ function resetarFluxoAgendamento() {
 }
 
 
+// BITSAGENDA BLOQUEIO ENVIO DUPLICADO 22F21
+let confirmacaoAgendamentoEmAndamento = false;
+
 async function confirmarAgendamento() {
+    if (confirmacaoAgendamentoEmAndamento) {
+        return;
+    }
+
     limparMensagem();
 
     if (assinaturaTenantInativa) {
@@ -1716,7 +1726,9 @@ async function confirmarAgendamento() {
 
     const botao = document.getElementById("btn-agendar");
 
+    confirmacaoAgendamentoEmAndamento = true;
     botao.disabled = true;
+    botao.setAttribute("aria-busy", "true");
     botao.innerText = "Confirmando...";
 
     try {
@@ -1805,6 +1817,8 @@ async function confirmarAgendamento() {
         );
 
     } finally {
+        confirmacaoAgendamentoEmAndamento = false;
+        botao.removeAttribute("aria-busy");
         botao.innerText = "Confirmar Agendamento";
 
         atualizarBotaoFinalizar();

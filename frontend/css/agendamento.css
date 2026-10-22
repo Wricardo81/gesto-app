@@ -2248,3 +2248,150 @@ body {
 body > a {
     color: var(--bits-texto-sobre-fundo, #F8FAFC);
 }
+
+
+/* BITSAGENDA UX MOBILE SELECAO 22F7 */
+
+/* Melhor separacao visual das opcoes disponiveis. */
+#lista-servicos .btn-opcao:not(.selecionado),
+#lista-profissionais .btn-opcao:not(.selecionado),
+#lista-horarios .btn-horario:not(.selecionado) {
+    border-color: rgba(176, 190, 208, 0.38);
+}
+
+/* Destaque de foco acessivel para teclado. */
+#lista-servicos .btn-opcao:focus-visible,
+#lista-profissionais .btn-opcao:focus-visible,
+#lista-horarios .btn-horario:focus-visible {
+    outline: 2px solid #64FFDA;
+    outline-offset: 3px;
+}
+
+/* Evitar que textos longos ultrapassem o card. */
+#lista-servicos .btn-opcao,
+#lista-profissionais .btn-opcao {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Horarios mais legiveis e confortaveis para toque. */
+#lista-horarios .btn-horario {
+    min-width: 0;
+    min-height: 48px;
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+
+/* Melhor leitura quando nao ha horarios disponiveis. */
+#lista-horarios .horarios-vazios {
+    color: #CBD5E1;
+    border-color: rgba(176, 190, 208, 0.38);
+}
+
+@media (max-width: 620px) {
+    #lista-servicos,
+    #lista-profissionais {
+        gap: 12px;
+    }
+
+    #lista-servicos .btn-opcao,
+    #lista-profissionais .btn-opcao {
+        min-height: 60px;
+        font-size: 0.94rem;
+        line-height: 1.45;
+    }
+
+    #lista-horarios {
+        gap: 10px;
+    }
+
+    #lista-horarios .btn-horario {
+        min-height: 50px;
+        padding: 11px 8px;
+        font-size: 0.94rem;
+    }
+}
+
+@media (max-width: 420px) {
+    #lista-horarios .btn-horario {
+        min-height: 48px;
+        padding: 10px 6px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #lista-servicos .btn-opcao,
+    #lista-profissionais .btn-opcao,
+    #lista-horarios .btn-horario {
+        transition: none;
+    }
+}
+
+/* BITSAGENDA HERO EMPRESA 22F12 */
+
+/* Banner principal da identidade do estabelecimento. */
+.hero-marca .banner-loja:not(.sem-banner) {
+    min-height: 220px;
+    opacity: 1;
+    background-size: cover;
+    background-position: center;
+}
+
+/* Logo mais visivel, sobreposto ao banner. */
+.hero-marca .logo-loja {
+    width: 108px;
+    height: 108px;
+    margin-top: -54px;
+    margin-bottom: 18px;
+    border-radius: 26px;
+    border: 3px solid rgba(100, 255, 218, 0.42);
+    box-shadow:
+        0 0 0 6px rgba(7, 18, 26, 0.88),
+        0 14px 32px rgba(0, 0, 0, 0.38);
+}
+
+/* Preserva o layout sem imagem de banner. */
+.hero-marca .banner-loja.sem-banner {
+    display: none;
+}
+
+.hero-marca .banner-loja.sem-banner + .conteudo-marca {
+    padding-top: 26px;
+}
+
+.hero-marca .banner-loja.sem-banner + .conteudo-marca .logo-loja {
+    margin-top: 0;
+}
+
+/* Nome do estabelecimento com destaque. */
+.hero-marca .header-loja h1 {
+    font-size: clamp(1.85rem, 4vw, 2.4rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+    .hero-marca .banner-loja:not(.sem-banner) {
+        min-height: 170px;
+        background-position: center;
+    }
+
+    .hero-marca .logo-loja {
+        width: 94px;
+        height: 94px;
+        margin-top: -47px;
+        margin-bottom: 16px;
+        border-radius: 24px;
+    }
+
+    .hero-marca .header-loja h1 {
+        font-size: clamp(1.55rem, 6vw, 1.95rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-marca .logo-loja {
+        transition: none;
+    }
+}

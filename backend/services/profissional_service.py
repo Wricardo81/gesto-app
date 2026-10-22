@@ -1,4 +1,9 @@
+from datetime import date
+
+from fastapi import HTTPException
 from pydantic import BaseModel
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import models
@@ -28,15 +33,72 @@ def cadastrar_novo_profissional(
     tenant_slug: str,
     dados: NovoProfissional,
 ):
+    nome = str(dados.nome or "").strip()
+
+    if not nome:
+        raise HTTPException(
+            status_code=422,
+            detail="Informe o nome do profissional.",
+        )
+
+    nome_normalizado = nome.lower()
+
+    profissional_existente = (
+        db.query(models.Profissional.id)
+        .filter(
+            models.Profissional.barbearia_slug == tenant_slug,
+            func.lower(
+                func.trim(models.Profissional.nome)
+            ) == nome_normalizado,
+        )
+        .first()
+    )
+
+    if profissional_existente:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Ja existe um profissional com este "
+                "nome neste estabelecimento."
+            ),
+        )
+
     profissional = models.Profissional(
         barbearia_slug=tenant_slug,
-        nome=dados.nome,
+        nome=nome,
         comissao_tipo="nenhuma",
         comissao_valor=0,
     )
 
-    db.add(profissional)
-    db.commit()
+    try:
+        db.add(profissional)
+        db.commit()
+    except IntegrityError as erro:
+        db.rollback()
+
+        codigo = getattr(erro.orig, "sqlstate", None)
+        diagnostico = getattr(erro.orig, "diag", None)
+        restricao = getattr(
+            diagnostico,
+            "constraint_name",
+            None,
+        )
+
+        if (
+            codigo == "23505"
+            and restricao
+            == "uq_profissionais_tenant_nome_normalizado"
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Ja existe um profissional com este "
+                    "nome neste estabelecimento."
+                ),
+            ) from erro
+
+        raise
+
     db.refresh(profissional)
 
     return serializar_profissional(profissional)
@@ -70,6 +132,40 @@ def deletar_profissional(
 
     if not profissional:
         return False
+
+    # Agendamentos guardam o nome, nao o ID do profissional.
+    # Por seguranca, reservas ativas de hoje ou futuras
+    # impedem a exclusao, inclusive com nomes duplicados.
+    existe_reserva_ativa = (
+        db.query(models.Agendamento.id)
+        .filter(
+            models.Agendamento.barbearia_slug == tenant_slug,
+            models.Agendamento.profissional == profissional.nome,
+            models.Agendamento.data >= date.today(),
+            models.Agendamento.status != "cancelado",
+        )
+        .first()
+        is not None
+    )
+
+    if existe_reserva_ativa:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Nao e possivel excluir este profissional "
+                "enquanto existirem agendamentos ativos "
+                "de hoje ou de datas futuras."
+            ),
+        )
+
+    (
+        db.query(models.ServicoProfissional)
+        .filter(
+            models.ServicoProfissional.barbearia_slug == tenant_slug,
+            models.ServicoProfissional.profissional_id == prof_id,
+        )
+        .delete(synchronize_session=False)
+    )
 
     db.delete(profissional)
     db.commit()

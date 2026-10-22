@@ -228,6 +228,55 @@
             </div>
         </aside>
 
+        <!-- BITSAGENDA COMPROVANTE VISUAL 22F19 -->
+        <section
+            id="comprovante-agendamento"
+            class="comprovante-agendamento"
+            aria-labelledby="comprovante-titulo"
+            tabindex="-1"
+            hidden
+        >
+            <div class="comprovante-cabecalho">
+                <span class="comprovante-icone" aria-hidden="true">&#10003;</span>
+                <div>
+                    <h2 id="comprovante-titulo">Agendamento confirmado!</h2>
+                    <p>Sua reserva foi registrada com sucesso.</p>
+                </div>
+            </div>
+
+            <div class="comprovante-grade">
+                <div>
+                    <span>Servi&ccedil;o</span>
+                    <strong id="comprovante-servico"></strong>
+                </div>
+                <div>
+                    <span>Profissional</span>
+                    <strong id="comprovante-profissional"></strong>
+                </div>
+                <div>
+                    <span>Data</span>
+                    <strong id="comprovante-data"></strong>
+                </div>
+                <div>
+                    <span>Hor&aacute;rio</span>
+                    <strong id="comprovante-horario"></strong>
+                </div>
+                <div class="comprovante-valor">
+                    <span>Valor do servi&ccedil;o</span>
+                    <strong id="comprovante-valor"></strong>
+                </div>
+            </div>
+
+            <a
+                id="comprovante-link-historico"
+                class="comprovante-link-historico"
+                href="#"
+            >
+                Consultar meus agendamentos
+                <span aria-hidden="true">&rsaquo;</span>
+            </a>
+        </section>
+
         <p
             id="mensagem-status"
             class="mensagem-status mensagem-status-global"

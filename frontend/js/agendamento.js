@@ -1490,6 +1490,90 @@ async function buscarHorariosLivres() {
    CONFIRMAÇÃO
 ========================================================= */
 
+// BITSAGENDA DADOS COMPROVANTE 22F19
+function criarDadosComprovantePublico(dadosApi) {
+    return {
+        servico: String(reserva.servico?.nome || ""),
+        profissional: String(reserva.profissional?.nome || ""),
+        data: formatarDataResumoPublico(
+            dadosApi?.data || reserva.data
+        ),
+        horario: String(
+            dadosApi?.horario || reserva.horario || ""
+        ),
+        valor: reserva.servico
+            ? formatarMoeda(reserva.servico.preco)
+            : "R$ 0,00"
+    };
+}
+
+
+// BITSAGENDA EXIBIR COMPROVANTE 22F19
+function exibirComprovanteAgendamentoPublico(comprovante) {
+    const painel = document.getElementById(
+        "comprovante-agendamento"
+    );
+
+    if (!painel || !comprovante) {
+        return;
+    }
+
+    const campos = {
+        "comprovante-servico": comprovante.servico,
+        "comprovante-profissional": comprovante.profissional,
+        "comprovante-data": comprovante.data,
+        "comprovante-horario": comprovante.horario,
+        "comprovante-valor": comprovante.valor
+    };
+
+    for (const [id, valor] of Object.entries(campos)) {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            elemento.textContent = String(valor || "-");
+        }
+    }
+
+    const linkHistorico = document.getElementById(
+        "comprovante-link-historico"
+    );
+
+    const linkExistente = document.getElementById(
+        "link-meus-agendamentos"
+    );
+
+    if (linkHistorico && linkExistente) {
+        linkHistorico.href = linkExistente.href;
+    }
+
+    painel.hidden = false;
+
+    // BITSAGENDA POSICIONAR COMPROVANTE 22F19
+    // Reposiciona somente depois de uma reserva confirmada.
+    const margem = 16;
+    const posicao = painel.getBoundingClientRect();
+
+    if (
+        posicao.top < margem
+        || posicao.top > window.innerHeight - 100
+    ) {
+        const destino = Math.max(
+            0,
+            window.scrollY + posicao.top - margem
+        );
+
+        window.scrollTo({
+            top: destino,
+            behavior: "auto"
+        });
+    }
+
+    painel.focus({
+        preventScroll: true
+    });
+}
+
+
 function resetarFluxoAgendamento() {
     reserva.servico = null;
     reserva.profissional = null;
@@ -1616,11 +1700,18 @@ async function confirmarAgendamento() {
         );
 
 
+        // BITSAGENDA CAPTURA COMPROVANTE 22F19
+        // Preserva os dados antes de limpar o formulario.
+        const comprovante = criarDadosComprovantePublico(dados);
+
         resetarFluxoAgendamento();
 
         mostrarEtapaPublica(
             "etapa-servico"
         );
+
+        // Exibe o comprovante somente apos sucesso da API.
+        exibirComprovanteAgendamentoPublico(comprovante);
 
         exibirMensagem(
             `Agendamento confirmado para ${dados.data} \u00e0s ${dados.horario}. Voc\u00ea pode acompanhar este e outros agendamentos em "Meus agendamentos".`,

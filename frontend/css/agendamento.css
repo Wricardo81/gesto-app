@@ -2451,3 +2451,131 @@ body > a {
         border-bottom: 1px solid rgba(148, 163, 184, 0.15);
     }
 }
+
+/* BITSAGENDA COMPROVANTE VISUAL 22F19 */
+
+.comprovante-agendamento[hidden] {
+    display: none !important;
+}
+
+.comprovante-agendamento {
+    margin: 0 0 22px;
+    padding: 22px;
+    border: 1px solid rgba(57, 239, 116, 0.45);
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        rgba(8, 45, 35, 0.98),
+        rgba(7, 20, 31, 0.98)
+    );
+    color: #f8fafc;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
+}
+
+.comprovante-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.comprovante-icone {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(57, 239, 116, 0.16);
+    color: #8af4ad;
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.comprovante-cabecalho h2 {
+    margin: 0 0 5px;
+    color: #a6f7ba;
+    font-size: clamp(1.25rem, 4vw, 1.65rem);
+    line-height: 1.2;
+}
+
+.comprovante-cabecalho p {
+    margin: 0;
+    color: #cadbd5;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.comprovante-grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.comprovante-grade > div {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.comprovante-grade span {
+    display: block;
+    margin-bottom: 6px;
+    color: #b5c9c5;
+    font-size: 0.76rem;
+}
+
+.comprovante-grade strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 0.94rem;
+    overflow-wrap: anywhere;
+}
+
+.comprovante-grade .comprovante-valor {
+    grid-column: 1 / -1;
+    border-color: rgba(57, 239, 116, 0.30);
+}
+
+.comprovante-valor strong {
+    color: #8af4ad;
+    font-size: 1.2rem;
+}
+
+.comprovante-link-historico {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    margin-top: 17px;
+    padding: 12px 16px;
+    border-radius: 13px;
+    background: #64ffda;
+    color: #0f172a;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.comprovante-link-historico:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 460px) {
+    .comprovante-agendamento {
+        padding: 16px;
+    }
+
+    .comprovante-cabecalho {
+        align-items: flex-start;
+        gap: 11px;
+    }
+
+    .comprovante-grade {
+        grid-template-columns: 1fr;
+    }
+}

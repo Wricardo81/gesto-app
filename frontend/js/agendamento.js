@@ -1574,6 +1574,48 @@ function exibirComprovanteAgendamentoPublico(comprovante) {
 }
 
 
+// BITSAGENDA REINICIAR RESERVA 22F20
+function iniciarNovoAgendamentoPublico() {
+    const painel = document.getElementById(
+        "comprovante-agendamento"
+    );
+
+    if (!painel || painel.hidden) {
+        return;
+    }
+
+    // O reset tambem limpa qualquer selecao antiga.
+    resetarFluxoAgendamento();
+
+    painel.hidden = true;
+    limparMensagem();
+
+    mostrarEtapaPublica("etapa-servico");
+}
+
+function inicializarNovaReservaPublica() {
+    const botao = document.getElementById(
+        "btn-novo-agendamento"
+    );
+
+    if (!botao || botao.dataset.novaReservaInicializada === "true") {
+        return;
+    }
+
+    botao.dataset.novaReservaInicializada = "true";
+
+    botao.addEventListener(
+        "click",
+        iniciarNovoAgendamentoPublico
+    );
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    inicializarNovaReservaPublica
+);
+
+
 function resetarFluxoAgendamento() {
     reserva.servico = null;
     reserva.profissional = null;

@@ -40,6 +40,46 @@ def _verificar_dialeto():
 def upgrade():
     dialeto = _verificar_dialeto()
 
+    conexao = op.get_bind()
+
+    if dialeto == "postgresql":
+        # Evitar espera indefinida por bloqueios e
+        # limitar a duracao das instrucoes.
+        # SET LOCAL vale apenas para a transacao atual.
+        conexao.execute(
+            sa.text("SET LOCAL lock_timeout = '5s'")
+        )
+        conexao.execute(
+            sa.text("SET LOCAL statement_timeout = '60s'")
+        )
+
+        # Diagnostico preventivo: nao criar um indice
+        # unico parcial sobre registros ativos duplicados.
+        # No modo --sql, Alembic emite instrucoes,
+        # mas nao fornece resultados de consultas.
+        # A checagem abaixo depende de conexao real.
+        if not op.get_context().as_sql:
+            duplicado_ativo = conexao.execute(
+                sa.text("""
+                SELECT 1
+                FROM agendamentos
+                WHERE status <> 'cancelado'
+                GROUP BY
+                    barbearia_slug,
+                    profissional,
+                    data,
+                    horario
+                HAVING COUNT(*) > 1
+                LIMIT 1
+                """)
+            ).first()
+
+            if duplicado_ativo is not None:
+                raise RuntimeError(
+                    "Migration bloqueada: existem reservas "
+                    "ativas duplicadas para o mesmo horario."
+                )
+
     # Remover a restricao global antiga.
     with op.batch_alter_table(TABELA) as batch:
         batch.drop_constraint(

@@ -295,6 +295,7 @@ def criar_novo_agendamento(
         horario=dados.horario,
         valor=servico.preco,
         profissional=profissional.nome,
+        profissional_id=profissional.id,
         telefone_cliente=dados.telefone_cliente,
         aceita_lembrete_whatsapp=dados.aceita_lembrete_whatsapp,
         aceita_promocoes_whatsapp=dados.aceita_promocoes_whatsapp,

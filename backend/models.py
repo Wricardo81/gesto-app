@@ -107,6 +107,12 @@ class Agendamento(Base):
             "agendamento_origem_id",
             name="uq_agendamentos_agendamento_origem_id",
         ),
+        CheckConstraint(
+            "profissional_id IS NULL OR "
+            "(barbearia_slug IS NOT NULL "
+            "AND trim(barbearia_slug) <> '')",
+            name="ck_agendamentos_profissional_id_tenant_valido",
+        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)
@@ -129,6 +135,16 @@ class Agendamento(Base):
     data = Column(Date)
     valor = Column(Float)
     profissional = Column(String)
+
+    profissional_id = Column(
+        Integer,
+        ForeignKey(
+            "profissionais.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
     telefone_cliente = Column(String, default="")
     status = Column(String, default="confirmado", nullable=False, index=True)
 
@@ -369,6 +385,14 @@ class ConfiguracaoAgenda(Base):
 # ==========================================
 class Profissional(Base):
     __tablename__ = "profissionais"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "barbearia_slug",
+            "id",
+            name="uq_profissionais_tenant_id",
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     barbearia_slug = Column(String, index=True)

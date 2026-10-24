@@ -325,6 +325,7 @@ def test_gerenciar_converte_fila_em_agendamento(
         db,
         tenant_slug,
         dados,
+        commit=True,
     ):
         recebido["tenant_slug"] = tenant_slug
         recebido["cliente_nome"] = (

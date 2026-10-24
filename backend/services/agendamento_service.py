@@ -112,6 +112,7 @@ def criar_novo_agendamento(
     tenant_slug: str,
     dados: FichaAgendamento,
     agendamento_origem_id: int | None = None,
+    commit: bool = True,
 ):
     empresa = (
         db.query(models.Barbearia)
@@ -332,10 +333,13 @@ def criar_novo_agendamento(
         commit=False,
     )
 
-    db.commit()
-    db.refresh(
-        novo_agendamento
-    )
+    if commit:
+        db.commit()
+        db.refresh(
+            novo_agendamento
+        )
+    else:
+        db.flush()
 
     if isinstance(agendamento_salvo, dict):
         agendamento_salvo["codigo_publico"] = novo_agendamento.codigo_publico

@@ -2,7 +2,7 @@ from datetime import date
 
 from fastapi import HTTPException
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 import models
@@ -14,6 +14,7 @@ def bloquear_agenda_profissional_dia(
     tenant_slug: str,
     profissional_nome: str,
     data_agendamento: date,
+    profissional_id: int | None = None,
 ) -> None:
     """
     Serializa criacoes concorrentes de agendamento
@@ -37,23 +38,45 @@ def bloquear_agenda_profissional_dia(
     if dialecto != "postgresql":
         return
 
+    identidade_profissional = (
+        f"id:{profissional_id}"
+        if profissional_id is not None
+        else profissional_nome
+    )
+
     chave = (
         f"{tenant_slug}|"
-        f"{profissional_nome}|"
+        f"{identidade_profissional}|"
         f"{data_agendamento.isoformat()}"
     )
 
-    db.execute(
-        text(
-            "SELECT pg_advisory_xact_lock("
-            "hashtext(:chave)"
-            ")"
-        ),
-        {
-            "chave":
-                chave,
-        },
-    )
+    try:
+        db.execute(
+            text(
+                "SELECT pg_advisory_xact_lock("
+                "hashtext(:chave)"
+                ")"
+            ),
+            {
+                "chave":
+                    chave,
+            },
+        )
+    except OperationalError as erro:
+        # 55P03: PostgreSQL lock_not_available.
+        # Outros erros de banco devem continuar propagando.
+        if getattr(erro.orig, "sqlstate", None) != "55P03":
+            raise
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "A agenda esta sendo atualizada por outra "
+                "solicitacao. Tente novamente."
+            ),
+        ) from erro
 
 
 def verificar_disponibilidade_e_bloquear(

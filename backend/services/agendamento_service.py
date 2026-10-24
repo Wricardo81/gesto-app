@@ -8,6 +8,7 @@ from uuid import uuid4
 import models
 from services import push_notification_service, push_outbox_service, servico_profissional_service
 from repositories import agendamento_repository
+from sqlalchemy import and_, or_
 
 
 class FichaAgendamento(BaseModel):
@@ -266,6 +267,7 @@ def criar_novo_agendamento(
             tenant_slug=tenant_slug,
             profissional_nome=
                 profissional.nome,
+            profissional_id=profissional.id,
             data_agendamento=
                 data_formatada,
         )
@@ -277,6 +279,7 @@ def criar_novo_agendamento(
         data_agendamento=dados.data,
         duracao_minutos=servico.duracao,
         profissional_nome=profissional.nome,
+        profissional_id=profissional.id,
     )
 
     if dados.horario not in resultado["horarios_disponiveis"]:
@@ -513,6 +516,14 @@ def reagendar_agendamento_existente(
             ),
         )
 
+    # A identidade por ID prevalece sobre o nome historico.
+    # A busca por nome fica reservada a agendamentos sem ID.
+    criterio_profissional = (
+        models.Profissional.id == agendamento.profissional_id
+        if agendamento.profissional_id is not None
+        else models.Profissional.nome == agendamento.profissional
+    )
+
     profissional = (
         db.query(
             models.Profissional
@@ -520,9 +531,7 @@ def reagendar_agendamento_existente(
         .filter(
             models.Profissional.barbearia_slug
             == tenant_slug,
-
-            models.Profissional.nome
-            == agendamento.profissional,
+            criterio_profissional,
         )
         .first()
     )
@@ -562,6 +571,7 @@ def reagendar_agendamento_existente(
             tenant_slug=tenant_slug,
             profissional_nome=
                 profissional.nome,
+            profissional_id=profissional.id,
             data_agendamento=
                 data_formatada,
         )
@@ -573,6 +583,7 @@ def reagendar_agendamento_existente(
         data_agendamento=nova_data,
         duracao_minutos=servico.duracao,
         profissional_nome=profissional.nome,
+        profissional_id=profissional.id,
         agendamento_id_ignorar=agendamento.id,
     )
 
@@ -673,6 +684,7 @@ def obter_horarios_disponiveis_por_ids(
         data_agendamento=data_agendamento,
         duracao_minutos=servico.duracao,
         profissional_nome=profissional.nome,
+        profissional_id=profissional.id,
     )
 
     return {
@@ -689,6 +701,7 @@ def obter_horarios_disponiveis(
     duracao_minutos: int,
     profissional_nome: str,
     agendamento_id_ignorar: int | None = None,
+    profissional_id: int | None = None,
 ):
     if duracao_minutos <= 0:
         raise HTTPException(
@@ -727,11 +740,25 @@ def obter_horarios_disponiveis(
     abertura = config.hora_abertura if config else 9
     fechamento = config.hora_fechamento if config else 18
 
+    # O ID identifica as reservas novas.
+    # O nome continua protegendo reservas antigas sem ID.
+    criterio_profissional = (
+        or_(
+            models.Agendamento.profissional_id == profissional_id,
+            and_(
+                models.Agendamento.profissional_id.is_(None),
+                models.Agendamento.profissional == profissional_nome,
+            ),
+        )
+        if profissional_id is not None
+        else models.Agendamento.profissional == profissional_nome
+    )
+
     consulta_agendamentos = (
         db.query(models.Agendamento)
         .filter(
             models.Agendamento.barbearia_slug == tenant_slug,
-            models.Agendamento.profissional == profissional_nome,
+            criterio_profissional,
             models.Agendamento.data == data_alvo,
             models.Agendamento.status != "cancelado",
         )

@@ -713,6 +713,7 @@ def test_criacao_adquire_lock_antes_da_disponibilidade(
         tenant_slug,
         profissional_nome,
         data_agendamento,
+        profissional_id=None,
     ):
         eventos.append(
             "lock"
@@ -725,6 +726,7 @@ def test_criacao_adquire_lock_antes_da_disponibilidade(
                 profissional_nome,
             data_agendamento=
                 data_agendamento,
+            profissional_id=profissional_id,
         )
 
     def disponibilidade_spy(
@@ -2017,3 +2019,238 @@ def test_reutilizar_horario_cancelado_deve_ser_permitido(
         f"HTTP {segunda.status_code} - "
         f"{segunda.text[:300]}"
     )
+
+
+
+def test_renomeacao_mantem_horario_ocupado_por_id(
+    ambiente_booking_publico,
+):
+    Session = ambiente_booking_publico["Session"]
+    client = ambiente_booking_publico["client"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    with Session() as db:
+        profissional = db.query(models.Profissional).filter_by(
+            barbearia_slug="tenant-booking",
+            nome="Ana",
+        ).one()
+
+        servico = db.query(models.ServicoBarbearia).filter_by(
+            barbearia_slug="tenant-booking",
+            nome="Corte",
+        ).one()
+
+        profissional_id = profissional.id
+        servico_id = servico.id
+
+        db.add(models.Agendamento(
+            barbearia_slug="tenant-booking",
+            cliente_nome="Cliente Nome Antigo",
+            servico="Corte",
+            servico_id=servico_id,
+            profissional="Ana",
+            profissional_id=profissional_id,
+            data=data_alvo,
+            horario="09:30",
+            valor=50,
+            telefone_cliente="81988888888",
+            status="confirmado",
+        ))
+
+        # Simula a futura renomeacao preservando o ID.
+        profissional.nome = "Ana Silva"
+        db.commit()
+
+    resposta = client.get(
+        url_horarios_por_ids(
+            data_alvo,
+            servico_id,
+            profissional_id,
+        )
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.json()["profissional_id"] == profissional_id
+    assert "09:30" not in resposta.json()["horarios_disponiveis"]
+
+
+def test_reserva_historica_sem_id_mantem_horario_ocupado(
+    ambiente_booking_publico,
+):
+    Session = ambiente_booking_publico["Session"]
+    client = ambiente_booking_publico["client"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    with Session() as db:
+        profissional = db.query(models.Profissional).filter_by(
+            barbearia_slug="tenant-booking",
+            nome="Ana",
+        ).one()
+
+        servico = db.query(models.ServicoBarbearia).filter_by(
+            barbearia_slug="tenant-booking",
+            nome="Corte",
+        ).one()
+
+        profissional_id = profissional.id
+        servico_id = servico.id
+
+        db.add(models.Agendamento(
+            barbearia_slug="tenant-booking",
+            cliente_nome="Cliente Historico",
+            servico="Corte",
+            servico_id=servico_id,
+            profissional="Ana",
+            profissional_id=None,
+            data=data_alvo,
+            horario="09:30",
+            valor=50,
+            telefone_cliente="81988888888",
+            status="confirmado",
+        ))
+
+        db.commit()
+
+    resposta = client.get(
+        url_horarios_por_ids(
+            data_alvo,
+            servico_id,
+            profissional_id,
+        )
+    )
+
+    assert resposta.status_code == 200
+    assert "09:30" not in resposta.json()["horarios_disponiveis"]
+
+
+def test_id_diferente_nao_bloqueia_horario_pelo_nome(
+    ambiente_booking_publico,
+):
+    Session = ambiente_booking_publico["Session"]
+    client = ambiente_booking_publico["client"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    with Session() as db:
+        ana = db.query(models.Profissional).filter_by(
+            barbearia_slug="tenant-booking",
+            nome="Ana",
+        ).one()
+
+        servico = db.query(models.ServicoBarbearia).filter_by(
+            barbearia_slug="tenant-booking",
+            nome="Corte",
+        ).one()
+
+        outro = models.Profissional(
+            barbearia_slug="tenant-booking",
+            nome="Beatriz",
+        )
+
+        db.add(outro)
+        db.flush()
+
+        ana_id = ana.id
+        servico_id = servico.id
+
+        db.add(models.Agendamento(
+            barbearia_slug="tenant-booking",
+            cliente_nome="Cliente Outro Profissional",
+            servico="Corte",
+            servico_id=servico_id,
+            # Texto historico divergente da identidade por ID.
+            profissional="Ana",
+            profissional_id=outro.id,
+            data=data_alvo,
+            horario="09:30",
+            valor=50,
+            telefone_cliente="81988888888",
+            status="confirmado",
+        ))
+
+        db.commit()
+
+    resposta = client.get(
+        url_horarios_por_ids(
+            data_alvo,
+            servico_id,
+            ana_id,
+        )
+    )
+
+    assert resposta.status_code == 200
+    assert "09:30" in resposta.json()["horarios_disponiveis"]
+
+
+def test_reagendamento_apos_renomeacao_preserva_identidade(
+    ambiente_booking_publico,
+):
+    client = ambiente_booking_publico["client"]
+    Session = ambiente_booking_publico["Session"]
+    data_alvo = ambiente_booking_publico["data"]
+
+    original = criar_agendamento_para_reagendamento(
+        Session,
+        data_alvo,
+        horario="09:00",
+    )
+
+    with Session() as db:
+        profissional = db.query(models.Profissional).filter_by(
+            barbearia_slug="tenant-booking",
+            nome="Ana",
+        ).one()
+
+        reserva = db.query(models.Agendamento).filter_by(
+            id=original["id"],
+            barbearia_slug="tenant-booking",
+        ).one()
+
+        profissional_id = profissional.id
+
+        # Vincula a reserva antiga ao ID antes da renomeacao.
+        reserva.profissional_id = profissional_id
+        profissional.nome = "Ana Silva"
+
+        db.commit()
+
+    nova_data = data_alvo + timedelta(days=1)
+
+    resposta = client.put(
+        url_reagendamento(original["codigo_publico"]),
+        json=payload_reagendamento(
+            nova_data,
+            "10:00",
+        ),
+    )
+
+    assert resposta.status_code == 200, resposta.text
+
+    dados = resposta.json()["agendamento"]
+
+    assert dados["codigo_publico"] == original["codigo_publico"]
+    assert dados["data"] == nova_data.isoformat()
+    assert dados["horario"] == "10:00"
+
+    with Session() as db:
+        reserva = db.query(models.Agendamento).filter_by(
+            id=original["id"],
+            barbearia_slug="tenant-booking",
+        ).one()
+
+        profissional = db.get(
+            models.Profissional,
+            profissional_id,
+        )
+
+        assert profissional is not None
+        assert profissional.nome == "Ana Silva"
+        assert profissional.barbearia_slug == "tenant-booking"
+
+        assert reserva.id == original["id"]
+        assert reserva.codigo_publico == original["codigo_publico"]
+        assert reserva.barbearia_slug == "tenant-booking"
+
+        assert reserva.profissional_id == profissional_id
+        assert reserva.profissional == "Ana"
+        assert reserva.data == nova_data
+        assert reserva.horario == "10:00"

@@ -3,6 +3,7 @@ from datetime import date
 from fastapi import HTTPException
 from pydantic import BaseModel
 from sqlalchemy import func
+from sqlalchemy import and_, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -134,14 +135,20 @@ def deletar_profissional(
     if not profissional:
         return False
 
-    # Agendamentos guardam o nome, nao o ID do profissional.
-    # Por seguranca, reservas ativas de hoje ou futuras
-    # impedem a exclusao, inclusive com nomes duplicados.
+    # Reservas novas usam a identidade do profissional por ID.
+    # Historicas sem ID continuam protegidas pelo nome.
+    # O filtro do tenant evita interferencia entre empresas.
     existe_reserva_ativa = (
         db.query(models.Agendamento.id)
         .filter(
             models.Agendamento.barbearia_slug == tenant_slug,
-            models.Agendamento.profissional == profissional.nome,
+            or_(
+                models.Agendamento.profissional_id == prof_id,
+                and_(
+                    models.Agendamento.profissional_id.is_(None),
+                    models.Agendamento.profissional == profissional.nome,
+                ),
+            ),
             models.Agendamento.data >= date.today(),
             models.Agendamento.status != "cancelado",
         )

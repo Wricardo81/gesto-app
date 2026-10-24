@@ -189,3 +189,65 @@ def test_reserva_historica_continua_bloqueando_por_nome(db):
     assert reserva is not None
     assert reserva.profissional_id is None
     assert reserva.profissional == "Nome Atual"
+
+
+
+def test_reserva_cancelada_com_id_permite_exclusao(db):
+    profissional_id = _profissional(db)
+
+    reserva_id = _reserva(
+        db,
+        profissional_id,
+        "Nome Atual",
+    )
+
+    reserva = db.get(models.Agendamento, reserva_id)
+    reserva.status = "cancelado"
+    db.commit()
+
+    resultado = deletar_profissional(
+        db,
+        profissional_id,
+        TENANT,
+    )
+
+    assert resultado is True
+    assert db.get(models.Profissional, profissional_id) is None
+
+    reserva = db.get(models.Agendamento, reserva_id)
+
+    assert reserva is not None
+    assert reserva.profissional_id is None
+    assert reserva.profissional == "Nome Atual"
+    assert reserva.status == "cancelado"
+    assert reserva.barbearia_slug == TENANT
+
+
+def test_reserva_passada_com_id_permite_exclusao(db):
+    profissional_id = _profissional(db)
+
+    reserva_id = _reserva(
+        db,
+        profissional_id,
+        "Nome Atual",
+    )
+
+    reserva = db.get(models.Agendamento, reserva_id)
+    reserva.data = date.today() - timedelta(days=1)
+    db.commit()
+
+    resultado = deletar_profissional(
+        db,
+        profissional_id,
+        TENANT,
+    )
+
+    assert resultado is True
+    assert db.get(models.Profissional, profissional_id) is None
+
+    reserva = db.get(models.Agendamento, reserva_id)
+
+    assert reserva is not None
+    assert reserva.profissional_id is None
+    assert reserva.profissional == "Nome Atual"
+    assert reserva.barbearia_slug == TENANT

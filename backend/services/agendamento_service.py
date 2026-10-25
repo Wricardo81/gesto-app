@@ -208,10 +208,10 @@ def criar_novo_agendamento(
             detail="Serviço não encontrado neste estabelecimento.",
         )
 
-        validar_acesso_operacional_tenant(
-            db,
-            tenant_slug,
-        )
+    validar_acesso_operacional_tenant(
+        db,
+        tenant_slug,
+    )
 
     consulta_profissional = (
         db.query(models.Profissional)

@@ -731,13 +731,21 @@ def contar_agendamentos_empresa_saas(
 
 
 def normalizar_plano_publico(plano_codigo: str | None) -> str:
-    plano = (plano_codigo or "teste").strip().lower()
+    plano = str(plano_codigo or "teste").strip().lower()
+
+    aliases_legados = {
+        "mensal": "essencial",
+        "trimestral": "profissional",
+        "anual": "empresa",
+    }
+
+    plano = aliases_legados.get(plano, plano)
 
     planos_permitidos = {
         "teste",
-        "mensal",
-        "trimestral",
-        "anual",
+        "essencial",
+        "profissional",
+        "empresa",
     }
 
     if plano not in planos_permitidos:

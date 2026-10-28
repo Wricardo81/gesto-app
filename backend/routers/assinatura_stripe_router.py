@@ -1064,3 +1064,44 @@ async def webhook_stripe(
     return {
         "recebido": True,
     }
+
+
+def bloquear_barbearia_stripe(db, barbearia_id):
+    """
+    Consulta uma empresa com bloqueio transacional.
+
+    O chamador controla commit e rollback.
+    No PostgreSQL, FOR UPDATE bloqueia a linha
+    ate o encerramento da transacao.
+
+    Esta funcao nao concede acesso nem altera
+    dados financeiros.
+    """
+    if (
+        isinstance(barbearia_id, bool)
+        or barbearia_id is None
+    ):
+        raise ValueError(
+            "Identificador da empresa Stripe invalido."
+        )
+
+    identificador_texto = str(barbearia_id).strip()
+
+    if (
+        not identificador_texto.isdecimal()
+        or int(identificador_texto) <= 0
+    ):
+        raise ValueError(
+            "Identificador da empresa Stripe invalido."
+        )
+
+    identificador = int(identificador_texto)
+
+    return (
+        db.query(models.Barbearia)
+        .filter(
+            models.Barbearia.id == identificador
+        )
+        .with_for_update()
+        .first()
+    )

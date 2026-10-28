@@ -69,6 +69,12 @@ def criar_checkout_mercado_pago_saas(
         obter_saas_admin_logado
     ),
 ):
+    # Gateway descontinuado: Stripe e o unico checkout ativo.
+    raise HTTPException(
+        status_code=410,
+        detail="Mercado Pago descontinuado. Utilize o Stripe.",
+    )
+
     barbearia = (
         db.query(models.Barbearia)
         .filter(
@@ -161,6 +167,12 @@ def criar_checkout_mercado_pago_admin(
     db: Session = Depends(get_db),
     _tenant_logado: str = Depends(validar_tenant_logado),
 ):
+    # Gateway descontinuado: Stripe e o unico checkout ativo.
+    raise HTTPException(
+        status_code=410,
+        detail="Mercado Pago descontinuado. Utilize o Stripe.",
+    )
+
     if tenant_slug != _tenant_logado:
         raise HTTPException(
             status_code=403,

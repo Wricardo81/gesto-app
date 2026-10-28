@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Request
+﻿from fastapi import FastAPI, HTTPException, Request
 from database import engine, Base, SessaoLocal
 import models
 from fastapi.middleware.cors import CORSMiddleware
@@ -117,32 +117,6 @@ app.include_router(push_router.router)
 # ==========================================
 # MÓDULO MESTRE: PAINEL SAAS & STRIPE
 # ==========================================
-
-@app.post("/api/saas/{tenant_slug}/criar-checkout")
-def criar_checkout_stripe(tenant_slug: str):
-    try:
-        session = stripe.checkout.Session.create(
-            payment_method_types=['card'],
-            line_items=[{
-                'price_data': {
-                    'currency': 'brl',
-                    'product_data': {
-                        'name': f'Assinatura Mensal Gesto — Sistema de Agendamento',
-                    },
-                    'unit_amount': 9900,
-                },
-                'quantity': 1,
-            }],
-            mode='payment',
-            success_url=f"https://gesto-app.netlify.app/admin.html?tenant={tenant_slug}",
-            cancel_url=f"https://gesto-app.netlify.app/admin.html?tenant={tenant_slug}",
-            metadata={"tenant_slug": tenant_slug}
-        )
-        return {"checkout_url": session.url}
-    except Exception as e:
-        print(f"Erro no Stripe: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
-
 
 # ==========================================
 # MÓDULO DE SEGURANÇA

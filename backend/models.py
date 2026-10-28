@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 # ==========================================
 # 0. TABELA MESTRE DE CLIENTES (O SAAS)
 # ==========================================
+
 # BITSAGENDA_STRIPE_RESERVA_CHECKOUT_V1
 class ReservaCheckoutStripe(Base):
     """
@@ -72,6 +73,7 @@ class ReservaCheckoutStripe(Base):
 
     expira_em = Column(DateTime, nullable=True)
 
+
 class Barbearia(Base):
     __tablename__ = "barbearias"
 
@@ -79,7 +81,6 @@ class Barbearia(Base):
     nome = Column(String, index=True)
     slug = Column(String, unique=True, index=True)
     plano_ativo = Column(Boolean, default=False)
-
     acesso_bloqueado_admin = Column(
         Boolean,
         nullable=True,
@@ -89,7 +90,7 @@ class Barbearia(Base):
     senha_hash = Column(String, nullable=True)
 
     plano_nome = Column(String, default="Profissional", nullable=False)
-    valor_mensal = Column(Float, default=99.0, nullable=False)
+    valor_mensal = Column(Float, default=0.0, nullable=False)
 
     status_pagamento = Column(String, default="em_dia", nullable=False)
     vencimento_plano = Column(Date, nullable=True)
@@ -1722,6 +1723,64 @@ class AudienciaEngenhariaBits(Base):
 # ==========================================
 # SAAS - CICLO DE VIDA DA ASSINATURA
 # ==========================================
+class EventoStripeRecebido(Base):
+    __tablename__ = "eventos_stripe_recebidos"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "stripe_event_id",
+            name="uq_evento_stripe_event_id",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    stripe_event_id = Column(
+        String(200),
+        nullable=False,
+    )
+
+    tipo_evento = Column(
+        String(120),
+        nullable=False,
+        index=True,
+    )
+
+    status = Column(
+        String(30),
+        nullable=False,
+        default="processando",
+        index=True,
+    )
+
+    criado_stripe_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    recebido_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )
+
+    processado_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    erro = Column(
+        Text,
+        nullable=True,
+    )
+
+
 class EventoCicloVidaAssinatura(Base):
     __tablename__ = "eventos_ciclo_vida_assinatura"
 
@@ -2137,62 +2196,4 @@ class OutboxPush(Base):
         DateTime,
         nullable=True,
         index=True,
-    )
-
-
-class EventoStripeRecebido(Base):
-    __tablename__ = "eventos_stripe_recebidos"
-
-    __table_args__ = (
-        UniqueConstraint(
-            "stripe_event_id",
-            name="uq_evento_stripe_event_id",
-        ),
-    )
-
-    id = Column(
-        Integer,
-        primary_key=True,
-        index=True,
-    )
-
-    stripe_event_id = Column(
-        String(200),
-        nullable=False,
-    )
-
-    tipo_evento = Column(
-        String(120),
-        nullable=False,
-        index=True,
-    )
-
-    status = Column(
-        String(30),
-        nullable=False,
-        default="processando",
-        index=True,
-    )
-
-    criado_stripe_em = Column(
-        DateTime,
-        nullable=True,
-    )
-
-    recebido_em = Column(
-        DateTime,
-        default=lambda: datetime.now(
-            UTC
-        ).replace(tzinfo=None),
-        nullable=False,
-    )
-
-    processado_em = Column(
-        DateTime,
-        nullable=True,
-    )
-
-    erro = Column(
-        Text,
-        nullable=True,
     )

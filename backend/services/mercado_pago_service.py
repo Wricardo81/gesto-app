@@ -1,4 +1,4 @@
-from datetime import datetime
+﻿from datetime import datetime
 from typing import Any
 
 import requests
@@ -107,9 +107,9 @@ def criar_preferencia_mercado_pago(
         "items": [
             {
                 "id": plano.codigo,
-                "title": f"Gesto App - {plano.nome}",
+                "title": f"BitsAgenda - {plano.nome}",
                 "description": (
-                    f"Assinatura {plano.periodicidade} do Gesto App "
+                    f"Assinatura {plano.periodicidade} do BitsAgenda "
                     f"para {nome_empresa}"
                 ),
                 "quantity": 1,

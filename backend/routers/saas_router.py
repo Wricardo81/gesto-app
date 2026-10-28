@@ -8,6 +8,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 import re
+from services.politica_acesso_assinatura import (
+    registrar_decisao_administrativa,
+)
 from services.trial_service import garantir_periodo_trial
 import models
 from services.ciclo_vida_assinatura_service import (
@@ -30,7 +33,6 @@ from security import (
 )
 from settings import settings
 from typing import Optional
-from services.politica_acesso_assinatura import registrar_decisao_administrativa
 
 
 router = APIRouter(
@@ -432,7 +434,7 @@ def serializar_barbearia_saas(barbearia: models.Barbearia) -> dict:
             getattr(
                 barbearia,
                 "valor_mensal",
-                99.0,
+                0.0,
             ) or 0
         ),
         "status_pagamento": getattr(
@@ -850,6 +852,7 @@ def cadastrar_empresa_publica(
             "perfil_operacional": "gestor",
             "papel_operacional": "gestor",
             "permissoes": ["*"],
+            "tipo_conta": "tenant_admin",
         }
     )
 
@@ -913,6 +916,7 @@ def login_saas(
         {
             "sub": email_configurado,
             "role": "saas_admin",
+            "tipo_conta": "saas_admin",
         }
     )
 
@@ -1166,7 +1170,7 @@ def registrar_nova_barbearia(
         ),
         plano_ativo=True,
         plano_nome="Teste",
-        valor_mensal=99.0,
+        valor_mensal=0.0,
         status_pagamento="trial",
         vencimento_plano=date.today() + timedelta(days=7),
         dias_tolerancia=3,

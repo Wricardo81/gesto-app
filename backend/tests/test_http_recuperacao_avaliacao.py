@@ -196,20 +196,76 @@ def token(
     papel="gestor",
     permissoes=None,
 ):
+    import json
+    from database import SessaoLocal
+
     if permissoes is None:
         permissoes = ["*"]
 
-    return criar_token_acesso(
-        {
-            "sub": tenant,
-            "tenant_slug": tenant,
-            "role": "tenant_admin",
-            "papel": papel,
-            "permissoes": permissoes,
-            "nome": "Gestor Teste",
-            "email": "gestor@teste.com",
-        }
-    )
+    permissoes = list(permissoes)
+    operacional = papel in {"recepcao", "prestador"}
+
+    # Identidade ficticia exclusiva por empresa e papel.
+    email = f"{papel}-{tenant}@teste.invalid"
+
+    payload = {
+        "sub": tenant,
+        "tenant_slug": tenant,
+        "role": "tenant_admin",
+        "nome": "Usuario de Teste",
+        "email": email,
+    }
+
+    with SessaoLocal() as db:
+        if operacional:
+            usuario = models.UsuarioOperacional(
+                barbearia_slug=tenant,
+                nome="Usuario Operacional de Teste",
+                email=email,
+                senha_hash="hash-ficticio",
+                papel=papel,
+                permissoes_json=json.dumps(permissoes),
+                ativo=True,
+            )
+            db.add(usuario)
+            db.commit()
+            db.refresh(usuario)
+
+            payload.update({
+                "tipo_conta": "usuario_operacional",
+                "usuario_operacional_id": usuario.id,
+                "papel": papel,
+                "permissoes": permissoes,
+            })
+
+        else:
+            empresa = (
+                db.query(models.Barbearia)
+                .filter(models.Barbearia.slug == tenant)
+                .first()
+            )
+
+            if empresa is None:
+                empresa = models.Barbearia(
+                    nome="Empresa Ficticia de Testes",
+                    slug=tenant,
+                    email=email,
+                )
+                db.add(empresa)
+            else:
+                empresa.email = email
+
+            db.commit()
+
+            payload.update({
+                "tipo_conta": "tenant_admin",
+                "papel": papel,
+                "permissoes": permissoes,
+            })
+
+    return criar_token_acesso(payload)
+
+
 
 
 def headers(**kwargs):

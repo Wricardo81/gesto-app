@@ -10,6 +10,8 @@ from security import (
     validar_tenant_logado,
 )
 from services import comissao_service
+from services.autorizacao_recursos_plano_service import exigir_recurso_plano
+from services.recursos_plano_service import RECURSO_COMISSOES_REPASSES
 
 
 router = APIRouter()
@@ -95,6 +97,12 @@ def listar_comissoes_pendentes(
         contexto_usuario
     )
 
+    exigir_recurso_plano(
+        db,
+        tenant_slug,
+        RECURSO_COMISSOES_REPASSES,
+    )
+
     return comissao_service.listar_comissoes_pendentes(
         db=db,
         tenant_slug=tenant_slug,
@@ -116,6 +124,12 @@ def registrar_repasse_profissional(
 ):
     validar_acesso_financeiro_gestor(
         contexto_usuario
+    )
+
+    exigir_recurso_plano(
+        db,
+        tenant_slug,
+        RECURSO_COMISSOES_REPASSES,
     )
 
     registrado_por = (
@@ -159,6 +173,12 @@ def listar_repasses_profissionais(
         contexto_usuario
     )
 
+    exigir_recurso_plano(
+        db,
+        tenant_slug,
+        RECURSO_COMISSOES_REPASSES,
+    )
+
     return comissao_service.listar_repasses_profissionais(
         db=db,
         tenant_slug=tenant_slug,
@@ -180,6 +200,12 @@ def obter_repasse_profissional(
 ):
     validar_acesso_financeiro_gestor(
         contexto_usuario
+    )
+
+    exigir_recurso_plano(
+        db,
+        tenant_slug,
+        RECURSO_COMISSOES_REPASSES,
     )
 
     repasse = comissao_service.obter_repasse_profissional(
@@ -249,6 +275,12 @@ def obter_relatorio_financeiro(
 ):
     validar_acesso_financeiro_gestor(
         contexto_usuario
+    )
+
+    exigir_recurso_plano(
+        db,
+        tenant_slug,
+        RECURSO_COMISSOES_REPASSES,
     )
 
     try:

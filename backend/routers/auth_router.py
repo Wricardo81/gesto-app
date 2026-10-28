@@ -138,6 +138,7 @@ def fazer_login(
                 "papel_operacional": "gestor",
                 "permissoes": ["*"],
                 "nome": usuario.nome,
+                "tipo_conta": "tenant_admin",
             }
         )
 
@@ -187,6 +188,7 @@ def fazer_login(
             "profissional_nome": usuario_operacional.profissional_nome,
             "usuario_operacional_id": usuario_operacional.id,
             "nome": usuario_operacional.nome,
+            "tipo_conta": "usuario_operacional",
         }
     )
 

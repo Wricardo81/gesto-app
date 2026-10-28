@@ -1,4 +1,3 @@
-from sqlalchemy.exc import IntegrityError
 from datetime import datetime, UTC
 from typing import Any
 import re
@@ -6,6 +5,7 @@ import re
 import stripe
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import models
@@ -14,8 +14,11 @@ from services.ciclo_vida_assinatura_service import (
     registrar_evento_ciclo_vida_assinatura,
 )
 from database import SessaoLocal
-from security import obter_saas_admin_logado, validar_tenant_logado
-from security import obter_contexto_usuario_logado
+from security import (
+    obter_contexto_usuario_logado,
+    obter_saas_admin_logado,
+    validar_tenant_logado,
+)
 from services.planos_service import (
     listar_planos_assinatura,
     obter_plano_assinatura,
@@ -179,6 +182,101 @@ def listar_planos_saas(
 ):
     return listar_planos_assinatura()
 
+def obter_assinatura_stripe_validada(
+    *,
+    subscription_id,
+    barbearia_id,
+    customer_id,
+):
+    # Esta funcao consulta e valida identidade.
+    # Nao concede acesso, nao registra pagamento
+    # e nao modifica o banco de dados.
+    assinatura_esperada = str(
+        subscription_id or ""
+    ).strip()
+
+    empresa_esperada = str(
+        barbearia_id or ""
+    ).strip()
+
+    cliente_esperado = str(
+        customer_id or ""
+    ).strip()
+
+    if not all((
+        assinatura_esperada,
+        empresa_esperada,
+        cliente_esperado,
+    )):
+        raise ValueError(
+            "Identificadores obrigatorios da consulta Stripe ausentes."
+        )
+
+    configurar_stripe()
+
+    assinatura = stripe.Subscription.retrieve(
+        assinatura_esperada
+    )
+
+    # StripeObject permite conversao para dicionario.
+    # Listas, strings e respostas nulas nao representam
+    # uma assinatura valida.
+    if not isinstance(assinatura, dict):
+        if (
+            assinatura is None
+            or isinstance(
+                assinatura,
+                (list, tuple, str, bytes),
+            )
+        ):
+            raise ValueError("Resposta Stripe invalida.")
+
+        try:
+            assinatura = dict(assinatura)
+        except (TypeError, ValueError):
+            raise ValueError(
+                "Resposta Stripe invalida."
+            ) from None
+
+    if not assinatura:
+        raise ValueError("Resposta Stripe invalida.")
+
+    assinatura_recebida = str(
+        assinatura.get("id") or ""
+    ).strip()
+
+    metadata = assinatura.get("metadata") or {}
+
+    if not isinstance(metadata, dict):
+        metadata = dict(metadata)
+
+    empresa_recebida = str(
+        metadata.get("barbearia_id") or ""
+    ).strip()
+
+    cliente_recebido = str(
+        assinatura.get("customer") or ""
+    ).strip()
+
+    if assinatura_recebida != assinatura_esperada:
+        raise ValueError(
+            "Assinatura Stripe diferente da solicitada."
+        )
+
+    if empresa_recebida != empresa_esperada:
+        raise ValueError(
+            "Assinatura Stripe pertence a outra empresa."
+        )
+
+    if cliente_recebido != cliente_esperado:
+        raise ValueError(
+            "Assinatura Stripe pertence a outro cliente."
+        )
+
+    return assinatura
+
+
+# BITSAGENDA_CHECKOUT_RECUPERACAO_REAL_V1
 def decidir_recuperacao_checkout_stripe(
     *,
     sessao_esperada,
@@ -217,6 +315,9 @@ def decidir_recuperacao_checkout_stripe(
 
     return "bloquear"
 
+
+# BITSAGENDA_CHECKOUT_CONSULTA_VALIDADA_V1
+# BITSAGENDA_CHECKOUT_EXPIRACAO_ELEGIBILIDADE_V1
 def avaliar_expiracao_checkout_stripe(
     *,
     decisao,
@@ -253,6 +354,8 @@ def avaliar_expiracao_checkout_stripe(
 
     return "candidata_verificacao_final"
 
+
+# BITSAGENDA_CHECKOUT_EXPIRACAO_VINCULO_LOCAL_V1
 def verificar_vinculo_local_checkout_expirado(
     *,
     barbearia,
@@ -312,6 +415,7 @@ def verificar_vinculo_local_checkout_expirado(
         return "bloquear"
 
     return "verificacao_local_aprovada"
+
 
 def consultar_checkout_stripe_validado(
     *,
@@ -417,6 +521,8 @@ def consultar_checkout_stripe_validado(
         "url": sessao.get("url") if decisao == "reutilizar" else None,
     }
 
+
+# BITSAGENDA_STRIPE_CHAVE_VINCULADA_V1
 def criar_sessao_checkout_stripe(*, barbearia, price_id: str, success_url: str, cancel_url: str, plano_codigo: str, periodicidade: str, tentativa_id=None, idempotency_key=None, payload_fingerprint_esperado=None, retornar_parametros=False):
     parametros_checkout = {'mode': 'subscription', 'line_items': [{'price': price_id, 'quantity': 1}], 'success_url': success_url, 'cancel_url': cancel_url, 'metadata': {'barbearia_id': str(barbearia.id), 'tenant_slug': str(barbearia.slug), 'plano_codigo': str(plano_codigo), 'periodicidade': str(periodicidade)}, 'subscription_data': {'metadata': {'barbearia_id': str(barbearia.id), 'tenant_slug': str(barbearia.slug), 'plano_codigo': str(plano_codigo), 'periodicidade': str(periodicidade)}}}
     if tentativa_id is not None:
@@ -465,7 +571,6 @@ def criar_sessao_checkout_stripe(*, barbearia, price_id: str, success_url: str, 
         from copy import deepcopy
         return deepcopy(parametros_checkout)
     return stripe.checkout.Session.create(**parametros_checkout)
-
 
 
 def criar_checkout_stripe_para_barbearia(*, barbearia: models.Barbearia, plano_codigo: str, db: Session, origem: str='admin', periodicidade: str | None=None) -> dict:
@@ -628,7 +733,6 @@ def criar_checkout_stripe_para_barbearia(*, barbearia: models.Barbearia, plano_c
     return {'mensagem': 'Checkout criado com sucesso.', 'checkout_url': checkout['url'], 'checkout_session_id': checkout['id'], 'empresa': serializar_plano_empresa(barbearia)}
 
 
-
 @router.post("/api/saas/assinaturas/checkout")
 def criar_checkout_assinatura_saas(
     dados: CriarCheckoutAssinatura,
@@ -696,7 +800,11 @@ def criar_checkout_assinatura_admin(
         obter_contexto_usuario_logado
     ),
 ):
-    if str(contexto_usuario.get("papel") or "").strip().lower() != "gestor":
+    # BITSAGENDA_CHECKOUT_GESTOR_V1
+    if (
+        str(contexto_usuario.get("papel") or "").strip().lower()
+        != "gestor"
+    ):
         raise HTTPException(
             status_code=403,
             detail="Apenas o gestor pode contratar assinaturas.",
@@ -736,11 +844,78 @@ def criar_checkout_assinatura_admin(
             ),
         )
 
+    # BITSAGENDA_CHECKOUT_DUPLICADO_V1
+    assinatura_stripe_id = str(
+        barbearia.stripe_subscription_id or ""
+    ).strip()
+
+    estados_encerrados = {
+        "canceled",
+        "cancelled",
+        "cancelado",
+        "cancelada",
+        "incomplete_expired",
+    }
+
+    if (
+        assinatura_stripe_id
+        and status_assinatura not in estados_encerrados
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Esta empresa ja possui uma assinatura Stripe "
+                "vinculada. Utilize o fluxo de alteracao ou "
+                "regularizacao da assinatura existente."
+            ),
+        )
+
     return criar_checkout_stripe_para_barbearia(
         barbearia=barbearia,
         plano_codigo=dados.plano_codigo,
         db=db,
         periodicidade=dados.periodicidade,
+    )
+
+
+def bloquear_barbearia_stripe(db, barbearia_id):
+    """
+    Consulta uma empresa com bloqueio transacional.
+
+    O chamador controla commit e rollback.
+    No PostgreSQL, FOR UPDATE bloqueia a linha
+    ate o encerramento da transacao.
+
+    Esta funcao nao concede acesso nem altera
+    dados financeiros.
+    """
+    if (
+        isinstance(barbearia_id, bool)
+        or barbearia_id is None
+    ):
+        raise ValueError(
+            "Identificador da empresa Stripe invalido."
+        )
+
+    identificador_texto = str(barbearia_id).strip()
+
+    if (
+        not identificador_texto.isdecimal()
+        or int(identificador_texto) <= 0
+    ):
+        raise ValueError(
+            "Identificador da empresa Stripe invalido."
+        )
+
+    identificador = int(identificador_texto)
+
+    return (
+        db.query(models.Barbearia)
+        .filter(
+            models.Barbearia.id == identificador
+        )
+        .with_for_update()
+        .first()
     )
 
 
@@ -941,11 +1116,15 @@ def atualizar_barbearia_por_invoice(
 
     if not barbearia:
         return
-
+    # A busca inicial identifica a empresa pela assinatura Stripe.
+    # O bloqueio usa a chave interna da empresa encontrada.
     barbearia = bloquear_barbearia_stripe(db, barbearia.id)
 
+    # A assinatura pode ter mudado enquanto a transacao
+    # aguardava o bloqueio da linha da empresa.
     if not barbearia or barbearia.stripe_subscription_id != subscription_id:
         return
+
 
     status_assinatura_atual = (
         barbearia.status_assinatura
@@ -968,7 +1147,7 @@ def atualizar_barbearia_por_invoice(
     if status_invoice == "paid":
         barbearia.status_pagamento = "em_dia"
         barbearia.plano_ativo = True
-        barbearia.ultimo_pagamento_em = datetime.utcnow()
+        barbearia.ultimo_pagamento_em = datetime.now(UTC).replace(tzinfo=None)
 
     elif status_invoice in {
         "open",
@@ -999,99 +1178,6 @@ def atualizar_barbearia_por_invoice(
     if commit:
         db.commit()
 
-
-def obter_assinatura_stripe_validada(
-    *,
-    subscription_id,
-    barbearia_id,
-    customer_id,
-):
-    # Esta funcao consulta e valida identidade.
-    # Nao concede acesso, nao registra pagamento
-    # e nao modifica o banco de dados.
-    assinatura_esperada = str(
-        subscription_id or ""
-    ).strip()
-
-    empresa_esperada = str(
-        barbearia_id or ""
-    ).strip()
-
-    cliente_esperado = str(
-        customer_id or ""
-    ).strip()
-
-    if not all((
-        assinatura_esperada,
-        empresa_esperada,
-        cliente_esperado,
-    )):
-        raise ValueError(
-            "Identificadores obrigatorios da consulta Stripe ausentes."
-        )
-
-    configurar_stripe()
-
-    assinatura = stripe.Subscription.retrieve(
-        assinatura_esperada
-    )
-
-    # StripeObject permite conversao para dicionario.
-    # Listas, strings e respostas nulas nao representam
-    # uma assinatura valida.
-    if not isinstance(assinatura, dict):
-        if (
-            assinatura is None
-            or isinstance(
-                assinatura,
-                (list, tuple, str, bytes),
-            )
-        ):
-            raise ValueError("Resposta Stripe invalida.")
-
-        try:
-            assinatura = dict(assinatura)
-        except (TypeError, ValueError):
-            raise ValueError(
-                "Resposta Stripe invalida."
-            ) from None
-
-    if not assinatura:
-        raise ValueError("Resposta Stripe invalida.")
-
-    assinatura_recebida = str(
-        assinatura.get("id") or ""
-    ).strip()
-
-    metadata = assinatura.get("metadata") or {}
-
-    if not isinstance(metadata, dict):
-        metadata = dict(metadata)
-
-    empresa_recebida = str(
-        metadata.get("barbearia_id") or ""
-    ).strip()
-
-    cliente_recebido = str(
-        assinatura.get("customer") or ""
-    ).strip()
-
-    if assinatura_recebida != assinatura_esperada:
-        raise ValueError(
-            "Assinatura Stripe diferente da solicitada."
-        )
-
-    if empresa_recebida != empresa_esperada:
-        raise ValueError(
-            "Assinatura Stripe pertence a outra empresa."
-        )
-
-    if cliente_recebido != cliente_esperado:
-        raise ValueError(
-            "Assinatura Stripe pertence a outro cliente."
-        )
-
-    return assinatura
 
 @router.post("/api/webhooks/stripe")
 async def webhook_stripe(
@@ -1479,28 +1565,6 @@ async def webhook_stripe(
                             ),
                         }
 
-
-                    if (
-                        not sessao_esperada
-                        and assinatura_existente
-                        and assinatura_checkout
-                        and assinatura_existente != assinatura_checkout
-                    ):
-                        registro.status = "ignorado"
-                        registro.processado_em = datetime.now(UTC).replace(
-                            tzinfo=None
-                        )
-                        db.commit()
-
-                        return {
-                            "received": True,
-                            "ignored": True,
-                            "reason": (
-                                "Checkout legado de assinatura diferente "
-                                "da assinatura vinculada."
-                            ),
-                        }
-
                     estado_anterior_checkout = (
                         capturar_estado_assinatura(
                             barbearia
@@ -1516,7 +1580,7 @@ async def webhook_stripe(
                     # autoriza consulta para reconciliacao.
                     assinatura_consultada = None
 
-                    if sessao_esperada or payment_status == "paid":
+                    if sessao_esperada:
                         if not subscription_id or not customer_id:
                             raise ValueError(
                                 "Checkout Stripe sem identificadores "
@@ -1617,44 +1681,3 @@ async def webhook_stripe(
     return {
         "recebido": True,
     }
-
-
-def bloquear_barbearia_stripe(db, barbearia_id):
-    """
-    Consulta uma empresa com bloqueio transacional.
-
-    O chamador controla commit e rollback.
-    No PostgreSQL, FOR UPDATE bloqueia a linha
-    ate o encerramento da transacao.
-
-    Esta funcao nao concede acesso nem altera
-    dados financeiros.
-    """
-    if (
-        isinstance(barbearia_id, bool)
-        or barbearia_id is None
-    ):
-        raise ValueError(
-            "Identificador da empresa Stripe invalido."
-        )
-
-    identificador_texto = str(barbearia_id).strip()
-
-    if (
-        not identificador_texto.isdecimal()
-        or int(identificador_texto) <= 0
-    ):
-        raise ValueError(
-            "Identificador da empresa Stripe invalido."
-        )
-
-    identificador = int(identificador_texto)
-
-    return (
-        db.query(models.Barbearia)
-        .filter(
-            models.Barbearia.id == identificador
-        )
-        .with_for_update()
-        .first()
-    )

@@ -169,11 +169,8 @@ def test_plano_invalido_continua_rejeitado():
         )
 
 
-def test_plano_tecnico_mercado_pago_permanece_compativel():
-    plano = obter_plano_assinatura(
-        "teste_mp"
-    )
+def test_plano_tecnico_mercado_pago_foi_descontinuado():
+    import pytest
 
-    assert plano.codigo == "teste_mp"
-    assert plano.periodicidade == "teste"
-    assert plano.valor_total == 1.00
+    with pytest.raises(ValueError, match='Plano de assinatura invalido'):
+        obter_plano_assinatura('teste_mp')

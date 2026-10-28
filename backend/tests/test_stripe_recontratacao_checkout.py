@@ -27,8 +27,6 @@ def test_nova_contratacao_apos_cancelamento_e_permitida():
         "sub_antiga",
     )
 
-    atual.stripe_checkout_session_id = "cs_teste"
-
     executar(
         atual,
         criar_checkout(

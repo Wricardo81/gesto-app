@@ -25,6 +25,9 @@ def get_db():
 def ler_configuracoes(
     tenant_slug: str,
     db: Session = Depends(get_db),
+    _tenant_autorizado: str = Depends(
+        validar_tenant_logado
+    ),
 ):
     configuracao = configuracao_service.ler_configuracoes(
         db,

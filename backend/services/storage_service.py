@@ -202,6 +202,16 @@ async def salvar_imagem_branding(
             content_type=arquivo.content_type or "application/octet-stream",
         )
 
+    if settings.app_env.strip().lower() == "production":
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Storage local nao e permitido em production. "
+                "Configure SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY "
+                "e SUPABASE_STORAGE_BUCKET."
+            ),
+        )
+
     return upload_local_branding(
         tenant_slug=tenant_slug,
         tipo=tipo_validado,

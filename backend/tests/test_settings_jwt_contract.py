@@ -1,4 +1,4 @@
-import importlib.util
+﻿import importlib.util
 from pathlib import Path
 
 import pytest
@@ -52,7 +52,7 @@ def test_settings_sem_jwt_pode_iniciar():
     configuracao = modulo.Settings(
         _env_file=None,
         database_url=
-            "sqlite:///:memory:",
+            "postgresql://usuario:senha@localhost:5432/bitsagenda_test",
         app_env=
             "production",
         whatsapp_transport_mode=

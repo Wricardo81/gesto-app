@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -57,7 +58,6 @@ class Settings(BaseSettings):
     stripe_price_empresa_trimestral: str | None = None
     stripe_price_empresa_semestral: str | None = None
     stripe_price_empresa_anual: str | None = None
-    stripe_checkout_reserva_ativa: bool = False
 
     supabase_url: str | None = None
     supabase_service_role_key: str | None = None
@@ -101,6 +101,28 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def validar_configuracao_producao(self) -> "Settings":
+        ambiente = self.app_env.strip().lower()
+
+        if ambiente != "production":
+            return self
+
+        database_url = self.database_url.strip()
+
+        if not database_url:
+            raise ValueError(
+                "DATABASE_URL e obrigatoria em production."
+            )
+
+        if database_url.lower().startswith("sqlite"):
+            raise ValueError(
+                "SQLite nao e permitido em production. "
+                "Configure DATABASE_URL com PostgreSQL."
+            )
+
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

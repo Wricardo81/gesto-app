@@ -1,5 +1,8 @@
 from datetime import date
 
+import json
+
+import database
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -13,7 +16,8 @@ from security import criar_token_acesso
 
 
 @pytest.fixture()
-def ambiente_http_fila():
+def ambiente_http_fila(monkeypatch):
+    global _SESSION_ATIVA_FILA
     engine = create_engine(
         "sqlite://",
         connect_args={
@@ -32,6 +36,22 @@ def ambiente_http_fila():
         autocommit=False,
         autoflush=False,
     )
+
+    models.Barbearia.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+    models.UsuarioOperacional.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+
+    monkeypatch.setattr(
+        database,
+        "SessaoLocal",
+        TestSession,
+    )
+    _SESSION_ATIVA_FILA = TestSession
 
     def override_get_db():
         db = TestSession()
@@ -53,8 +73,12 @@ def ambiente_http_fila():
             "Session": TestSession,
         }
     finally:
+        _SESSION_ATIVA_FILA = None
         app.dependency_overrides.clear()
         engine.dispose()
+
+
+_SESSION_ATIVA_FILA = None
 
 
 def cabecalho(
@@ -63,23 +87,69 @@ def cabecalho(
     papel="recepcao",
     permissoes=None,
 ):
-    token = criar_token_acesso(
-        {
-            "sub": tenant_slug,
-            "tenant_slug": tenant_slug,
-            "email": f"{papel}@teste.com",
-            "role": "tenant_admin",
-            "papel": papel,
-            "perfil_operacional": papel,
-            "papel_operacional": papel,
-            "permissoes": permissoes or [],
-            "nome": f"{papel.title()} Teste",
-        }
+    assert _SESSION_ATIVA_FILA is not None
+
+    permissoes = (
+        list(permissoes)
+        if permissoes is not None
+        else []
     )
 
-    return {
-        "Authorization": f"Bearer {token}"
+    email = f"{papel}@teste.com"
+    operacional = papel in {"recepcao", "prestador"}
+
+    payload = {
+        "sub": tenant_slug,
+        "tenant_slug": tenant_slug,
+        "email": email,
+        "role": "tenant_admin",
+        "permissoes": permissoes,
+        "nome": f"{papel.title()} Teste",
     }
+
+    with _SESSION_ATIVA_FILA() as db:
+        if operacional:
+            usuario = models.UsuarioOperacional(
+                barbearia_slug=tenant_slug,
+                nome=f"{papel.title()} Teste",
+                email=email,
+                senha_hash="hash-ficticio",
+                papel=papel,
+                permissoes_json=json.dumps(permissoes),
+                ativo=True,
+            )
+
+            db.add(usuario)
+            db.commit()
+            db.refresh(usuario)
+
+            payload["tipo_conta"] = "usuario_operacional"
+            payload["usuario_operacional_id"] = usuario.id
+            payload["papel"] = papel
+
+        else:
+            empresa = (
+                db.query(models.Barbearia)
+                .filter(models.Barbearia.slug == tenant_slug)
+                .first()
+            )
+
+            if empresa is None:
+                empresa = models.Barbearia(
+                    nome="Empresa Ficticia",
+                    slug=tenant_slug,
+                    email=email,
+                )
+                db.add(empresa)
+            else:
+                empresa.email = email
+
+            db.commit()
+            payload["tipo_conta"] = "tenant_admin"
+            payload["papel"] = papel
+
+    token = criar_token_acesso(payload)
+    return {"Authorization": f"Bearer {token}"}
 
 
 def criar_item(

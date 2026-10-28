@@ -64,19 +64,101 @@ def test_checkout_registra_evento():
 
 
 def test_checkout_evento_antes_commit():
-    bloco = bloco_checkout()
+    import ast
 
-    pos_evento = bloco.find(
-        "registrar_evento_ciclo_vida_assinatura("
+    codigo = ROUTER
+    arvore = ast.parse(codigo)
+
+    webhooks = [
+        no for no in arvore.body
+        if isinstance(no, ast.AsyncFunctionDef)
+        and no.name == "webhook_stripe"
+    ]
+    assert len(webhooks) == 1
+
+    webhook = webhooks[0]
+
+    ramos_checkout = [
+        no for no in ast.walk(webhook)
+        if isinstance(no, ast.If)
+        and ast.unparse(no.test)
+        == "tipo_evento == 'checkout.session.completed'"
+    ]
+    assert len(ramos_checkout) == 1
+
+    registros_historico = [
+        no for no in ast.walk(ramos_checkout[0])
+        if isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "registrar_evento_ciclo_vida_assinatura"
+    ]
+    assert len(registros_historico) == 1
+
+    # O commit principal deve estar diretamente no bloco try
+    # que engloba os ramos financeiros, nao dentro do checkout.
+    blocos_try = [
+        no for no in ast.walk(webhook)
+        if isinstance(no, ast.Try)
+        and ramos_checkout[0] in no.body
+    ]
+    assert len(blocos_try) == 1
+
+    bloco = blocos_try[0]
+
+    commits_normais = [
+        no for no in bloco.body
+        if isinstance(no, ast.Expr)
+        and isinstance(no.value, ast.Call)
+        and ast.unparse(no.value.func) == "db.commit"
+    ]
+    assert len(commits_normais) == 1
+    commit_normal = commits_normais[0]
+
+    # Conclusao do registro idempotente antes do commit.
+    conclusoes = [
+        no for no in bloco.body
+        if isinstance(no, ast.Assign)
+        and any(
+            isinstance(alvo, ast.Attribute)
+            and isinstance(alvo.value, ast.Name)
+            and alvo.value.id == "registro"
+            and alvo.attr == "status"
+            for alvo in no.targets
+        )
+        and isinstance(no.value, ast.Constant)
+        and no.value.value == "processado"
+    ]
+    assert len(conclusoes) == 1
+
+    assert (
+        registros_historico[0].lineno
+        < conclusoes[0].lineno
+        < commit_normal.lineno
     )
 
-    pos_commit = bloco.find(
-        "db.commit()"
-    )
+    # O commit antecipado somente e permitido no caminho
+    # de empresa desativada, marcado como ignorado.
+    ramos_desativados = [
+        no for no in ast.walk(ramos_checkout[0])
+        if isinstance(no, ast.If)
+        and ast.unparse(no.test)
+        == "status_assinatura_atual == 'desativada'"
+    ]
+    assert len(ramos_desativados) == 1
 
-    assert pos_evento >= 0
-    assert pos_commit >= 0
-    assert pos_evento < pos_commit
+    ramo_desativado = ramos_desativados[0]
+    assert any(
+        isinstance(no, ast.Assign)
+        and isinstance(no.value, ast.Constant)
+        and no.value.value == "ignorado"
+        for no in ramo_desativado.body
+    )
+    assert any(
+        isinstance(no, ast.Call)
+        and ast.unparse(no.func) == "db.commit"
+        for instrucao in ramo_desativado.body
+        for no in ast.walk(instrucao)
+    )
 
 
 def test_checkout_preserva_estados_atuais():

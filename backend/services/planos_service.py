@@ -97,16 +97,6 @@ ALIASES_LEGADOS_PLANOS = {
 }
 
 
-PLANO_TESTE_MP = PlanoAssinatura(
-    codigo="teste_mp",
-    nome="Teste Mercado Pago",
-    periodicidade="teste",
-    meses=1,
-    desconto_percentual=0,
-    valor_total=1.00,
-    valor_mensal_equivalente=1.00,
-    stripe_price_env="stripe_price_teste_mp",
-)
 
 
 def normalizar_codigo(valor: str | None) -> str:
@@ -191,8 +181,6 @@ def obter_plano_assinatura(
     )
 
     # Plano tecnico preservado exatamente como antes.
-    if codigo_normalizado == "teste_mp":
-        return PLANO_TESTE_MP
 
     periodicidade_normalizada = (
         normalizar_codigo(periodicidade)

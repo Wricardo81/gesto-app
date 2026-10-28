@@ -13,7 +13,7 @@ from security import criar_token_acesso
 
 
 @pytest.fixture()
-def ambiente_http():
+def ambiente_http(monkeypatch):
     engine = create_engine(
         "sqlite://",
         connect_args={
@@ -37,11 +37,79 @@ def ambiente_http():
         checkfirst=True,
     )
 
+    models.Barbearia.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+
+    models.UsuarioOperacional.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+
     TestSession = sessionmaker(
         bind=engine,
         autocommit=False,
         autoflush=False,
     )
+
+    # A seguranca importa SessaoLocal dentro da funcao.
+    # O monkeypatch garante que ela use este SQLite isolado.
+    monkeypatch.setattr(
+        "database.SessaoLocal",
+        TestSession,
+    )
+
+    import json
+
+    with TestSession() as db:
+        db.add(
+            models.Barbearia(
+                slug="tenant-teste",
+                nome="Empresa HTTP Teste",
+                email="gestor@teste.com",
+                senha_hash="hash-ficticio",
+                plano_codigo="profissional",
+                plano_ativo=True,
+            )
+        )
+
+        for identificador, papel, permissoes in (
+            (
+                1,
+                "recepcao",
+                [
+                    "ver_dashboard",
+                    "ver_agenda_geral",
+                    "ver_fila_espera",
+                    "gerenciar_fila_espera",
+                ],
+            ),
+            (
+                2,
+                "prestador",
+                [
+                    "ver_agenda_propria",
+                    "concluir_agendamento",
+                    "ver_financeiro_proprio",
+                    "ver_comissao_propria",
+                ],
+            ),
+        ):
+            db.add(
+                models.UsuarioOperacional(
+                    id=identificador,
+                    barbearia_slug="tenant-teste",
+                    nome=f"{papel.title()} Teste",
+                    email=f"{papel}@teste.com",
+                    senha_hash="hash-ficticio",
+                    papel=papel,
+                    permissoes_json=json.dumps(permissoes),
+                    ativo=True,
+                )
+            )
+
+        db.commit()
 
     def override_get_db():
         db = TestSession()
@@ -93,6 +161,21 @@ def cabecalho_tenant(
             "tenant_slug": tenant_slug,
             "email": f"{papel}@teste.com",
             "role": "tenant_admin",
+            "tipo_conta": (
+                "tenant_admin"
+                if papel == "gestor"
+                else "usuario_operacional"
+            ),
+            **(
+                {}
+                if papel == "gestor"
+                else {
+                    "usuario_operacional_id": {
+                        "recepcao": 1,
+                        "prestador": 2,
+                    }[papel]
+                }
+            ),
             "papel": papel,
             "perfil_operacional": papel,
             "papel_operacional": papel,

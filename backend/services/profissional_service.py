@@ -42,6 +42,96 @@ def cadastrar_novo_profissional(
             detail="Informe o nome do profissional.",
         )
 
+    empresa = (
+        db.query(models.Barbearia)
+        .filter(models.Barbearia.slug == tenant_slug)
+        .with_for_update()
+        .first()
+    )
+
+    if empresa is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Estabelecimento nao encontrado.",
+        )
+
+    plano_codigo = str(
+        empresa.plano_codigo or ""
+    ).strip().lower()
+
+    # Mesma equivalencia historica usada no catalogo de planos.
+    aliases_legados = {
+        "mensal": "essencial",
+        "trimestral": "profissional",
+        "anual": "empresa",
+    }
+
+    plano_codigo = aliases_legados.get(
+        plano_codigo,
+        plano_codigo,
+    )
+
+    limites_profissionais = {
+        "essencial": 2,
+        "profissional": 8,
+        "teste": 2,
+    }
+
+    # Codigos reconhecidos pelo catalogo e por fluxos
+    # historicos. Apenas "empresa" possui ausencia
+    # intencional de limite numerico nesta validacao.
+    planos_reconhecidos = {
+        "essencial",
+        "profissional",
+        "empresa",
+        "teste",
+        "mensal",
+        "trimestral",
+        "anual",
+    }
+
+    if plano_codigo not in planos_reconhecidos:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "codigo": "PLANO_INVALIDO",
+                "mensagem": (
+                    "Plano de assinatura nao reconhecido. "
+                    "Contate o suporte."
+                ),
+                "plano": plano_codigo,
+            },
+        )
+
+    limite_profissionais = limites_profissionais.get(
+        plano_codigo
+    )
+
+    if limite_profissionais is not None:
+        quantidade_profissionais = (
+            db.query(func.count(models.Profissional.id))
+            .filter(
+                models.Profissional.barbearia_slug == tenant_slug
+            )
+            .scalar()
+            or 0
+        )
+
+        if quantidade_profissionais >= limite_profissionais:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "codigo": "LIMITE_PROFISSIONAIS_PLANO",
+                    "mensagem": (
+                        f"O plano {plano_codigo.capitalize()} "
+                        f"permite ate {limite_profissionais} profissionais."
+                    ),
+                    "plano": plano_codigo,
+                    "limite": limite_profissionais,
+                    "utilizado": quantidade_profissionais,
+                },
+            )
+
     nome_normalizado = nome.lower()
 
     profissional_existente = (

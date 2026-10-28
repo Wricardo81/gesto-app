@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     stripe_price_empresa_trimestral: str | None = None
     stripe_price_empresa_semestral: str | None = None
     stripe_price_empresa_anual: str | None = None
+    stripe_checkout_reserva_ativa: bool = False
 
     supabase_url: str | None = None
     supabase_service_role_key: str | None = None

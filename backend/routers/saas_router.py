@@ -1356,7 +1356,10 @@ def atualizar_dados_barbearia(
         barbearia.email = novo_email
 
     if dados.plano_ativo is not None:
-        barbearia.plano_ativo = dados.plano_ativo
+        registrar_decisao_administrativa(
+            barbearia,
+            ativo=dados.plano_ativo,
+        )
 
     try:
         sincronizar_audiencia_engenharia_bits(

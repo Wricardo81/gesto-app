@@ -1,4 +1,4 @@
-from datetime import (
+﻿from datetime import (
     date,
     timedelta,
 )
@@ -29,6 +29,12 @@ def ambiente_confirmacao_http(
     )
 
     models.Agendamento.__table__.create(
+        bind=engine,
+        checkfirst=True,
+    )
+
+
+    models.OutboxPush.__table__.create(
         bind=engine,
         checkfirst=True,
     )
@@ -215,10 +221,26 @@ def test_cliente_confirma_presenca(
 
     assert resposta.status_code == 200
 
-    assert (
-        ambiente_confirmacao_http["envios_push"]
-        == [7101]
-    )
+    db_outbox = Session()
+
+    try:
+        eventos_outbox = (
+            db_outbox.query(models.OutboxPush)
+            .filter(
+                models.OutboxPush.agendamento_id == 7101
+            )
+            .all()
+        )
+
+        assert len(eventos_outbox) == 1
+
+        assert (
+            eventos_outbox[0].chave_idempotencia
+            == "confirmacao-presenca:7101"
+        )
+
+    finally:
+        db_outbox.close()
 
     dados = resposta.json()
 
@@ -296,10 +318,26 @@ def test_confirmacao_repetida_e_idempotente(
         == primeiro_timestamp
     )
 
-    assert (
-        ambiente_confirmacao_http["envios_push"]
-        == [7101]
-    )
+    db_outbox = Session()
+
+    try:
+        eventos_outbox = (
+            db_outbox.query(models.OutboxPush)
+            .filter(
+                models.OutboxPush.agendamento_id == 7101
+            )
+            .all()
+        )
+
+        assert len(eventos_outbox) == 1
+
+        assert (
+            eventos_outbox[0].chave_idempotencia
+            == "confirmacao-presenca:7101"
+        )
+
+    finally:
+        db_outbox.close()
 
     db = Session()
 

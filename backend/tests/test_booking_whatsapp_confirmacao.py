@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+﻿from datetime import date, timedelta
 
 import pytest
 
@@ -32,6 +32,7 @@ def ambiente_confirmacao_booking(
         models.Agendamento.__table__,
         models.BloqueioAgenda.__table__,
         models.SessaoBookingWhatsApp.__table__,
+        models.OutboxPush.__table__,
     ]
 
     for tabela in tabelas:

@@ -685,3 +685,294 @@ select:focus-visible {
         transition: none !important;
     }
 }
+
+
+/* BITSAGENDA_CADASTRO_PLANOS_V1 */
+.cadastro-planos {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 8px 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.cadastro-planos legend {
+  margin-bottom: 8px;
+  font-weight: 800;
+}
+
+.cadastro-planos-ajuda {
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.cadastro-planos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cadastro-plano-opcao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.cadastro-plano-opcao:has(input:checked) {
+  border-color: #0f766e;
+  background: #f0fdfa;
+}
+
+.cadastro-plano-opcao input {
+  align-self: flex-start;
+  accent-color: #0f766e;
+}
+
+.cadastro-plano-opcao strong {
+  font-size: 0.95rem;
+}
+
+.cadastro-plano-opcao span {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+@media (max-width: 640px) {
+  .cadastro-planos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* BITSAGENDA_CADASTRO_UI_PREMIUM_V1 */
+
+/* Escolha do plano */
+
+.cadastro-planos {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 20px 0 26px;
+    padding: 0;
+    border: 0;
+}
+
+.cadastro-planos legend {
+    padding: 0;
+    margin-bottom: 12px;
+    color: #f8fafc;
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.cadastro-planos-ajuda {
+    margin: 0 0 22px;
+    color: #cbd5e1;
+    font-size: 0.96rem;
+    line-height: 1.65;
+}
+
+.cadastro-planos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* Cartoes de planos */
+
+.cadastro-plano-opcao {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    min-height: 185px;
+    padding: 22px;
+    border: 2px solid #426477;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #102b35, #071c26);
+    color: #f8fafc;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease,
+        background .2s ease;
+}
+
+.cadastro-plano-opcao:hover {
+    border-color: #64ffda;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.cadastro-plano-opcao:focus-within {
+    outline: 3px solid #64ffda;
+    outline-offset: 3px;
+}
+
+.cadastro-plano-opcao input[type="radio"] {
+    display: block;
+    align-self: flex-start;
+    flex: 0 0 auto;
+    width: 23px;
+    height: 23px;
+    margin: 0;
+    padding: 0;
+    accent-color: #10b981;
+    cursor: pointer;
+}
+
+.cadastro-plano-opcao strong {
+    display: block;
+    color: #ffffff;
+    font-size: clamp(1.05rem, 1.5vw, 1.22rem);
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.cadastro-plano-opcao span {
+    display: block;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+/* Plano selecionado */
+
+.cadastro-plano-opcao:has(input[type="radio"]:checked) {
+    border-color: #25dba4;
+    background: linear-gradient(135deg, #e9fff5, #b8f5dc);
+    box-shadow:
+        0 0 0 2px rgba(37, 219, 164, 0.16),
+        0 12px 28px rgba(0, 0, 0, 0.2);
+}
+
+.cadastro-plano-opcao:has(input[type="radio"]:checked) strong {
+    color: #07372d;
+}
+
+.cadastro-plano-opcao:has(input[type="radio"]:checked) span {
+    color: #255348;
+}
+
+.cadastro-plano-opcao:has(input[type="radio"]:checked)
+input[type="radio"] {
+    accent-color: #047857;
+}
+
+/* Botao principal */
+
+#btn-cadastro-publico {
+    width: 100%;
+    min-height: 64px;
+    padding: 18px 24px;
+    border: 1px solid #25dba4;
+    border-radius: 18px;
+    background: linear-gradient(100deg, #31efc2, #74f5a2);
+    color: #052a25;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(17, 204, 143, 0.2);
+    cursor: pointer;
+    transition:
+        transform .2s ease,
+        filter .2s ease,
+        box-shadow .2s ease;
+}
+
+#btn-cadastro-publico:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+    box-shadow: 0 14px 32px rgba(17, 204, 143, 0.28);
+}
+
+#btn-cadastro-publico:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+#btn-cadastro-publico:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+/* Legibilidade do formulario */
+
+.cadastro-publico-form input:not([type="radio"]):not([type="hidden"]),
+.cadastro-publico-form select {
+    min-height: 52px;
+    border: 1px solid #64748b;
+    border-radius: 12px;
+    background: #102a35;
+    color: #f8fafc;
+    font-size: 1rem;
+}
+
+.cadastro-publico-form input::placeholder {
+    color: #b8c5d1;
+    opacity: 1;
+}
+
+.cadastro-publico-form input:not([type="radio"]):focus,
+.cadastro-publico-form select:focus {
+    border-color: #64ffda;
+    outline: 2px solid rgba(100, 255, 218, .55);
+    outline-offset: 1px;
+}
+
+.cadastro-publico-form label:not(.cadastro-plano-opcao) {
+    color: #f1f5f9;
+}
+
+.cadastro-submit-nota {
+    color: #cbd5e1;
+    font-size: .9rem;
+    line-height: 1.65;
+    text-align: center;
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+    .cadastro-planos-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cadastro-plano-opcao {
+        min-height: 150px;
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    #btn-cadastro-publico {
+        min-height: 60px;
+        padding: 16px;
+        font-size: .95rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cadastro-plano-opcao,
+    #btn-cadastro-publico {
+        transition: none;
+    }
+
+    .cadastro-plano-opcao:hover,
+    #btn-cadastro-publico:hover {
+        transform: none;
+    }
+}

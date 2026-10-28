@@ -328,7 +328,24 @@ function calcularResumoFinanceiroSaas(clientes) {
     ).length;
 
     const mrrReal = clientes
-        .filter(cliente => Boolean(cliente.acesso_ativo))
+        .filter((cliente) => {
+            const plano = String(
+                cliente.plano_codigo || ""
+            ).trim().toLowerCase();
+
+            const assinatura = String(
+                cliente.status_assinatura || ""
+            ).trim().toLowerCase();
+
+            const pagamento = String(
+                cliente.status_pagamento || ""
+            ).trim().toLowerCase();
+
+            return Boolean(cliente.acesso_ativo)
+                && ["essencial", "profissional", "empresa"].includes(plano)
+                && ["active", "mercado_pago_aprovado"].includes(assinatura)
+                && pagamento === "em_dia";
+        })
         .reduce((totalAtual, cliente) => {
             return totalAtual + Number(cliente.valor_mensal || 0);
         }, 0);
@@ -4642,58 +4659,6 @@ async function criarCheckoutAssinaturaSaas(empresaId) {
     }
 }
 
-async function criarCheckoutMercadoPagoSaas(empresaId, planoCodigo) {
-    const confirmar = window.confirm(
-        `Deseja gerar pagamento online do plano ${planoCodigo.toUpperCase()} para esta empresa?`
-    );
-
-    if (!confirmar) {
-        return;
-    }
-
-    try {
-        const resposta = await saasRequest(
-            "/api/saas/mercado-pago/checkout",
-            {
-                method: "POST",
-                body: {
-                    barbearia_id: empresaId,
-                    plano_codigo: planoCodigo,
-                },
-            }
-        );
-
-        console.log(
-            "Resposta pagamento online:",
-            resposta
-        );
-
-        if (
-            !resposta
-            || !resposta.checkout_url
-        ) {
-            exibirMensagemSaas(
-               "Pagamento iniciado, mas não foi possível abrir a página de pagamento.",
-                "erro"
-            );
-
-            return;
-        }
-
-        invalidarSecoesSaas([
-            "secao-saas-dashboard",
-            "secao-saas-empresas",
-            "secao-saas-assinaturas",
-        ]);
-
-        window.location.href = resposta.checkout_url;
-
-    } catch (erro) {
-        tratarErroSaas(erro);
-    }
-}
-
-
 function tratarRetornoPagamentosSaas() {
     const parametros = new URLSearchParams(
         window.location.search
@@ -5177,7 +5142,6 @@ window.carregarAvisosSaas = carregarAvisosSaas;
 window.alternarStatusAvisoSaas = alternarStatusAvisoSaas;
 window.carregarAssinaturasSaas = carregarAssinaturasSaas;
 window.criarCheckoutAssinaturaSaas = criarCheckoutAssinaturaSaas;
-window.criarCheckoutMercadoPagoSaas = criarCheckoutMercadoPagoSaas;
 window.alterarStatusEmpresaSaas = alterarStatusEmpresaSaas;
 window.excluirEmpresaTesteSaas = excluirEmpresaTesteSaas;
 window.limparFiltrosEmpresasSaas = limparFiltrosEmpresasSaas;

@@ -327,6 +327,44 @@
                 </div>
 
 
+                <fieldset class="cadastro-planos">
+                    <legend>Escolha o plano para experimentar</legend>
+                    <p class="cadastro-planos-ajuda">
+                        Selecione os recursos que deseja conhecer.
+                        Nenhum pagamento sera solicitado agora.
+                    </p>
+
+                    <div class="cadastro-planos-grid">
+                        <label class="cadastro-plano-opcao">
+                            <input type="radio" name="plano-cadastro"
+                                value="teste" checked>
+                            <strong>Teste basico</strong>
+                            <span>Recursos basicos, ate 2 profissionais</span>
+                        </label>
+
+                        <label class="cadastro-plano-opcao">
+                            <input type="radio" name="plano-cadastro"
+                                value="essencial">
+                            <strong>Essencial - R$ 59/mes</strong>
+                            <span>Agenda, clientes e ate 2 profissionais</span>
+                        </label>
+
+                        <label class="cadastro-plano-opcao">
+                            <input type="radio" name="plano-cadastro"
+                                value="profissional">
+                            <strong>Profissional - R$ 129/mes</strong>
+                            <span>Ate 8 profissionais, comissoes e relatorios</span>
+                        </label>
+
+                        <label class="cadastro-plano-opcao">
+                            <input type="radio" name="plano-cadastro"
+                                value="empresa">
+                            <strong>Empresa - R$ 299/mes</strong>
+                            <span>Recursos do Profissional e maior capacidade</span>
+                        </label>
+                    </div>
+                </fieldset>
+
                 <input
                     type="hidden"
                     id="cadastro-plano-codigo"
@@ -348,8 +386,8 @@
 
                     <p class="cadastro-submit-nota">
                         Ao continuar, seu per&iacute;odo de teste
-                        &eacute; iniciado. Planos pagos seguem para
-                        o checkout seguro quando aplic&aacute;vel.
+                        &eacute; iniciado conforme o plano escolhido.
+                        O pagamento poder&aacute; ser feito depois, no painel.
                     </p>
 
                 </div>
@@ -385,7 +423,7 @@
     <script src="./js/config.js?v=95"></script>
     <script src="./js/api.js?v=96"></script>
     <script src="./js/diagnostico.js?v=1"></script>
-    <script src="./js/cadastro.js?v=3"></script>
+    <script src="./js/cadastro.js?v=4"></script>
     <script src="./js/pwa.js?v=8"></script>
 
 </body>

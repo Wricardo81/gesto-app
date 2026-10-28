@@ -581,61 +581,34 @@ function traduzirStatusPagamento(status) {
 
 
 function assinaturaAdminEstaAtiva(config) {
-    const statusPagamento = String(
-        config?.status_pagamento || ""
-    )
-        .trim()
-        .toLowerCase();
+    // O backend e a fonte oficial do estado da assinatura.
+    if (typeof config?.assinatura_ativa === "boolean") {
+        return config.assinatura_ativa;
+    }
 
     const statusAssinatura = String(
         config?.status_assinatura || ""
-    )
-        .trim()
-        .toLowerCase();
+    ).trim().toLowerCase();
 
-    const gatewayPagamento = String(
-        config?.gateway_pagamento || ""
-    )
-        .trim()
-        .toLowerCase();
+    const statusPagamento = String(
+        config?.status_pagamento || ""
+    ).trim().toLowerCase();
 
-    const planoCodigo = String(
-        config?.plano_codigo || ""
-    )
-        .trim()
-        .toLowerCase();
-
-    if (config?.assinatura_ativa === true) {
-        return true;
-    }
-
-    if (statusPagamento === "em_dia") {
-        return true;
-    }
-
+    // Trial nao deve ser interpretado como assinatura paga.
     if (
-        [
-            "active",
-            "checkout_concluido",
-            "mercado_pago_aprovado",
-        ].includes(statusAssinatura)
+        ["trial", "trialing"].includes(statusAssinatura)
+        || ["trial", "teste"].includes(statusPagamento)
     ) {
-        return true;
+        return false;
     }
 
-    if (
-        gatewayPagamento
-        && planoCodigo
-        && statusPagamento !== "teste"
-        && statusPagamento !== "trial"
-        && statusPagamento !== "pendente"
-        && statusPagamento !== "vencido"
-        && statusPagamento !== "cancelado"
-    ) {
-        return true;
-    }
-
-    return false;
+    return statusAssinatura === "active"
+        || (
+            statusPagamento === "em_dia"
+            && statusAssinatura !== "canceled"
+            && statusAssinatura !== "unpaid"
+            && statusAssinatura !== "past_due"
+        );
 }
 
 function renderizarCardTrialAdmin(config = {}) {
@@ -663,10 +636,11 @@ function renderizarCardTrialAdmin(config = {}) {
     assinaturaAdminEstaAtiva(config);
 
   const deveMostrarTrial =
-    trialAtivo
-    && !trialExpirado
-    && acessoLiberado
-    && !assinaturaAtiva;
+    !assinaturaAtiva
+    && (
+      trialAtivo
+      || trialExpirado
+    );
 
   if (!deveMostrarTrial) {
     card.style.display = "none";
@@ -824,6 +798,41 @@ function renderizarAssinaturaAdmin(config) {
                 : ""
         }
     `;
+
+    /* BITSAGENDA_UPGRADE_INFORMATIVO_V1 */
+    const planoAtual = String(
+        config?.plano_codigo || ""
+    ).trim().toLowerCase();
+
+    const essencialAtivo =
+        (planoAtual === "essencial" || planoAtual === "mensal")
+        && ativa;
+
+    if (
+        essencialAtivo
+        && usuarioAdminPodeVerFinanceiroGeral()
+    ) {
+        card.insertAdjacentHTML(
+            "beforeend",
+            `
+            <div class="trial-admin-box">
+                <div>
+                    <strong>Conhe?a os recursos avan?ados</strong>
+                    <p>
+                        Seu plano Essencial inclui o caixa b?sico.
+                        No Profissional, voc? tamb?m conta com
+                        comiss?es e repasses, relat?rios financeiros
+                        e comparativos de desempenho.
+                    </p>
+                    <small>
+                        A mudan?a de plano depende da valida??o
+                        do fluxo de upgrade para assinaturas existentes.
+                    </small>
+                </div>
+            </div>
+            `
+        );
+    }
 }
 
 
@@ -853,8 +862,14 @@ async function carregarAssinaturaAdmin() {
             }
         );
 
+        configuracoesAdminCache = {
+            ...configuracoesAdminCache,
+            ...(config || {}),
+        };
+
         renderizarAssinaturaAdmin(config);
         exibirBannerFuncionalidadesAdmin(config);
+        aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin();
 
     } catch (erro) {
         console.error("Erro ao carregar assinatura admin:", erro);
@@ -949,73 +964,6 @@ async function assinarPlanoAdmin(planoCodigo) {
            erro,
          ),
        );
-    }
-}
-
-
-async function assinarPlanoMercadoPagoAdmin(planoCodigo) {
-    if (!adminProntoParaRequisicao()) {
-        return;
-    }
-
-    const seletorPeriodicidade = document.getElementById(
-        "periodicidade-assinatura-admin"
-    );
-
-    const periodicidade = String(
-        seletorPeriodicidade?.value || "mensal"
-    ).trim().toLowerCase();
-
-    const confirmar = window.confirm(
-        `Deseja assinar o plano ${planoCodigo.toUpperCase()} com ciclo ${periodicidade.toUpperCase()} por pagamento online?`
-    );
-
-    if (!confirmar) {
-        return;
-    }
-
-    try {
-        const token = localStorage.getItem("gesto_token");
-
-        const resposta = await fetch(
-            `${API_BASE_URL}/api/${tenantSlugLogado}/admin/assinaturas/mercado-pago/checkout`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    plano_codigo: planoCodigo,
-                    periodicidade,
-                }),
-            }
-        );
-
-        const dados = await resposta.json();
-
-        if (!resposta.ok) {
-            throw new Error(
-                dados.detail
-                || "Não foi possível iniciar o pagamento online."
-            );
-        }
-
-        if (!dados.checkout_url) {
-            throw new Error(
-                "Pagamento iniciado, mas não foi possível abrir a página de pagamento."
-            );
-        }
-
-        window.location.href = dados.checkout_url;
-
-    } catch (erro) {
-        exibirMensagemAdmin(
-          montarMensagemErroComDiagnostico(
-            erro.message || "Erro ao carregar dados.",
-            erro,
-          ),
-        );
     }
 }
 
@@ -6534,6 +6482,7 @@ function usuarioAdminPodeVerFinanceiroGeral() {
   return usuarioAdminEhGestor();
 }
 
+/* BITSAGENDA_VISIBILIDADE_PREMIUM_PLANO_V1 */
 function aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin() {
   const podeVerFinanceiroGeral =
     usuarioAdminPodeVerFinanceiroGeral();
@@ -6544,10 +6493,10 @@ function aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin() {
     );
 
   if (relatorio) {
-    relatorio.hidden = !podeVerFinanceiroGeral;
+    relatorio.hidden = !(podeVerFinanceiroGeral && planoAdminPermiteComissoesRepasses(configuracoesAdminCache));
     relatorio.setAttribute(
       "aria-hidden",
-      String(!podeVerFinanceiroGeral)
+      String(!(podeVerFinanceiroGeral && planoAdminPermiteComissoesRepasses(configuracoesAdminCache)))
     );
   }
 
@@ -6557,10 +6506,10 @@ function aplicarVisibilidadeBlocosFinanceirosDinamicosAdmin() {
     );
 
   if (comparativo) {
-    comparativo.hidden = !podeVerFinanceiroGeral;
+    comparativo.hidden = !(podeVerFinanceiroGeral && planoAdminPermiteComissoesRepasses(configuracoesAdminCache));
     comparativo.setAttribute(
       "aria-hidden",
-      String(!podeVerFinanceiroGeral)
+      String(!(podeVerFinanceiroGeral && planoAdminPermiteComissoesRepasses(configuracoesAdminCache)))
     );
   }
 }
@@ -7294,12 +7243,51 @@ function atualizarSelecaoRepasseAdmin() {
 }
 
 
+/* BITSAGENDA_REPASSES_GUARDA_COMERCIAL_V1 */
+
+async function validarPlanoParaRegistrarRepasseAdmin() {
+    let config;
+
+    try {
+        config = await garantirPlanoComercialAdmin();
+    } catch (erro) {
+        console.warn(
+            "Falha ao verificar permissao comercial de repasse.",
+            erro
+        );
+
+        exibirMensagemAdmin(
+            "Nao foi possivel verificar seu plano. Tente novamente.",
+            "erro"
+        );
+
+        return false;
+    }
+
+    if (!planoAdminPermiteComissoesRepasses(config)) {
+        exibirMensagemAdmin(
+            "Comissoes e repasses estao disponiveis nos planos " +
+            "Profissional e Empresa. Consulte Plano / Assinatura " +
+            "para conhecer as opcoes de upgrade.",
+            "aviso"
+        );
+
+        return false;
+    }
+
+    return true;
+}
+
 async function registrarRepasseSelecionadoAdmin() {
     if (!usuarioAdminPodeVerFinanceiroGeral()) {
         exibirMensagemAdmin(
             "Apenas o gestor pode registrar repasses.",
             "erro"
         );
+        return;
+    }
+
+    if (!(await validarPlanoParaRegistrarRepasseAdmin())) {
         return;
     }
 
@@ -7544,6 +7532,11 @@ async function abrirDetalheRepasseAdmin(repasseId) {
             "Apenas o gestor pode acessar os detalhes financeiros.",
             "erro"
         );
+        return;
+    }
+
+    /* BITSAGENDA_DETALHES_REPASSE_PLANO_V1 */
+    if (!(await validarPlanoParaRegistrarRepasseAdmin())) {
         return;
     }
 
@@ -7872,6 +7865,47 @@ function atualizarEstadoComissoesDashboardAdmin(
 }
 
 
+/* BITSAGENDA_COMISSOES_POR_PLANO_V1 */
+
+function planoAdminPermiteComissoesRepasses(config) {
+    const aliases = {
+        mensal: "essencial",
+        trimestral: "profissional",
+        anual: "empresa",
+    };
+
+    const recebido = String(
+        config?.plano_codigo || ""
+    ).trim().toLowerCase();
+
+    const plano = aliases[recebido] || recebido;
+
+    return plano === "profissional" || plano === "empresa";
+}
+
+async function garantirPlanoComercialAdmin() {
+    const planoCache = String(
+        configuracoesAdminCache?.plano_codigo || ""
+    ).trim();
+
+    if (planoCache) {
+        return configuracoesAdminCache;
+    }
+
+    // Nao tratar a ausencia de cache como plano Essencial.
+    const config = await apiRequest(
+        `/api/${tenantSlugLogado}/configuracoes`,
+        { auth: true }
+    );
+
+    configuracoesAdminCache = {
+        ...configuracoesAdminCache,
+        ...(config || {}),
+    };
+
+    return configuracoesAdminCache;
+}
+
 async function carregarResumoComissoesRepassesAdmin() {
     const card = document.getElementById(
         "comissoes-repasses-dashboard"
@@ -7882,6 +7916,26 @@ async function carregarResumoComissoesRepassesAdmin() {
     }
 
     if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        card.hidden = true;
+        card.setAttribute("aria-hidden", "true");
+        return;
+    }
+
+    let configuracaoComercial;
+
+    try {
+        configuracaoComercial = await garantirPlanoComercialAdmin();
+    } catch (erro) {
+        console.warn(
+            "Nao foi possivel verificar os recursos do plano.",
+            erro
+        );
+        card.hidden = true;
+        card.setAttribute("aria-hidden", "true");
+        return;
+    }
+
+    if (!planoAdminPermiteComissoesRepasses(configuracaoComercial)) {
         card.hidden = true;
         card.setAttribute("aria-hidden", "true");
         return;
@@ -15212,7 +15266,6 @@ window.carregarTudo = carregarTudo;
 window.atualizarPainelAdmin = atualizarPainelAdmin;
 window.abrirWhatsAppAgendamento = abrirWhatsAppAgendamento;
 window.marcarAgendamentosComoVistos = marcarAgendamentosComoVistos;
-window.assinarPlanoMercadoPagoAdmin = assinarPlanoMercadoPagoAdmin;
 window.atualizarAvisoBloqueioAdmin = atualizarAvisoBloqueioAdmin;
 
 
@@ -18790,6 +18843,10 @@ async function registrarRepassePeriodoAdmin() {
         return;
     }
 
+    if (!(await validarPlanoParaRegistrarRepasseAdmin())) {
+        return;
+    }
+
     const profissional =
         document.getElementById(
             "repasse-periodo-profissional-admin"
@@ -19885,6 +19942,18 @@ function formatarDataHoraComprovanteRepasseAdmin(valor) {
 async function buscarDetalheRepasseComprovanteAdmin(
     repasseId
 ) {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        throw new Error(
+            "Apenas gestores podem consultar comprovantes de repasse."
+        );
+    }
+
+    if (!(await validarPlanoParaRegistrarRepasseAdmin())) {
+        throw new Error(
+            "Comprovantes de repasse indisponiveis para este plano."
+        );
+    }
+
     const id = Number(repasseId);
 
     if (!Number.isFinite(id) || id <= 0) {
@@ -21012,6 +21081,11 @@ function renderizarMetricasRelatorioFinanceiroAdmin(
 
 
 async function carregarRelatorioFinanceiroPeriodoAdmin() {
+    if (!(await validarPlanoParaRelatorioFinanceiroAdmin())) {
+        return;
+    }
+
+
     if (!usuarioAdminPodeVerFinanceiroGeral()) {
         return;
     }
@@ -21460,7 +21534,36 @@ function obterFiltrosRelatorioFinanceiroAdmin() {
 }
 
 
+/* BITSAGENDA_RELATORIOS_GUARDA_PLANO_V1 */
+
+async function validarPlanoParaRelatorioFinanceiroAdmin() {
+    if (!usuarioAdminPodeVerFinanceiroGeral()) {
+        return false;
+    }
+
+    let config;
+
+    try {
+        config = await garantirPlanoComercialAdmin();
+    } catch (erro) {
+        console.warn(
+            "Nao foi possivel verificar o plano do relatorio.",
+            erro
+        );
+        return false;
+    }
+
+    return planoAdminPermiteComissoesRepasses(config);
+}
+
 async function buscarRelatorioFinanceiroExportacaoAdmin() {
+    if (!(await validarPlanoParaRelatorioFinanceiroAdmin())) {
+        throw new Error(
+            "Relatorios financeiros indisponiveis para este plano."
+        );
+    }
+
+
     const filtros =
         obterFiltrosRelatorioFinanceiroAdmin();
 
@@ -22660,6 +22763,13 @@ async function buscarPeriodoComparativoFinanceiroAdmin(
     dataFim,
     profissionalNome = ""
 ) {
+    if (!(await validarPlanoParaRelatorioFinanceiroAdmin())) {
+        throw new Error(
+            "Relatorios financeiros indisponiveis para este plano."
+        );
+    }
+
+
     const parametros =
         new URLSearchParams({
             data_inicio:
@@ -23069,6 +23179,18 @@ function garantirDashboardComparativoFinanceiroAdmin() {
 
     comparativo.id =
         "dashboard-comparativo-financeiro-admin";
+
+    const podeVerComparativo =
+        usuarioAdminPodeVerFinanceiroGeral()
+        && planoAdminPermiteComissoesRepasses(
+            configuracoesAdminCache
+        );
+
+    comparativo.hidden = !podeVerComparativo;
+    comparativo.setAttribute(
+        "aria-hidden",
+        String(!podeVerComparativo)
+    );
 
     comparativo.className =
         "dashboard-comparativo-financeiro-admin";

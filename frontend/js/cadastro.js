@@ -4,7 +4,6 @@
     const botao = document.getElementById("btn-cadastro-publico");
     const campoPlano = document.getElementById("cadastro-plano-codigo");
     const textoPlano = document.getElementById("cadastro-plano-selecionado");
-    let checkoutCadastroEmAndamento = false;
 
   if (!form) {
     return;
@@ -53,26 +52,46 @@
       return nomes[normalizarPlano(plano)] || "Teste grátis";
     }
 
-    function aplicarPlanoSelecionado() {
-      const plano = obterPlanoDaUrl();
+    function atualizarPlanoSelecionado(plano) {
+      const codigo = normalizarPlano(plano);
+      const permitidos = ["teste", "essencial", "profissional", "empresa"];
 
-      if (campoPlano) {
-        campoPlano.value = plano;
+      if (!permitidos.includes(codigo)) {
+        return;
       }
 
+      if (campoPlano) {
+        campoPlano.value = codigo;
+      }
+
+      document.querySelectorAll(
+        'input[name="plano-cadastro"]'
+      ).forEach(function (opcao) {
+        opcao.checked = opcao.value === codigo;
+      });
+
       if (textoPlano) {
-        textoPlano.textContent = `Plano selecionado: ${nomePlano(plano)}`;
+        textoPlano.textContent =
+          `Plano selecionado: ${nomePlano(codigo)}`;
       }
 
       if (botao) {
         botao.textContent =
-          plano === "teste"
-            ? "Criar minha conta grátis"
-            : `Criar conta e continuar com ${nomePlano(plano)}`;
+          `Criar conta e experimentar ${nomePlano(codigo)}`;
       }
     }
 
-    aplicarPlanoSelecionado();
+    atualizarPlanoSelecionado(obterPlanoDaUrl());
+
+    document.querySelectorAll(
+      'input[name="plano-cadastro"]'
+    ).forEach(function (opcao) {
+      opcao.addEventListener("change", function () {
+        if (opcao.checked) {
+          atualizarPlanoSelecionado(opcao.value);
+        }
+      });
+    });
 
 
     function valorCampo(id) {
@@ -89,66 +108,16 @@
     mensagem.style.display = "block";
     }
 
-    function planoEhPago(plano) {
-      return ["essencial", "profissional", "empresa"].includes(
-        normalizarPlano(plano),
-      );
-    }
-
-    async function iniciarCheckoutAposCadastro(respostaCadastro) {
-      if (checkoutCadastroEmAndamento) {
-        return;
-      }
-
-      checkoutCadastroEmAndamento = true;
-
-      const plano = respostaCadastro?.plano_codigo || "teste";
+    function continuarParaPainelAposCadastro(respostaCadastro) {
       const tenantSlug = respostaCadastro?.tenant_slug;
-      const empresaId = respostaCadastro?.empresa_id;
 
-      if (!planoEhPago(plano)) {
-        window.location.href = `./admin.html?tenant=${encodeURIComponent(tenantSlug)}&cadastro=sucesso`;
-
-        return;
+      if (!tenantSlug) {
+        throw new Error("Cadastro sem identificador do estabelecimento.");
       }
 
-      if (!tenantSlug || !empresaId) {
-        window.location.href = `./admin.html?tenant=${encodeURIComponent(tenantSlug)}&pagamento=pendente`;
-
-        return;
-      }
-
-      const chaveCheckout = `bitsagenda_checkout_iniciado_${tenantSlug}_${plano}`;
-
-      if (sessionStorage.getItem(chaveCheckout) === "sim") {
-        window.location.href = `./admin.html?tenant=${encodeURIComponent(tenantSlug)}&pagamento=pendente`;
-
-        return;
-      }
-
-      sessionStorage.setItem(chaveCheckout, "sim");
-
-      const respostaCheckout = await apiRequest(
-        `/api/${tenantSlug}/admin/assinaturas/stripe/checkout`,
-        {
-          method: "POST",
-          auth: true,
-          body: {
-            barbearia_id: empresaId,
-            plano_codigo: plano,
-          },
-        },
-      );
-
-      if (!respostaCheckout?.checkout_url) {
-        window.location.href = `./admin.html?tenant=${encodeURIComponent(tenantSlug)}&pagamento=pendente`;
-
-        return;
-      }
-
-      window.location.href = respostaCheckout.checkout_url;
+      window.location.href =
+        `./admin.html?tenant=${encodeURIComponent(tenantSlug)}&cadastro=sucesso`;
     }
-
 
   form.addEventListener("submit", async function (evento) {
     evento.preventDefault();
@@ -197,35 +166,14 @@
       localStorage.setItem("gesto_tenant", resposta.tenant_slug);
 
       exibirMensagemCadastro(
-        planoEhPago(resposta.plano_codigo)
-          ? "Conta criada com sucesso. Abrindo pagamento seguro. Seu teste grátis de 7 dias ou 30 agendamentos já está reservado."
-          : "Conta criada com sucesso. Seu teste grátis de 7 dias ou 30 agendamentos começou agora.",
+        "Conta criada com sucesso. Seu teste gratis comecou! Redirecionando para o painel.",
         "sucesso",
-        );
-        cadastroConcluido = true;
+      );
+      cadastroConcluido = true;
 
-        setTimeout(async function () {
-        try {
-          await iniciarCheckoutAposCadastro(resposta);
-        } catch (erroCheckout) {
-          console.error(
-            "Erro ao iniciar checkout após cadastro:",
-            erroCheckout,
-          );
-
-          exibirMensagemCadastro(
-            montarMensagemErroComDiagnostico(
-              "Conta criada, mas não foi possível abrir o pagamento. Você será redirecionado para o painel.",
-              erroCheckout,
-            ),
-            "erro",
-          );
-
-          setTimeout(function () {
-            window.location.href = `./admin.html?tenant=${encodeURIComponent(resposta.tenant_slug)}&pagamento=pendente`;
-          }, 1800);
-        }
-      }, 900);
+        setTimeout(function () {
+          continuarParaPainelAposCadastro(resposta);
+        }, 900);
     } catch (erro) {
       console.error("Erro no cadastro público:", erro);
 

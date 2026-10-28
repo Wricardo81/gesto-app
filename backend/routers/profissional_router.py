@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from database import SessaoLocal
 from services import profissional_service
 from security import obter_usuario_logado
+from security import obter_contexto_usuario_logado
 from security import validar_tenant_logado
 
 router = APIRouter()
@@ -19,12 +20,19 @@ def cadastrar_profissional(
     tenant_slug: str, 
     dados: profissional_service.NovoProfissional, 
     db: Session = Depends(get_db),
+    contexto_usuario: dict = Depends(obter_contexto_usuario_logado),
     usuario_logado: str = Depends(obter_usuario_logado), # PORTA TRANCADA
     _tenant_autorizado: str = Depends(
         validar_tenant_logado
     ),
 ):
     # Proteção de Inquilino Cruzado
+    if contexto_usuario.get("papel") != "gestor":
+        raise HTTPException(
+            status_code=403,
+            detail="Apenas gestores podem administrar profissionais.",
+        )
+
     if usuario_logado != tenant_slug:
         raise HTTPException(status_code=403, detail="Você não tem permissão para alterar esta barbearia.")
         
@@ -44,11 +52,18 @@ def atualizar_comissao_profissional(
     prof_id: int,
     dados: profissional_service.AtualizarComissaoProfissional,
     db: Session = Depends(get_db),
+    contexto_usuario: dict = Depends(obter_contexto_usuario_logado),
     usuario_logado: str = Depends(obter_usuario_logado),
     _tenant_autorizado: str = Depends(
         validar_tenant_logado
     ),
 ):
+    if contexto_usuario.get("papel") != "gestor":
+        raise HTTPException(
+            status_code=403,
+            detail="Apenas gestores podem administrar profissionais.",
+        )
+
     if usuario_logado != tenant_slug:
         raise HTTPException(
             status_code=403,
@@ -75,12 +90,19 @@ def remover_profissional(
     tenant_slug: str, 
     prof_id: int, 
     db: Session = Depends(get_db),
+    contexto_usuario: dict = Depends(obter_contexto_usuario_logado),
     usuario_logado: str = Depends(obter_usuario_logado), # PORTA TRANCADA
     _tenant_autorizado: str = Depends(
         validar_tenant_logado
     ),
 ):
     # Proteção de Inquilino Cruzado
+    if contexto_usuario.get("papel") != "gestor":
+        raise HTTPException(
+            status_code=403,
+            detail="Apenas gestores podem administrar profissionais.",
+        )
+
     if usuario_logado != tenant_slug:
         raise HTTPException(status_code=403, detail="Você não tem permissão para alterar esta barbearia.")
         

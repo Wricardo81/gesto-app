@@ -3,7 +3,11 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from database import SessaoLocal
-from security import validar_tenant_logado
+from security import (
+    obter_contexto_usuario_logado,
+    validar_tenant_logado,
+)
+from routers.servico_router import validar_acesso_gestao_servicos
 from services import servico_profissional_service
 
 
@@ -45,7 +49,11 @@ def atualizar_profissionais_do_servico(
     dados: AtualizarProfissionaisServico,
     db: Session = Depends(get_db),
     _tenant_autorizado: str = Depends(validar_tenant_logado),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
+    validar_acesso_gestao_servicos(contexto_usuario)
     profissionais = servico_profissional_service.substituir_profissionais_do_servico(
         db,
         tenant_slug,

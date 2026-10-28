@@ -106,11 +106,22 @@ def normalizar_papel_operacional(payload: dict) -> str:
         or payload.get("perfil")
         or payload.get("tipo_usuario")
         or payload.get("tipo")
-        or payload.get("role")
+        or (
+            payload.get("role")
+            if payload.get("usuario_operacional_id") is None
+            else None
+        )
+    )
+
+
+    token_operacional = (
+        payload.get("usuario_operacional_id") is not None
+        or payload.get("perfil_operacional") in {"recepcao", "prestador"}
+        or payload.get("papel_operacional") in {"recepcao", "prestador"}
     )
 
     if not papel:
-        return PAPEL_GESTOR
+        return PAPEL_PRESTADOR if token_operacional else PAPEL_GESTOR
 
     papel_normalizado = str(papel).strip().lower()
 
@@ -130,7 +141,7 @@ def normalizar_papel_operacional(payload: dict) -> str:
     if papel_normalizado in {"prestador", "profissional", "colaborador"}:
         return PAPEL_PRESTADOR
 
-    return PAPEL_GESTOR
+    return PAPEL_PRESTADOR if token_operacional else PAPEL_GESTOR
 
 
 def obter_permissoes_operacionais(payload: dict) -> list[str]:
@@ -171,6 +182,199 @@ def montar_contexto_usuario(payload: dict) -> dict:
     }
 
 
+
+def validar_tipo_conta_jwt(payload: dict) -> dict:
+    """Rejeita contradicoes em tokens com identidade explicita."""
+    tipo_conta = payload.get("tipo_conta")
+
+    # Compatibilidade com tokens emitidos antes deste contrato.
+    if tipo_conta is None:
+        return payload
+
+    tipos_validos = {
+        "saas_admin",
+        "tenant_admin",
+        "usuario_operacional",
+    }
+
+    if (
+        not isinstance(tipo_conta, str)
+        or tipo_conta not in tipos_validos
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Tipo de conta JWT invalido.",
+        )
+
+    role = payload.get("role")
+    operacional_id = payload.get("usuario_operacional_id")
+
+    if tipo_conta == "saas_admin":
+        valido = (
+            role == "saas_admin"
+            and operacional_id is None
+            and not payload.get("tenant_slug")
+        )
+
+    elif tipo_conta == "tenant_admin":
+        valido = (
+            role == ROLE_TENANT_ADMIN
+            and operacional_id is None
+        )
+
+    else:
+        valido = (
+            role == ROLE_TENANT_ADMIN
+            and operacional_id is not None
+        )
+
+    if not valido:
+        raise HTTPException(
+            status_code=401,
+            detail="Identidade JWT inconsistente.",
+        )
+
+    return payload
+
+
+def validar_usuario_operacional_atual(payload: dict) -> dict:
+    """Valida existencia, tenant e estado atual da conta operacional."""
+    import json
+
+    import models
+    from database import SessaoLocal
+
+    usuario_id = payload.get("usuario_operacional_id")
+
+    if usuario_id is None:
+        indicadores_operacionais = (
+            payload.get("papel"),
+            payload.get("perfil_operacional"),
+            payload.get("papel_operacional"),
+        )
+
+        if any(
+            isinstance(indicador, str)
+            and indicador.strip().lower() in {
+                "prestador",
+                "profissional",
+                "colaborador",
+                "recepcao",
+                "atendimento",
+            }
+            for indicador in indicadores_operacionais
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Token operacional sem identificador.",
+            )
+
+        tenant_slug = payload.get("tenant_slug")
+        token_sub = payload.get("sub")
+        token_email = payload.get("email")
+
+        if (
+            not isinstance(tenant_slug, str)
+            or not tenant_slug
+            or token_sub != tenant_slug
+            or not isinstance(token_email, str)
+            or not token_email.strip()
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Identidade administrativa invalida.",
+            )
+
+        db = SessaoLocal()
+
+        try:
+            administrador = (
+                db.query(models.Barbearia)
+                .filter(models.Barbearia.slug == tenant_slug)
+                .first()
+            )
+
+            if (
+                administrador is None
+                or not administrador.email
+                or administrador.email.strip().casefold()
+                != token_email.strip().casefold()
+            ):
+                raise HTTPException(
+                    status_code=401,
+                    detail="Identidade administrativa revogada.",
+                )
+
+            payload_atualizado = dict(payload)
+            payload_atualizado["email"] = administrador.email
+            payload_atualizado["nome"] = administrador.nome
+
+            return payload_atualizado
+        finally:
+            db.close()
+
+    tenant_slug = payload.get("tenant_slug")
+
+    if not tenant_slug:
+        raise HTTPException(
+            status_code=401,
+            detail="Token operacional invalido.",
+        )
+
+    try:
+        usuario_id = int(usuario_id)
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=401,
+            detail="Identificador operacional invalido.",
+        )
+
+    if usuario_id <= 0:
+        raise HTTPException(
+            status_code=401,
+            detail="Identificador operacional invalido.",
+        )
+
+    db = SessaoLocal()
+
+    try:
+        usuario = (
+            db.query(models.UsuarioOperacional)
+            .filter(
+                models.UsuarioOperacional.id == usuario_id,
+                models.UsuarioOperacional.barbearia_slug == tenant_slug,
+            )
+            .first()
+        )
+
+        if usuario is None or not usuario.ativo:
+            raise HTTPException(
+                status_code=401,
+                detail="Acesso operacional revogado.",
+            )
+
+        try:
+            permissoes = json.loads(usuario.permissoes_json or "[]")
+        except (TypeError, ValueError):
+            permissoes = []
+
+        if not isinstance(permissoes, list):
+            permissoes = []
+
+        payload_atualizado = dict(payload)
+        payload_atualizado["papel"] = usuario.papel
+        payload_atualizado["perfil_operacional"] = usuario.papel
+        payload_atualizado["papel_operacional"] = usuario.papel
+        payload_atualizado["permissoes"] = permissoes
+        payload_atualizado["profissional_nome"] = usuario.profissional_nome
+        payload_atualizado["email"] = usuario.email
+        payload_atualizado["nome"] = usuario.nome
+
+        return payload_atualizado
+    finally:
+        db.close()
+
+
 def obter_contexto_usuario_logado(
     credenciais: HTTPAuthorizationCredentials = Depends(
         esquema_seguranca
@@ -179,7 +383,9 @@ def obter_contexto_usuario_logado(
     payload = decodificar_token(
         credenciais.credentials
     )
+    payload = validar_tipo_conta_jwt(payload)
 
+    payload = validar_usuario_operacional_atual(payload)
     contexto = montar_contexto_usuario(payload)
 
     if (
@@ -234,6 +440,7 @@ def obter_saas_admin_logado(
     payload = decodificar_token(
         credenciais.credentials
     )
+    payload = validar_tipo_conta_jwt(payload)
 
     usuario = payload.get("sub")
     role = payload.get("role")

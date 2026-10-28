@@ -152,7 +152,10 @@ def listar_usuarios_operacionais(
     tenant_slug: str,
     db: Session = Depends(get_db),
     _tenant_autorizado: str = Depends(validar_tenant_logado),
+    contexto_usuario: dict = Depends(obter_contexto_usuario_logado),
 ):
+    validar_gestor_usuarios_operacionais(contexto_usuario)
+
     usuarios = (
         db.query(models.UsuarioOperacional)
         .filter(models.UsuarioOperacional.barbearia_slug == tenant_slug)
@@ -174,7 +177,10 @@ def criar_usuario_operacional(
     dados: NovoUsuarioOperacional,
     db: Session = Depends(get_db),
     _tenant_autorizado: str = Depends(validar_tenant_logado),
+    contexto_usuario: dict = Depends(obter_contexto_usuario_logado),
 ):
+    validar_gestor_usuarios_operacionais(contexto_usuario)
+
     papel = normalizar_papel(dados.papel)
     email = normalizar_email(dados.email)
 
@@ -236,7 +242,10 @@ def atualizar_usuario_operacional(
     dados: AtualizarUsuarioOperacional,
     db: Session = Depends(get_db),
     _tenant_autorizado: str = Depends(validar_tenant_logado),
+    contexto_usuario: dict = Depends(obter_contexto_usuario_logado),
 ):
+    validar_gestor_usuarios_operacionais(contexto_usuario)
+
     usuario = (
         db.query(models.UsuarioOperacional)
         .filter(

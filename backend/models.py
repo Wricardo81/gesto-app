@@ -7,6 +7,71 @@ from datetime import UTC, datetime
 # ==========================================
 # 0. TABELA MESTRE DE CLIENTES (O SAAS)
 # ==========================================
+# BITSAGENDA_STRIPE_RESERVA_CHECKOUT_V1
+class ReservaCheckoutStripe(Base):
+    """
+    Uma reserva persistente por empresa.
+
+    Modelo preparatorio: a tabela ainda precisa de migration.
+    Nao concede acesso e nao confirma pagamentos.
+    """
+
+    __tablename__ = "stripe_checkout_reservas"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "barbearia_id",
+            name="uq_stripe_checkout_reserva_barbearia",
+        ),
+        UniqueConstraint(
+            "tentativa_id",
+            name="uq_stripe_checkout_reserva_tentativa",
+        ),
+        UniqueConstraint('stripe_checkout_session_id', name='uq_stripe_checkout_reserva_sessao'),
+)
+
+    id = Column(Integer, primary_key=True)
+
+    barbearia_id = Column(
+        Integer,
+        ForeignKey("barbearias.id"),
+        nullable=False,
+    )
+
+    tentativa_id = Column(String(64), nullable=False)
+
+    # BITSAGENDA_STRIPE_RESERVA_FINGERPRINT_V1
+    payload_fingerprint = Column(
+        String(64),
+        nullable=False,
+    )
+
+    estado = Column(
+        String(24),
+        nullable=False,
+        default="reservado",
+    )
+
+    stripe_checkout_session_id = Column(
+        String,
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        nullable=False,
+        default=lambda: datetime.now(UTC).replace(tzinfo=None),
+    )
+
+    atualizado_em = Column(
+        DateTime,
+        nullable=False,
+        default=lambda: datetime.now(UTC).replace(tzinfo=None),
+        onupdate=lambda: datetime.now(UTC).replace(tzinfo=None),
+    )
+
+    expira_em = Column(DateTime, nullable=True)
+
 class Barbearia(Base):
     __tablename__ = "barbearias"
 

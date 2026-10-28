@@ -15,6 +15,7 @@ from services.ciclo_vida_assinatura_service import (
 )
 from database import SessaoLocal
 from security import obter_saas_admin_logado, validar_tenant_logado
+from security import obter_contexto_usuario_logado
 from services.planos_service import (
     listar_planos_assinatura,
     obter_plano_assinatura,
@@ -691,7 +692,16 @@ def criar_checkout_assinatura_admin(
     _tenant_logado: str = Depends(
         validar_tenant_logado
     ),
+    contexto_usuario: dict = Depends(
+        obter_contexto_usuario_logado
+    ),
 ):
+    if str(contexto_usuario.get("papel") or "").strip().lower() != "gestor":
+        raise HTTPException(
+            status_code=403,
+            detail="Apenas o gestor pode contratar assinaturas.",
+        )
+
     if tenant_slug != _tenant_logado:
         raise HTTPException(
             status_code=403,

@@ -737,6 +737,7 @@ def atualizar_barbearia_por_assinatura(
     db: Session,
     subscription: dict,
     tipo_evento_stripe: str | None = None,
+    commit: bool = True,
 ):
     metadata = subscription.get("metadata") or {}
 
@@ -746,13 +747,7 @@ def atualizar_barbearia_por_assinatura(
     if not barbearia_id:
         return
 
-    barbearia = (
-        db.query(models.Barbearia)
-        .filter(
-            models.Barbearia.id == int(barbearia_id)
-        )
-        .first()
-    )
+    barbearia = bloquear_barbearia_stripe(db, barbearia_id)
 
     if not barbearia:
         return
@@ -850,7 +845,8 @@ def atualizar_barbearia_por_assinatura(
         },
     )
 
-    db.commit()
+    if commit:
+        db.commit()
 
 
 def atualizar_barbearia_por_invoice(

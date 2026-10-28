@@ -97,8 +97,8 @@ def timestamp_para_datetime(
 
     try:
         return datetime.fromtimestamp(
-            int(valor)
-        )
+            int(valor), UTC
+        ).replace(tzinfo=None)
 
     except Exception:
         return None

@@ -990,7 +990,6 @@ def atualizar_barbearia_por_invoice(
         db.commit()
 
 
-@router.post("/api/webhooks/stripe")
 def obter_assinatura_stripe_validada(
     *,
     subscription_id,
@@ -1084,6 +1083,7 @@ def obter_assinatura_stripe_validada(
 
     return assinatura
 
+@router.post("/api/webhooks/stripe")
 async def webhook_stripe(
     request: Request,
     stripe_signature: str | None = Header(

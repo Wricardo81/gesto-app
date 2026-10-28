@@ -761,6 +761,42 @@ def atualizar_barbearia_por_assinatura(
     if status_assinatura_atual == "desativada":
         return
 
+    assinatura_vigente = str(
+        barbearia.stripe_subscription_id or ""
+    ).strip()
+
+    assinatura_recebida = str(
+        subscription.get("id") or ""
+    ).strip()
+
+    # Sem um ID valido, nao e seguro substituir o vinculo.
+    if not assinatura_recebida:
+        return
+
+    # Eventos de outro contrato nao podem atualizar
+    # a assinatura atualmente vinculada a empresa.
+    if (
+        assinatura_vigente
+        and assinatura_vigente != assinatura_recebida
+    ):
+        # Uma nova assinatura pode chegar antes do
+        # checkout que autoriza seu vinculo.
+        sessao_pendente = str(
+            getattr(
+                barbearia,
+                "stripe_checkout_session_id",
+                None,
+            ) or ""
+        ).strip()
+
+        if (
+            status_assinatura_atual == "checkout_criado"
+            and sessao_pendente
+        ):
+            return "adiado"
+
+        return
+
     estado_anterior_assinatura = (
         capturar_estado_assinatura(
             barbearia
@@ -793,25 +829,49 @@ def atualizar_barbearia_por_assinatura(
     current_period_end = subscription.get("current_period_end")
     trial_end = subscription.get("trial_end")
 
-    barbearia.assinatura_iniciada_em = timestamp_para_datetime(
+    assinatura_iniciada_em_convertido = timestamp_para_datetime(
         current_period_start
     )
 
-    barbearia.assinatura_renova_em = timestamp_para_datetime(
+    if assinatura_iniciada_em_convertido is not None:
+        barbearia.assinatura_iniciada_em = assinatura_iniciada_em_convertido
+
+    assinatura_renova_em_convertido = timestamp_para_datetime(
         current_period_end
     )
 
-    barbearia.periodo_trial_ate = timestamp_para_datetime(
+    if assinatura_renova_em_convertido is not None:
+        barbearia.assinatura_renova_em = assinatura_renova_em_convertido
+
+    periodo_trial_ate_convertido = timestamp_para_datetime(
         trial_end
     )
 
-    if status_stripe in {
-        "active",
-        "trialing",
-    }:
+    if periodo_trial_ate_convertido is not None:
+        barbearia.periodo_trial_ate = periodo_trial_ate_convertido
+
+    if status_stripe == "active":
         barbearia.status_pagamento = "em_dia"
         barbearia.plano_ativo = True
-        barbearia.ultimo_pagamento_em = datetime.utcnow()
+        barbearia.ultimo_pagamento_em = datetime.now(UTC).replace(tzinfo=None)
+
+        if barbearia.assinatura_renova_em:
+            barbearia.vencimento_plano = (
+                barbearia.assinatura_renova_em.date()
+            )
+
+    elif status_stripe == "trialing":
+        cobranca_confirmada = (
+            (barbearia.ultima_cobranca_status or "").strip().lower()
+            == "paid"
+            and (barbearia.status_pagamento or "").strip().lower()
+            == "em_dia"
+        )
+
+        if not cobranca_confirmada:
+            barbearia.status_pagamento = "trial"
+
+        barbearia.plano_ativo = True
 
         if barbearia.assinatura_renova_em:
             barbearia.vencimento_plano = (

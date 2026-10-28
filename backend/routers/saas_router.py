@@ -30,6 +30,7 @@ from security import (
 )
 from settings import settings
 from typing import Optional
+from services.politica_acesso_assinatura import registrar_decisao_administrativa
 
 
 router = APIRouter(
@@ -1076,7 +1077,7 @@ def atualizar_ativacao_empresa_saas(
     )
 
     if dados.ativa:
-        barbearia.plano_ativo = True
+        registrar_decisao_administrativa(barbearia, ativo=True)
 
         if barbearia.status_assinatura == "desativada":
             barbearia.status_assinatura = "trial"
@@ -1085,7 +1086,7 @@ def atualizar_ativacao_empresa_saas(
             barbearia.status_pagamento = "teste"
 
     else:
-        barbearia.plano_ativo = False
+        registrar_decisao_administrativa(barbearia, ativo=False)
         barbearia.status_assinatura = "desativada"
         barbearia.status_pagamento = "cancelado"
 
@@ -1223,7 +1224,10 @@ def alterar_status_assinatura(
             detail="Cliente não encontrado.",
         )
 
-    barbearia.plano_ativo = not bool(barbearia.plano_ativo)
+    registrar_decisao_administrativa(
+        barbearia,
+        ativo=not bool(barbearia.plano_ativo),
+    )
 
     db.commit()
     db.refresh(barbearia)

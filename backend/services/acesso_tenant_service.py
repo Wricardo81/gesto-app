@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 import models
 
 
+from services.acesso_empresa_service import obter_diagnostico_acesso_empresa
 def calcular_acesso_financeiro(
     barbearia: models.Barbearia,
 ) -> dict:
@@ -122,7 +123,15 @@ def validar_acesso_operacional_tenant(
         barbearia
     )
 
-    if diagnostico["acesso_ativo"]:
+    decisao_empresa = obter_diagnostico_acesso_empresa(
+        db=db,
+        empresa=barbearia,
+    )
+
+    if (
+        decisao_empresa["acesso_liberado"]
+        and diagnostico["acesso_financeiro_ativo"]
+    ):
         return barbearia
 
     if not diagnostico["plano_ativo_manual"]:

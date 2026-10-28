@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 
+from services.politica_acesso_assinatura import decidir_acesso_empresa
 from services.trial_service import tenant_pode_receber_agendamento
 
 
@@ -83,6 +84,19 @@ def obter_diagnostico_acesso_empresa(*, db, empresa) -> dict:
             or assinatura_ativa
         )
     )
+
+    # Checkout pendente nao equivale a pagamento aprovado.
+    # A elegibilidade do trial vem do servico de trial.
+    trial_valido_politica = (
+        bool(resumo_trial.get('acesso_liberado', False))
+        and not bool(resumo_trial.get('trial_expirado', True))
+    )
+
+    decisao_politica = decidir_acesso_empresa(
+        empresa,
+        trial_valido=trial_valido_politica,
+    )
+    acesso_liberado = decisao_politica.acesso_liberado
 
     return {
         "acesso_liberado": acesso_liberado,

@@ -1,4 +1,4 @@
-﻿from types import SimpleNamespace
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -23,6 +23,7 @@ class ErroPostgres(Exception):
 def criar_sessao_com_erro(codigo, constraint_name=None):
     db = MagicMock()
     db.query.return_value.filter.return_value.first.return_value = None
+    db.query.return_value.filter.return_value.with_for_update.return_value.first.return_value = SimpleNamespace(plano_codigo="empresa")
 
     db.commit.side_effect = IntegrityError(
         "INSERT INTO profissionais (...) VALUES (...)",

@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -21,11 +21,19 @@ def db():
 
     models.Base.metadata.create_all(
         engine,
-        tables=[models.Profissional.__table__],
+        tables=[
+            models.Barbearia.__table__,
+            models.Profissional.__table__,
+        ],
     )
 
     try:
         with Session(engine) as sessao:
+            sessao.add_all([
+                models.Barbearia(slug="tenant-a", plano_codigo="empresa"),
+                models.Barbearia(slug="tenant-b", plano_codigo="empresa"),
+            ])
+            sessao.commit()
             yield sessao
     finally:
         engine.dispose()

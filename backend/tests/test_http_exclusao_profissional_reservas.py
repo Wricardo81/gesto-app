@@ -1,4 +1,4 @@
-﻿from datetime import date, timedelta
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,7 +9,10 @@ from sqlalchemy.pool import StaticPool
 import models
 from main import app
 from routers import profissional_router
-from security import obter_usuario_logado
+from security import (
+    obter_usuario_logado,
+    obter_contexto_usuario_logado,
+)
 
 
 TENANT_A = "homolog-http-prof-a"
@@ -60,6 +63,16 @@ def ambiente():
         obter_usuario_logado
     ] = lambda: TENANT_A
 
+    anterior_contexto = app.dependency_overrides.get(
+        obter_contexto_usuario_logado
+    )
+    app.dependency_overrides[
+        obter_contexto_usuario_logado
+    ] = lambda: {
+        "tenant_slug": TENANT_A,
+        "papel": "gestor",
+    }
+
     try:
         with TestClient(app) as client:
             yield client, engine
@@ -82,6 +95,14 @@ def ambiente():
                 obter_usuario_logado
             ] = anterior_usuario
 
+        if anterior_contexto is None:
+            app.dependency_overrides.pop(
+                obter_contexto_usuario_logado, None
+            )
+        else:
+            app.dependency_overrides[
+                obter_contexto_usuario_logado
+            ] = anterior_contexto
         engine.dispose()
 
 

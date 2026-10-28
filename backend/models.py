@@ -79,6 +79,12 @@ class Barbearia(Base):
     nome = Column(String, index=True)
     slug = Column(String, unique=True, index=True)
     plano_ativo = Column(Boolean, default=False)
+
+    acesso_bloqueado_admin = Column(
+        Boolean,
+        nullable=True,
+        default=False,
+    )
     email = Column(String, unique=True, index=True, nullable=True)
     senha_hash = Column(String, nullable=True)
 

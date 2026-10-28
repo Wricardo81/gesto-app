@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, UTC
 from typing import Any
 import re
 
@@ -177,168 +177,454 @@ def listar_planos_saas(
 ):
     return listar_planos_assinatura()
 
-def criar_sessao_checkout_stripe(
+def decidir_recuperacao_checkout_stripe(
+    *,
+    sessao_esperada,
+    sessao_recebida,
+    status_sessao,
+    assinatura_id=None,
+):
+    """
+    Decide o proximo passo sem alterar dados ou liberar acesso.
+
+    A verificacao real da sessao Stripe deve ocorrer antes
+    de chamar esta funcao.
+    """
+    esperada = str(sessao_esperada or "").strip()
+    recebida = str(sessao_recebida or "").strip()
+
+    if not esperada or not recebida:
+        return "bloquear"
+
+    if esperada != recebida:
+        return "bloquear"
+
+    status = str(status_sessao or "").strip().lower()
+    assinatura = str(assinatura_id or "").strip()
+
+    if status == "open":
+        return "reutilizar"
+
+    if status == "complete":
+        return "reconciliar"
+
+    if status == "expired":
+        if assinatura:
+            return "reconciliar"
+        return "verificar_expiracao"
+
+    return "bloquear"
+
+def avaliar_expiracao_checkout_stripe(
+    *,
+    decisao,
+    status_sessao,
+    expires_at,
+    assinatura_id,
+    agora_unix,
+):
+    """
+    Classificacao pura, sem chamadas externas.
+
+    'candidata_verificacao_final' NAO autoriza novo checkout,
+    nao limpa a sessao e nao confirma pagamento.
+    """
+    if decisao != "verificar_expiracao":
+        return "bloquear"
+
+    if str(status_sessao or "").strip().lower() != "expired":
+        return "bloquear"
+
+    if str(assinatura_id or "").strip():
+        return "reconciliar"
+
+    for valor in (expires_at, agora_unix):
+        if (
+            not isinstance(valor, int)
+            or isinstance(valor, bool)
+            or valor <= 0
+        ):
+            return "bloquear"
+
+    if expires_at > agora_unix:
+        return "bloquear"
+
+    return "candidata_verificacao_final"
+
+def verificar_vinculo_local_checkout_expirado(
     *,
     barbearia,
-    price_id: str,
-    success_url: str,
-    cancel_url: str,
-    plano_codigo: str,
-    periodicidade: str,
+    consulta,
 ):
-    parametros_checkout = {
-        "mode": "subscription",
-        "line_items": [
-            {
-                "price": price_id,
-                "quantity": 1,
-            }
-        ],
-        "success_url": success_url,
-        "cancel_url": cancel_url,
-        "metadata": {
-            "barbearia_id": str(barbearia.id),
-            "tenant_slug": str(barbearia.slug),
-            "plano_codigo": str(plano_codigo),
-            "periodicidade": str(periodicidade),
-        },
-        "subscription_data": {
-            "metadata": {
-                "barbearia_id": str(barbearia.id),
-                "tenant_slug": str(barbearia.slug),
-                "plano_codigo": str(plano_codigo),
-                "periodicidade": str(periodicidade),
-            }
-        },
-    }
+    """
+    Segunda verificacao, sem efeitos colaterais.
 
-    if barbearia.stripe_customer_id:
-        parametros_checkout["customer"] = barbearia.stripe_customer_id
+    Recebe o resultado de uma consulta Stripe previamente
+    validada. Nao cria, expira ou substitui sessoes.
+    """
+    if not isinstance(consulta, dict):
+        return "bloquear"
 
-    elif barbearia.email:
-        parametros_checkout["customer_email"] = barbearia.email
+    if consulta.get("elegibilidade_expiracao") != (
+        "candidata_verificacao_final"
+    ):
+        return "bloquear"
 
-    return stripe.checkout.Session.create(
-        **parametros_checkout
-    )
+    if consulta.get("decisao") != "verificar_expiracao":
+        return "bloquear"
 
+    if consulta.get("status") != "expired":
+        return "bloquear"
 
-def criar_checkout_stripe_para_barbearia(
+    sessao_local = str(
+        getattr(barbearia, "stripe_checkout_session_id", None) or ""
+    ).strip()
+
+    sessao_consultada = str(
+        consulta.get("sessao_id") or ""
+    ).strip()
+
+    if (
+        not sessao_local
+        or not sessao_consultada
+        or sessao_local != sessao_consultada
+    ):
+        return "bloquear"
+
+    if str(consulta.get("subscription_id") or "").strip():
+        return "reconciliar"
+
+    if str(
+        getattr(barbearia, "stripe_subscription_id", None) or ""
+    ).strip():
+        return "reconciliar"
+
+    if getattr(barbearia, "plano_ativo", None) is not False:
+        return "bloquear"
+
+    estado = str(
+        getattr(barbearia, "status_assinatura", None) or ""
+    ).strip().lower()
+
+    if estado != "checkout_criado":
+        return "bloquear"
+
+    return "verificacao_local_aprovada"
+
+def consultar_checkout_stripe_validado(
     *,
-    barbearia: models.Barbearia,
-    plano_codigo: str,
-    db: Session,
-    origem: str = "admin",
-    periodicidade: str | None = None,
-) -> dict:
+    barbearia,
+    sessao_id,
+):
+    """
+    Consulta Stripe sem alterar o estado comercial.
+
+    Esta funcao nao confirma pagamento, nao libera
+    acesso e nao substitui o vinculo local.
+    """
+    esperada = str(
+        getattr(barbearia, "stripe_checkout_session_id", None) or ""
+    ).strip()
+
+    recebida = str(sessao_id or "").strip()
+
+    if not esperada or not recebida or esperada != recebida:
+        raise HTTPException(
+            status_code=409,
+            detail="Sessao Stripe nao corresponde ao vinculo registrado.",
+        )
+
     configurar_stripe()
 
-    plano = obter_plano_assinatura(
-        plano_codigo,
-        periodicidade,
-    )
-
-    price_id = obter_price_id_por_plano(
-        plano.codigo,
-        plano.periodicidade,
-    )
-
-    frontend_base_url = settings.frontend_base_url.rstrip("/")
-
-    if origem == "saas":
-        success_url = (
-            f"{frontend_base_url}/saas.html"
-            f"?stripe=sucesso"
-            f"&empresa_id={barbearia.id}"
-        )
-
-        cancel_url = (
-            f"{frontend_base_url}/saas.html"
-            f"?stripe=cancelado"
-            f"&empresa_id={barbearia.id}"
-        )
-
-    else:
-        success_url = (
-            f"{frontend_base_url}/admin.html"
-            f"?tenant={barbearia.slug}"
-            f"&stripe=sucesso"
-            f"&empresa_id={barbearia.id}"
-        )
-
-        cancel_url = (
-            f"{frontend_base_url}/admin.html"
-            f"?tenant={barbearia.slug}"
-            f"&stripe=cancelado"
-            f"&empresa_id={barbearia.id}"
-        )
-
     try:
-        checkout = criar_sessao_checkout_stripe(
-            barbearia=barbearia,
-            price_id=price_id,
-            success_url=success_url,
-            cancel_url=cancel_url,
-            plano_codigo=plano.codigo,
-            periodicidade=plano.periodicidade,
-        )
-
-    except stripe.error.InvalidRequestError as erro:
-        if (
-            erro_stripe_customer_invalido(erro)
-            and barbearia.stripe_customer_id
-        ):
-            limpar_customer_stripe_invalido(
-                db,
-                barbearia,
-            )
-
-            checkout = criar_sessao_checkout_stripe(
-                barbearia=barbearia,
-                price_id=price_id,
-                success_url=success_url,
-                cancel_url=cancel_url,
-                plano_codigo=plano.codigo,
-            )
-
-        else:
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    "Erro ao criar checkout no Stripe. "
-                    "Verifique se o Price ID existe no painel do Stripe "
-                    "ou se os dados da empresa estÃ£o corretos. "
-                    f"Detalhe: {str(erro)}"
-                ),
-            )
-
+        sessao = stripe.checkout.Session.retrieve(recebida)
     except stripe.error.StripeError as erro:
         raise HTTPException(
             status_code=502,
-            detail=(
-                "Erro de comunicaÃ§Ã£o com o Stripe. "
-                f"Detalhe: {str(erro)}"
-            ),
+            detail="Nao foi possivel consultar a sessao Stripe.",
+        ) from erro
+
+    identificador = str(sessao.get("id") or "").strip()
+
+    metadata = sessao.get("metadata") or {}
+
+    empresa_recebida = str(
+        metadata.get("barbearia_id") or ""
+    ).strip()
+
+    empresa_esperada = str(
+        getattr(barbearia, "id", None) or ""
+    ).strip()
+
+    if (
+        identificador != esperada
+        or not empresa_esperada
+        or empresa_recebida != empresa_esperada
+        or sessao.get("mode") != "subscription"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Sessao Stripe nao pertence ao contrato esperado.",
         )
 
-    barbearia.gateway_pagamento = "stripe"
-    barbearia.plano_codigo = plano.codigo
-    barbearia.plano_periodicidade = plano.periodicidade
-    barbearia.valor_mensal = plano.valor_mensal_equivalente
-    barbearia.status_assinatura = "checkout_criado"
-    barbearia.status_pagamento = "pendente"
-    barbearia.plano_ativo = False
-    barbearia.stripe_checkout_session_id = checkout["id"]
+    decisao = decidir_recuperacao_checkout_stripe(
+        sessao_esperada=esperada,
+        sessao_recebida=identificador,
+        status_sessao=sessao.get("status"),
+        assinatura_id=sessao.get("subscription"),
+    )
 
-    db.commit()
-    db.refresh(barbearia)
+    if decisao == "bloquear":
+        raise HTTPException(
+            status_code=409,
+            detail="Estado da sessao Stripe nao permite recuperacao.",
+        )
+
+    # BITSAGENDA_CHECKOUT_EXPIRES_AT_V1
+    # O timestamp informa a expiracao declarada pelo Stripe.
+    # Nao autoriza, por si so, criar outro checkout.
+    expires_at_bruto = sessao.get("expires_at")
+    expires_at = None
+
+    if (
+        isinstance(expires_at_bruto, int)
+        and not isinstance(expires_at_bruto, bool)
+        and expires_at_bruto > 0
+    ):
+        expires_at = expires_at_bruto
+
+    # BITSAGENDA_CHECKOUT_EXPIRACAO_INTEGRADA_V1
+    elegibilidade_expiracao = "nao_aplicavel"
+
+    if decisao == "verificar_expiracao":
+        elegibilidade_expiracao = avaliar_expiracao_checkout_stripe(
+            decisao=decisao,
+            status_sessao=sessao.get("status"),
+            expires_at=expires_at,
+            assinatura_id=sessao.get("subscription"),
+            agora_unix=int(datetime.now(UTC).timestamp()),
+        )
 
     return {
-        "mensagem": "Checkout criado com sucesso.",
-        "checkout_url": checkout["url"],
-        "checkout_session_id": checkout["id"],
-        "empresa": serializar_plano_empresa(barbearia),
+        "sessao_id": identificador,
+        "status": sessao.get("status"),
+        "decisao": decisao,
+        "subscription_id": sessao.get("subscription"),
+        "expires_at": expires_at,
+        "elegibilidade_expiracao": elegibilidade_expiracao,
+        "url": sessao.get("url") if decisao == "reutilizar" else None,
     }
+
+def criar_sessao_checkout_stripe(*, barbearia, price_id: str, success_url: str, cancel_url: str, plano_codigo: str, periodicidade: str, tentativa_id=None, idempotency_key=None, payload_fingerprint_esperado=None, retornar_parametros=False):
+    parametros_checkout = {'mode': 'subscription', 'line_items': [{'price': price_id, 'quantity': 1}], 'success_url': success_url, 'cancel_url': cancel_url, 'metadata': {'barbearia_id': str(barbearia.id), 'tenant_slug': str(barbearia.slug), 'plano_codigo': str(plano_codigo), 'periodicidade': str(periodicidade)}, 'subscription_data': {'metadata': {'barbearia_id': str(barbearia.id), 'tenant_slug': str(barbearia.slug), 'plano_codigo': str(plano_codigo), 'periodicidade': str(periodicidade)}}}
+    if tentativa_id is not None:
+        import re
+        if not isinstance(tentativa_id, str) or not re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,63}', tentativa_id, flags=re.ASCII):
+            raise ValueError('Tentativa de checkout invalida.')
+        parametros_checkout['metadata']['tentativa_id'] = tentativa_id
+        parametros_checkout['subscription_data']['metadata']['tentativa_id'] = tentativa_id
+    if barbearia.stripe_customer_id:
+        parametros_checkout['customer'] = barbearia.stripe_customer_id
+    elif barbearia.email:
+        parametros_checkout['customer_email'] = barbearia.email
+    if idempotency_key is not None:
+        import hashlib
+        import hmac
+        if tentativa_id is None or not isinstance(barbearia.id, int) or isinstance(barbearia.id, bool) or (barbearia.id <= 0):
+            raise ValueError('Chave sem identidade valida de empresa e tentativa.')
+        identificador = f'bitsagenda:stripe:checkout:create:v1:{barbearia.id}:{tentativa_id}'
+        resumo = hashlib.sha256(identificador.encode('utf-8')).hexdigest()
+        chave_esperada = f'bitsagenda-checkout-v1-{resumo}'
+        if not isinstance(idempotency_key, str) or not hmac.compare_digest(idempotency_key, chave_esperada):
+            raise ValueError('Chave nao corresponde a empresa e tentativa.')
+    if idempotency_key is not None:
+        import re
+        if not isinstance(idempotency_key, str) or not re.fullmatch('bitsagenda-checkout-v1-[0-9a-f]{64}', idempotency_key, flags=re.ASCII):
+            raise ValueError('Chave de idempotencia invalida.')
+        parametros_checkout['idempotency_key'] = idempotency_key
+    if payload_fingerprint_esperado is not None:
+        import hashlib
+        import hmac
+        import json
+        import re
+        if not isinstance(payload_fingerprint_esperado, str) or not re.fullmatch('[0-9a-f]{64}', payload_fingerprint_esperado, flags=re.ASCII):
+            raise ValueError('Fingerprint esperado invalido.')
+        if tentativa_id is None or idempotency_key is None:
+            raise ValueError('Fingerprint exige tentativa e chave de idempotencia.')
+        parametros_comerciais = {chave: valor for chave, valor in parametros_checkout.items() if chave != 'idempotency_key'}
+        try:
+            canonico = json.dumps(parametros_comerciais, sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False)
+        except (TypeError, ValueError, OverflowError) as erro:
+            raise ValueError('Payload nao canonico.') from erro
+        fingerprint_real = hashlib.sha256(canonico.encode('utf-8')).hexdigest()
+        if not hmac.compare_digest(fingerprint_real, payload_fingerprint_esperado):
+            raise ValueError('Payload Stripe diverge da reserva.')
+    if retornar_parametros:
+        from copy import deepcopy
+        return deepcopy(parametros_checkout)
+    return stripe.checkout.Session.create(**parametros_checkout)
+
+
+
+def criar_checkout_stripe_para_barbearia(*, barbearia: models.Barbearia, plano_codigo: str, db: Session, origem: str='admin', periodicidade: str | None=None) -> dict:
+    status_atual = str(getattr(barbearia, 'status_assinatura', None) or '').strip().lower()
+    assinatura_atual = str(getattr(barbearia, 'stripe_subscription_id', None) or '').strip()
+    estados_encerrados = {'canceled', 'cancelled', 'cancelado', 'cancelada', 'incomplete_expired'}
+    assinatura_vigente = bool(assinatura_atual) and status_atual not in estados_encerrados
+    plano_comercial_vigente = getattr(barbearia, 'plano_ativo', None) is True and status_atual in {'active', 'ativa', 'trialing'}
+    if assinatura_vigente or plano_comercial_vigente:
+        raise HTTPException(status_code=409, detail='Esta empresa ja possui uma assinatura vigente. Use o fluxo de alteracao ou regularizacao do contrato existente.')
+    sessao_pendente = str(getattr(barbearia, 'stripe_checkout_session_id', None) or '').strip()
+    if status_atual == 'checkout_criado' and sessao_pendente:
+        consulta = consultar_checkout_stripe_validado(barbearia=barbearia, sessao_id=sessao_pendente)
+        if consulta['decisao'] == 'reutilizar' and consulta.get('url'):
+            return {'mensagem': 'Checkout pendente recuperado.', 'checkout_url': consulta['url'], 'checkout_session_id': consulta['sessao_id'], 'empresa': serializar_plano_empresa(barbearia)}
+        if consulta['decisao'] == 'verificar_expiracao':
+            verificacao = verificar_vinculo_local_checkout_expirado(barbearia=barbearia, consulta=consulta)
+            if verificacao == 'verificacao_local_aprovada':
+                raise HTTPException(status_code=409, detail='Sessao expirada validada localmente. A recuperacao transacional ainda e necessaria antes de uma nova contratacao.')
+            if verificacao == 'reconciliar':
+                raise HTTPException(status_code=409, detail='Existe uma assinatura que precisa ser reconciliada antes de outro checkout.')
+        raise HTTPException(status_code=409, detail='O checkout existente precisa ser reconciliado ou ter sua expiracao verificada antes de uma nova contratacao.')
+    configurar_stripe()
+    plano = obter_plano_assinatura(plano_codigo, periodicidade)
+    price_id = obter_price_id_por_plano(plano.codigo, plano.periodicidade)
+    frontend_base_url = settings.frontend_base_url.rstrip('/')
+    if origem == 'saas':
+        success_url = f'{frontend_base_url}/saas.html?stripe=sucesso&empresa_id={barbearia.id}'
+        cancel_url = f'{frontend_base_url}/saas.html?stripe=cancelado&empresa_id={barbearia.id}'
+    else:
+        success_url = f'{frontend_base_url}/admin.html?tenant={barbearia.slug}&stripe=sucesso&empresa_id={barbearia.id}'
+        cancel_url = f'{frontend_base_url}/admin.html?tenant={barbearia.slug}&stripe=cancelado&empresa_id={barbearia.id}'
+    if getattr(settings, 'stripe_checkout_reserva_ativa', False):
+        from datetime import datetime, timedelta, timezone
+        from uuid import uuid4
+        from database import SessaoLocal
+        from services.stripe_checkout_idempotencia import gerar_chave_idempotencia_checkout
+        from services.stripe_checkout_payload_completo import gerar_fingerprint_payload_checkout
+        from services.stripe_checkout_reserva_sql import executar_reserva_checkout_isolada
+        from services.stripe_checkout_reserva_cas import executar_registro_sessao_reserva_isolado
+        tentativa_id = uuid4().hex
+        chave = gerar_chave_idempotencia_checkout(barbearia_id=barbearia.id, tentativa_id=tentativa_id)
+        parametros = criar_sessao_checkout_stripe(barbearia=barbearia, price_id=price_id, success_url=success_url, cancel_url=cancel_url, plano_codigo=plano.codigo, periodicidade=plano.periodicidade, tentativa_id=tentativa_id, idempotency_key=chave, retornar_parametros=True)
+        payload_comercial = {nome: valor for nome, valor in parametros.items() if nome != 'idempotency_key'}
+        fingerprint = gerar_fingerprint_payload_checkout(parametros_checkout=payload_comercial)
+        agora = datetime.now(timezone.utc)
+        resultado_reserva = executar_reserva_checkout_isolada(abrir_sessao=SessaoLocal, db_comercial=db, tabela=models.ReservaCheckoutStripe.__table__, barbearia_id=barbearia.id, tentativa_id=tentativa_id, payload_fingerprint=fingerprint, agora_utc=agora, expira_em_utc=agora + timedelta(minutes=30))
+        if resultado_reserva != 'reserva_conquistada':
+            # BITSAGENDA_RESERVA_RECUPERACAO_INTEGRADA_V1
+            from services.stripe_checkout_reserva_snapshot import (
+                consultar_snapshot_reserva_checkout,
+            )
+            from services.stripe_checkout_reserva_orquestracao import (
+                recuperar_checkout_reservado,
+            )
+
+            situacao_snapshot, snapshot = consultar_snapshot_reserva_checkout(
+                abrir_sessao=SessaoLocal,
+                db_comercial=db,
+                tabela=models.ReservaCheckoutStripe.__table__,
+                barbearia_id=barbearia.id,
+            )
+
+            if situacao_snapshot == 'reserva_encontrada':
+                tentativa_persistida = snapshot.get('tentativa_id')
+                if (
+                    isinstance(tentativa_persistida, str)
+                    and tentativa_persistida
+                    and snapshot.get('estado') == 'sessao_criada'
+                    and snapshot.get('stripe_checkout_session_id')
+                ):
+                    parametros_recuperacao = criar_sessao_checkout_stripe(
+                        barbearia=barbearia,
+                        price_id=price_id,
+                        success_url=success_url,
+                        cancel_url=cancel_url,
+                        plano_codigo=plano.codigo,
+                        periodicidade=plano.periodicidade,
+                        tentativa_id=tentativa_persistida,
+                        retornar_parametros=True,
+                    )
+                    payload_recuperacao = {
+                        nome: valor
+                        for nome, valor in parametros_recuperacao.items()
+                        if nome != 'idempotency_key'
+                    }
+                    fingerprint_recuperacao = (
+                        gerar_fingerprint_payload_checkout(
+                            parametros_checkout=payload_recuperacao
+                        )
+                    )
+
+                    sessao_id_consultada = None
+
+                    def consultar_sessao_reservada(sessao_id):
+                        nonlocal sessao_id_consultada
+                        configurar_stripe()
+                        resposta_remota = dict(
+                            stripe.checkout.Session.retrieve(sessao_id)
+                        )
+                        sessao_id_consultada = sessao_id
+                        return resposta_remota
+
+                    decisao_recuperacao, url_recuperacao = (
+                        recuperar_checkout_reservado(
+                            abrir_sessao=SessaoLocal,
+                            db_comercial=db,
+                            tabela=models.ReservaCheckoutStripe.__table__,
+                            barbearia=barbearia,
+                            payload_fingerprint_esperado=fingerprint_recuperacao,
+                            consultar_sessao_remota=consultar_sessao_reservada,
+                        )
+                    )
+
+                    if (
+                        decisao_recuperacao == 'recuperar_sessao_existente'
+                        and url_recuperacao
+                    ):
+                        return {
+                            'mensagem': 'Checkout reservado recuperado.',
+                            'checkout_url': url_recuperacao,
+                            'checkout_session_id': sessao_id_consultada,
+                            'empresa': serializar_plano_empresa(barbearia),
+                        }
+
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    'Checkout em processamento ou indisponivel. '
+                    'A tentativa exige verificacao antes de repetir.'
+                ),
+            )
+        try:
+            checkout = criar_sessao_checkout_stripe(barbearia=barbearia, price_id=price_id, success_url=success_url, cancel_url=cancel_url, plano_codigo=plano.codigo, periodicidade=plano.periodicidade, tentativa_id=tentativa_id, idempotency_key=chave, payload_fingerprint_esperado=fingerprint)
+        except Exception as erro:
+            raise HTTPException(status_code=409, detail='Resultado da criacao do checkout nao confirmado. A tentativa precisa ser reconciliada.') from erro
+        resultado_cas = executar_registro_sessao_reserva_isolado(abrir_sessao=SessaoLocal, db_comercial=db, tabela=models.ReservaCheckoutStripe.__table__, barbearia_id=barbearia.id, tentativa_id=tentativa_id, sessao_id=checkout.id, agora_utc=datetime.now(timezone.utc))
+        if resultado_cas != 'sessao_registrada':
+            raise HTTPException(status_code=409, detail='Sessao Stripe criada, mas registro local nao confirmado. Conciliacao necessaria antes de nova tentativa.')
+    else:
+        try:
+            checkout = criar_sessao_checkout_stripe(barbearia=barbearia, price_id=price_id, success_url=success_url, cancel_url=cancel_url, plano_codigo=plano.codigo, periodicidade=plano.periodicidade)
+        except stripe.error.InvalidRequestError as erro:
+            if erro_stripe_customer_invalido(erro) and barbearia.stripe_customer_id:
+                limpar_customer_stripe_invalido(db, barbearia)
+                checkout = criar_sessao_checkout_stripe(barbearia=barbearia, price_id=price_id, success_url=success_url, cancel_url=cancel_url, plano_codigo=plano.codigo, periodicidade=plano.periodicidade)
+            else:
+                raise HTTPException(status_code=400, detail=f'Erro ao criar checkout no Stripe. Verifique se o Price ID existe no painel do Stripe ou se os dados da empresa estÃ£o corretos. Detalhe: {str(erro)}')
+        except stripe.error.StripeError as erro:
+            raise HTTPException(status_code=502, detail=f'Erro de comunicaÃ§Ã£o com o Stripe. Detalhe: {str(erro)}')
+    barbearia.gateway_pagamento = 'stripe'
+    acesso_comercial_vigente = getattr(barbearia, 'plano_ativo', None) is True and str(getattr(barbearia, 'status_assinatura', None) or '').strip().lower() in {'active', 'ativa', 'trialing'}
+    if not acesso_comercial_vigente:
+        barbearia.status_assinatura = 'checkout_criado'
+        barbearia.status_pagamento = 'pendente'
+        barbearia.plano_ativo = False
+    barbearia.stripe_checkout_session_id = checkout['id']
+    db.commit()
+    db.refresh(barbearia)
+    return {'mensagem': 'Checkout criado com sucesso.', 'checkout_url': checkout['url'], 'checkout_session_id': checkout['id'], 'empresa': serializar_plano_empresa(barbearia)}
+
 
 
 @router.post("/api/saas/assinaturas/checkout")

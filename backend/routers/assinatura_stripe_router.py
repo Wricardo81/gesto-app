@@ -853,6 +853,7 @@ def atualizar_barbearia_por_invoice(
     db: Session,
     invoice: dict,
     tipo_evento_stripe: str | None = None,
+    commit: bool = True,
 ):
     subscription_id = invoice.get("subscription")
 
@@ -868,6 +869,11 @@ def atualizar_barbearia_por_invoice(
     )
 
     if not barbearia:
+        return
+
+    barbearia = bloquear_barbearia_stripe(db, barbearia.id)
+
+    if not barbearia or barbearia.stripe_subscription_id != subscription_id:
         return
 
     status_assinatura_atual = (
@@ -919,7 +925,8 @@ def atualizar_barbearia_por_invoice(
         },
     )
 
-    db.commit()
+    if commit:
+        db.commit()
 
 
 @router.post("/api/webhooks/stripe")

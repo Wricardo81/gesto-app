@@ -1,3 +1,4 @@
+from sqlalchemy.exc import IntegrityError
 from datetime import datetime, UTC
 from typing import Any
 import re
@@ -930,6 +931,99 @@ def atualizar_barbearia_por_invoice(
 
 
 @router.post("/api/webhooks/stripe")
+def obter_assinatura_stripe_validada(
+    *,
+    subscription_id,
+    barbearia_id,
+    customer_id,
+):
+    # Esta funcao consulta e valida identidade.
+    # Nao concede acesso, nao registra pagamento
+    # e nao modifica o banco de dados.
+    assinatura_esperada = str(
+        subscription_id or ""
+    ).strip()
+
+    empresa_esperada = str(
+        barbearia_id or ""
+    ).strip()
+
+    cliente_esperado = str(
+        customer_id or ""
+    ).strip()
+
+    if not all((
+        assinatura_esperada,
+        empresa_esperada,
+        cliente_esperado,
+    )):
+        raise ValueError(
+            "Identificadores obrigatorios da consulta Stripe ausentes."
+        )
+
+    configurar_stripe()
+
+    assinatura = stripe.Subscription.retrieve(
+        assinatura_esperada
+    )
+
+    # StripeObject permite conversao para dicionario.
+    # Listas, strings e respostas nulas nao representam
+    # uma assinatura valida.
+    if not isinstance(assinatura, dict):
+        if (
+            assinatura is None
+            or isinstance(
+                assinatura,
+                (list, tuple, str, bytes),
+            )
+        ):
+            raise ValueError("Resposta Stripe invalida.")
+
+        try:
+            assinatura = dict(assinatura)
+        except (TypeError, ValueError):
+            raise ValueError(
+                "Resposta Stripe invalida."
+            ) from None
+
+    if not assinatura:
+        raise ValueError("Resposta Stripe invalida.")
+
+    assinatura_recebida = str(
+        assinatura.get("id") or ""
+    ).strip()
+
+    metadata = assinatura.get("metadata") or {}
+
+    if not isinstance(metadata, dict):
+        metadata = dict(metadata)
+
+    empresa_recebida = str(
+        metadata.get("barbearia_id") or ""
+    ).strip()
+
+    cliente_recebido = str(
+        assinatura.get("customer") or ""
+    ).strip()
+
+    if assinatura_recebida != assinatura_esperada:
+        raise ValueError(
+            "Assinatura Stripe diferente da solicitada."
+        )
+
+    if empresa_recebida != empresa_esperada:
+        raise ValueError(
+            "Assinatura Stripe pertence a outra empresa."
+        )
+
+    if cliente_recebido != cliente_esperado:
+        raise ValueError(
+            "Assinatura Stripe pertence a outro cliente."
+        )
+
+    return assinatura
+
 async def webhook_stripe(
     request: Request,
     stripe_signature: str | None = Header(
@@ -968,101 +1062,487 @@ async def webhook_stripe(
     tipo_evento = evento["type"]
     objeto = evento["data"]["object"]
 
-    if tipo_evento in {
-        "customer.subscription.created",
-        "customer.subscription.updated",
-        "customer.subscription.deleted",
-    }:
-        atualizar_barbearia_por_assinatura(
-            db,
-            objeto,
-            tipo_evento_stripe=tipo_evento,
+    stripe_event_id = str(
+        evento.get("id") or ""
+    ).strip()
+
+    if not stripe_event_id or len(stripe_event_id) > 200:
+        raise HTTPException(
+            status_code=400,
+            detail="ID do evento Stripe ausente ou invalido.",
         )
 
-    if tipo_evento in {
-        "invoice.paid",
-        "invoice.payment_failed",
-        "invoice.payment_succeeded",
-    }:
-        atualizar_barbearia_por_invoice(
-            db,
-            objeto,
-            tipo_evento_stripe=tipo_evento,
-        )
+    criado_stripe_em = None
+    timestamp_evento = evento.get("created")
 
-    if tipo_evento == "checkout.session.completed":
-        barbearia_id = (
-            objeto.get("metadata", {})
-            .get("barbearia_id")
-        )
-
-        subscription_id = objeto.get("subscription")
-        customer_id = objeto.get("customer")
-
-        if barbearia_id:
-            barbearia = (
-                db.query(models.Barbearia)
-                .filter(
-                    models.Barbearia.id == int(barbearia_id)
-                )
-                .first()
+    if timestamp_evento is not None:
+        try:
+            criado_stripe_em = datetime.fromtimestamp(
+                int(timestamp_evento),
+                UTC,
+            ).replace(tzinfo=None)
+        except (TypeError, ValueError, OverflowError):
+            raise HTTPException(
+                status_code=400,
+                detail="Data do evento Stripe invalida.",
             )
 
-            if barbearia:
-                status_assinatura_atual = (
-                    barbearia.status_assinatura
-                    or ""
-                ).strip().lower()
+    registro = models.EventoStripeRecebido(
+        stripe_event_id=stripe_event_id,
+        tipo_evento=tipo_evento,
+        status="processando",
+        criado_stripe_em=criado_stripe_em,
+    )
 
-                if status_assinatura_atual == "desativada":
-                    return {
-                        "received": True,
-                        "ignored": True,
-                        "reason": "Empresa desativada manualmente pelo SaaS Master.",
+    # A reserva e a alteracao financeira participam
+    # da mesma transacao. Nenhum commit antecipado.
+    try:
+        db.add(registro)
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+
+        anterior = (
+            db.query(models.EventoStripeRecebido)
+            .filter(
+                models.EventoStripeRecebido.stripe_event_id
+                == stripe_event_id
+            )
+            .first()
+        )
+
+        if anterior and anterior.status in {
+            "processado",
+            "ignorado",
+        }:
+            return {
+                "recebido": True,
+                "duplicado": True,
+            }
+
+        # Evento recebido antes da autorizacao comercial.
+        # Nunca reaplicar o snapshot antigo nem efeitos
+        # financeiros durante sua finalizacao.
+        if anterior and anterior.status == "adiado":
+            tipos_assinatura = {
+                "customer.subscription.created",
+                "customer.subscription.updated",
+                "customer.subscription.deleted",
+            }
+
+            if (
+                tipo_evento in tipos_assinatura
+                and anterior.tipo_evento == tipo_evento
+            ):
+                metadata_adiada = objeto.get("metadata") or {}
+
+                empresa_id_adiada = str(
+                    metadata_adiada.get("barbearia_id") or ""
+                ).strip()
+
+                assinatura_adiada = str(
+                    objeto.get("id") or ""
+                ).strip()
+
+                cliente_evento_adiado = str(
+                    objeto.get("customer") or ""
+                ).strip()
+
+                if (
+                    empresa_id_adiada.isdecimal()
+                    and assinatura_adiada
+                    and cliente_evento_adiado
+                ):
+                    # A leitura anterior da idempotencia iniciou
+                    # uma transacao. Encerra-la antes da chamada
+                    # externa, sem alterar dados financeiros.
+                    db.rollback()
+
+                    # Valida somente a identidade da assinatura.
+                    # A resposta nao autoriza a finalizacao.
+                    obter_assinatura_stripe_validada(
+                        subscription_id=assinatura_adiada,
+                        barbearia_id=int(empresa_id_adiada),
+                        customer_id=cliente_evento_adiado,
+                    )
+
+                    # A empresa pode ter mudado enquanto a Stripe
+                    # respondia. Consultar o estado novamente.
+                    empresa_adiada = bloquear_barbearia_stripe(
+                        db, empresa_id_adiada
+                    )
+
+                    # Outra reentrega pode ter finalizado o evento
+                    # durante a chamada externa. Reler o registro
+                    # dentro da nova transacao.
+                    anterior = (
+                        db.query(models.EventoStripeRecebido)
+                        .filter(
+                            models.EventoStripeRecebido.stripe_event_id
+                            == stripe_event_id
+                        )
+                        .with_for_update()
+                        .populate_existing()
+                        .first()
+                    )
+
+                    # Outra entrega ja pode ter concluido o evento.
+                    # Confirmar o mesmo tipo antes de responder sucesso.
+                    if (
+                        anterior is not None
+                        and anterior.status == "processado"
+                        and anterior.tipo_evento == tipo_evento
+                    ):
+                        db.rollback()
+                        return {
+                            "recebido": True,
+                            "duplicado": True,
+                        }
+
+                    if (
+                        anterior is None
+                        or anterior.status != "adiado"
+                        or anterior.tipo_evento != tipo_evento
+                    ):
+                        raise HTTPException(
+                            status_code=503,
+                            detail="Evento Stripe ainda nao concluido.",
+                        )
+
+                    if empresa_adiada is not None:
+                        assinatura_atual = str(
+                            empresa_adiada.stripe_subscription_id
+                            or ""
+                        ).strip()
+
+                        cliente_atual = str(
+                            empresa_adiada.stripe_customer_id
+                            or ""
+                        ).strip()
+
+                        sessao_autorizada = str(
+                            getattr(
+                                empresa_adiada,
+                                "stripe_checkout_session_id",
+                                None,
+                            ) or ""
+                        ).strip()
+
+                        estado_atual = str(
+                            empresa_adiada.status_assinatura
+                            or ""
+                        ).strip().lower()
+
+                        if (
+                            assinatura_atual == assinatura_adiada
+                            and cliente_atual
+                            and cliente_evento_adiado
+                            and cliente_evento_adiado == cliente_atual
+                            and sessao_autorizada
+                            and estado_atual not in {
+                                "checkout_criado",
+                                "desativada",
+                            }
+                        ):
+                            # A identidade externa ja foi validada.
+                            # Esta decisao utiliza exclusivamente
+                            # os vinculos comerciais relidos apos
+                            # o bloqueio da empresa.
+                            anterior.status = "processado"
+                            anterior.processado_em = (
+                                datetime.now(UTC).replace(
+                                    tzinfo=None
+                                )
+                            )
+                            db.commit()
+
+                            return {
+                                "recebido": True,
+                                "recuperado": True,
+                            }
+
+        raise HTTPException(
+            status_code=503,
+            detail="Evento Stripe ainda nao concluido.",
+        )
+
+    try:
+        if tipo_evento in {
+            "customer.subscription.created",
+            "customer.subscription.updated",
+            "customer.subscription.deleted",
+        }:
+            resultado_assinatura = atualizar_barbearia_por_assinatura(
+                db,
+                objeto,
+                tipo_evento_stripe=tipo_evento,
+                commit=False,
+            )
+
+            if resultado_assinatura == "adiado":
+                registro.status = "adiado"
+                db.commit()
+
+                return {
+                    "recebido": True,
+                    "adiado": True,
+                }
+
+        if tipo_evento in {
+            "invoice.paid",
+            "invoice.payment_failed",
+            "invoice.payment_succeeded",
+        }:
+            atualizar_barbearia_por_invoice(
+                db,
+                objeto,
+                tipo_evento_stripe=tipo_evento,
+                commit=False,
+            )
+
+        if tipo_evento == "checkout.session.completed":
+            barbearia_id = (
+                objeto.get("metadata", {})
+                .get("barbearia_id")
+            )
+
+            subscription_id = objeto.get("subscription")
+            customer_id = objeto.get("customer")
+
+            if barbearia_id:
+                barbearia = bloquear_barbearia_stripe(db, barbearia_id)
+
+                if barbearia:
+                    status_assinatura_atual = (
+                        barbearia.status_assinatura
+                        or ""
+                    ).strip().lower()
+
+                    if status_assinatura_atual == "desativada":
+                        registro.status = "ignorado"
+                        registro.processado_em = datetime.now(
+                            UTC
+                        ).replace(tzinfo=None)
+                        db.commit()
+
+                        return {
+                            "received": True,
+                            "ignored": True,
+                            "reason": (
+                                "Empresa desativada manualmente "
+                                "pelo SaaS Master."
+                            ),
+                        }
+
+                    sessao_esperada = str(
+                        getattr(
+                            barbearia,
+                            "stripe_checkout_session_id",
+                            None,
+                        ) or ""
+                    ).strip()
+
+                    sessao_recebida = str(
+                        objeto.get("id") or ""
+                    ).strip()
+
+                    if (
+                        sessao_esperada
+                        and sessao_recebida != sessao_esperada
+                    ):
+                        registro.status = "ignorado"
+                        registro.processado_em = datetime.now(
+                            UTC
+                        ).replace(tzinfo=None)
+                        db.commit()
+
+                        return {
+                            "received": True,
+                            "ignored": True,
+                            "reason": (
+                                "Sessao Stripe diferente da "
+                                "contratacao registrada."
+                            ),
+                        }
+
+                    # Um checkout antigo da mesma assinatura
+                    # nao pode rebaixar um estado ja ativo
+                    # nem reverter um cancelamento efetivado.
+                    assinatura_existente = str(
+                        barbearia.stripe_subscription_id or ""
+                    ).strip()
+
+                    assinatura_checkout = str(
+                        subscription_id or ""
+                    ).strip()
+
+                    checkout_mesma_assinatura = (
+                        bool(assinatura_existente)
+                        and bool(assinatura_checkout)
+                        and assinatura_existente == assinatura_checkout
+                    )
+
+                    estados_preservados = {
+                        "active",
+                        "ativa",
+                        "canceled",
+                        "cancelada",
                     }
 
+                    if (
+                        checkout_mesma_assinatura
+                        and status_assinatura_atual
+                        in estados_preservados
+                    ):
+                        registro.status = "ignorado"
+                        registro.processado_em = datetime.now(
+                            UTC
+                        ).replace(tzinfo=None)
+                        db.commit()
 
-                estado_anterior_checkout = (
-                    capturar_estado_assinatura(
-                        barbearia
+                        return {
+                            "received": True,
+                            "ignored": True,
+                            "reason": (
+                                "Checkout antigo da mesma assinatura "
+                                "nao substitui estado comercial vigente."
+                            ),
+                        }
+
+
+                    if (
+                        not sessao_esperada
+                        and assinatura_existente
+                        and assinatura_checkout
+                        and assinatura_existente != assinatura_checkout
+                    ):
+                        registro.status = "ignorado"
+                        registro.processado_em = datetime.now(UTC).replace(
+                            tzinfo=None
+                        )
+                        db.commit()
+
+                        return {
+                            "received": True,
+                            "ignored": True,
+                            "reason": (
+                                "Checkout legado de assinatura diferente "
+                                "da assinatura vinculada."
+                            ),
+                        }
+
+                    estado_anterior_checkout = (
+                        capturar_estado_assinatura(
+                            barbearia
+                        )
                     )
-                )
 
-                payment_status = (
-                    objeto.get("payment_status")
-                    or ""
-                ).strip().lower()
+                    payment_status = (
+                        objeto.get("payment_status")
+                        or ""
+                    ).strip().lower()
 
-                barbearia.stripe_subscription_id = subscription_id
-                barbearia.stripe_customer_id = customer_id
+                    # Somente uma sessao registrada e correspondente
+                    # autoriza consulta para reconciliacao.
+                    assinatura_consultada = None
 
-                if payment_status == "paid" or subscription_id:
-                    barbearia.status_pagamento = "em_dia"
-                    barbearia.status_assinatura = "ativa"
-                    barbearia.plano_ativo = True
-                else:
-                    barbearia.status_pagamento = "pendente"
-                    barbearia.status_assinatura = "checkout_concluido"
-                    barbearia.plano_ativo = False
+                    if sessao_esperada or payment_status == "paid":
+                        if not subscription_id or not customer_id:
+                            raise ValueError(
+                                "Checkout Stripe sem identificadores "
+                                "para reconciliacao."
+                            )
 
-                registrar_evento_ciclo_vida_assinatura(
-                    db,
-                    barbearia=barbearia,
-                    tipo_evento="checkout.session.completed",
-                    origem="stripe_checkout",
-                    estado_anterior=estado_anterior_checkout,
-                    referencia_externa=(
-                        objeto.get("id")
-                        or subscription_id
-                    ),
-                    detalhes={
-                        "payment_status": payment_status,
-                        "subscription_id": subscription_id,
-                        "customer_id": customer_id,
-                    },
-                )
+                        assinatura_consultada = (
+                            obter_assinatura_stripe_validada(
+                                subscription_id=subscription_id,
+                                barbearia_id=barbearia.id,
+                                customer_id=customer_id,
+                            )
+                        )
 
-                db.commit()
+                    barbearia.stripe_subscription_id = subscription_id
+                    barbearia.stripe_customer_id = customer_id
+
+                    if assinatura_consultada is not None:
+                        status_atual_stripe = str(
+                            assinatura_consultada.get("status") or ""
+                        ).strip().lower()
+
+                        if status_atual_stripe == "canceled":
+                            barbearia.status_assinatura = "canceled"
+                            barbearia.status_pagamento = "cancelado"
+                            barbearia.plano_ativo = False
+
+                        elif status_atual_stripe == "active":
+                            barbearia.status_assinatura = "ativa"
+                            if payment_status == "paid":
+                                barbearia.status_pagamento = "em_dia"
+                                barbearia.plano_ativo = True
+                            else:
+                                barbearia.status_pagamento = "pendente"
+                                barbearia.plano_ativo = False
+
+                        else:
+                            # Trial, cobranca pendente e estados
+                            # desconhecidos nao confirmam pagamento.
+                            barbearia.status_assinatura = (
+                                status_atual_stripe or "desconhecido"
+                            )
+                            barbearia.status_pagamento = "pendente"
+                            barbearia.plano_ativo = False
+
+                        renovacao_stripe = (
+                            assinatura_consultada.get(
+                                "current_period_end"
+                            )
+                        )
+
+                        if renovacao_stripe is not None:
+                            barbearia.assinatura_renova_em = (
+                                datetime.fromtimestamp(
+                                    int(renovacao_stripe), UTC
+                                ).replace(tzinfo=None)
+                            )
+
+                    elif payment_status == "paid":
+                        # Compatibilidade temporaria com checkout
+                        # legado sem sessao registrada.
+                        barbearia.status_pagamento = "em_dia"
+                        barbearia.status_assinatura = "ativa"
+                        barbearia.plano_ativo = True
+                    else:
+                        barbearia.status_pagamento = "pendente"
+                        barbearia.status_assinatura = "checkout_concluido"
+                        barbearia.plano_ativo = False
+
+                    registrar_evento_ciclo_vida_assinatura(
+                        db,
+                        barbearia=barbearia,
+                        tipo_evento="checkout.session.completed",
+                        origem="stripe_checkout",
+                        estado_anterior=estado_anterior_checkout,
+                        referencia_externa=(
+                            objeto.get("id")
+                            or subscription_id
+                        ),
+                        detalhes={
+                            "payment_status": payment_status,
+                            "subscription_id": subscription_id,
+                            "customer_id": customer_id,
+                        },
+                    )
+
+        registro.status = "processado"
+        registro.processado_em = datetime.now(
+            UTC
+        ).replace(tzinfo=None)
+
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
 
     return {
         "recebido": True,

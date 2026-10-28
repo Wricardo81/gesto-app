@@ -1,3 +1,5 @@
+from unittest.mock import patch
+from datetime import datetime
 import ast
 from pathlib import Path
 
@@ -178,10 +180,14 @@ def preparar_cenario_real(*, status_pagamento, servico=True):
     empresa = SimpleNamespace(
         slug="tenant-teste",
         plano_ativo=True,
+        acesso_bloqueado_admin=False,
+        plano_codigo="profissional",
+        gateway_pagamento="stripe",
         status_assinatura="active",
         status_pagamento=status_pagamento,
         vencimento_plano=None,
         dias_tolerancia=3,
+        periodo_trial_ate=datetime(2020, 1, 1),
     )
 
     servico_objeto = (
@@ -211,11 +217,15 @@ def test_fluxo_real_bloqueia_assinatura_cancelada():
     )
 
     with pytest.raises(HTTPException) as erro:
-        agendamento_service.criar_novo_agendamento(
-            banco,
-            "tenant-teste",
-            dados,
-        )
+        with patch(
+            "services.trial_service.contar_agendamentos_trial",
+            return_value=0,
+        ):
+            agendamento_service.criar_novo_agendamento(
+                banco,
+                "tenant-teste",
+                dados,
+            )
 
     assert erro.value.status_code == 402
     assert erro.value.detail["codigo"] == "ASSINATURA_INATIVA"
@@ -228,11 +238,15 @@ def test_fluxo_real_permite_avancar_assinatura_regular():
     )
 
     with pytest.raises(ProximaConsultaProfissional):
-        agendamento_service.criar_novo_agendamento(
-            banco,
-            "tenant-teste",
-            dados,
-        )
+        with patch(
+            "services.trial_service.contar_agendamentos_trial",
+            return_value=0,
+        ):
+            agendamento_service.criar_novo_agendamento(
+                banco,
+                "tenant-teste",
+                dados,
+            )
 
     assert banco.consultou_profissional is True
 

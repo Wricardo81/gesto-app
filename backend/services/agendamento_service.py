@@ -126,33 +126,6 @@ def criar_novo_agendamento(
             detail="Estabelecimento não encontrado.",
         )
 
-    status_assinatura = str(
-        getattr(empresa, "status_assinatura", "") or ""
-    ).strip().lower()
-
-    status_pagamento = str(
-        getattr(empresa, "status_pagamento", "") or ""
-    ).strip().lower()
-
-    status_liberados = {
-        "trial",
-        "teste",
-        "trialing",
-        "active",
-        "em_dia",
-        "mercado_pago_aprovado",
-    }
-
-    if (
-        not empresa.plano_ativo
-        and status_assinatura not in status_liberados
-        and status_pagamento not in status_liberados
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Agenda temporariamente indisponível. Assinatura pendente.",
-        )
-
     try:
         data_formatada = datetime.strptime(
             dados.data,

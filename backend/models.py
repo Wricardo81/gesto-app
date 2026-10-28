@@ -2138,3 +2138,61 @@ class OutboxPush(Base):
         nullable=True,
         index=True,
     )
+
+
+class EventoStripeRecebido(Base):
+    __tablename__ = "eventos_stripe_recebidos"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "stripe_event_id",
+            name="uq_evento_stripe_event_id",
+        ),
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    stripe_event_id = Column(
+        String(200),
+        nullable=False,
+    )
+
+    tipo_evento = Column(
+        String(120),
+        nullable=False,
+        index=True,
+    )
+
+    status = Column(
+        String(30),
+        nullable=False,
+        default="processando",
+        index=True,
+    )
+
+    criado_stripe_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    recebido_em = Column(
+        DateTime,
+        default=lambda: datetime.now(
+            UTC
+        ).replace(tzinfo=None),
+        nullable=False,
+    )
+
+    processado_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    erro = Column(
+        Text,
+        nullable=True,
+    )

@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request
 from database import engine, Base, SessaoLocal
 import models
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +9,7 @@ from settings import settings
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from routers import aviso_router
+from routers import cliente_verificacao_router
 from logging_config import configurar_logging
 from middleware.observability import ObservabilityMiddleware
 
@@ -94,6 +95,7 @@ stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
 # Registrando as rotas isoladas
 app.include_router(profissional_router.router)
 app.include_router(agendamento_router.router)
+app.include_router(cliente_verificacao_router.router)
 app.include_router(comissao_router.router)
 app.include_router(servico_router.router)
 app.include_router(servico_profissional_router.router)

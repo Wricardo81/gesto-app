@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta, UTC
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from services.trial_service import tenant_pode_receber_agendamento
 
 from services.acesso_empresa_service import validar_empresa_pode_operar
@@ -2674,6 +2674,10 @@ def listar_agendamentos_cliente_publico(
     tenant_slug: str,
     telefone: str = Query(...),
     db: Session = Depends(get_db),
+    autorizacao_cliente: str | None = Header(
+        default=None,
+        alias="Authorization",
+    ),
 ):
 
 
@@ -2684,6 +2688,48 @@ def listar_agendamentos_cliente_publico(
         raise HTTPException(
             status_code=422,
             detail="Telefone inválido.",
+        )
+
+    from datetime import datetime, timezone
+    from settings import get_settings
+    from services.cliente_verificacao_service import (
+        validar_sessao_verificada_cliente,
+    )
+
+    credencial = (autorizacao_cliente or "").strip()
+    partes = credencial.split()
+
+    if (
+        len(partes) != 2
+        or partes[0].lower() != "bearer"
+        or not partes[1]
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Verificacao do cliente necessaria.",
+        )
+
+    chave_secreta = get_settings().jwt_secret_key
+
+    if not chave_secreta:
+        raise HTTPException(
+            status_code=503,
+            detail="Autenticacao indisponivel.",
+        )
+
+    sessao_valida = validar_sessao_verificada_cliente(
+        db=db,
+        tenant_slug=tenant_slug,
+        telefone=telefone_normalizado,
+        token=partes[1],
+        chave_secreta=chave_secreta,
+        agora=datetime.now(timezone.utc).replace(tzinfo=None),
+    )
+
+    if not sessao_valida:
+        raise HTTPException(
+            status_code=401,
+            detail="Sessao do cliente invalida ou expirada.",
         )
 
     limite_cancelamento_horas = obter_configuracao_cancelamento(

@@ -1036,6 +1036,7 @@ def url_reagendamento(
 
 def test_gets_publicos_expoem_permissao_reagendamento(
     ambiente_booking_publico,
+    monkeypatch,
 ):
     client = ambiente_booking_publico[
         "client"
@@ -1056,10 +1057,18 @@ def test_gets_publicos_expoem_permissao_reagendamento(
         )
     )
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81999999999",
+    )
+
     lista = client.get(
         "/api/tenant-booking/"
         "agendamentos/publico"
-        "?telefone=81999999999"
+        "?telefone=81999999999",
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert lista.status_code == 200
@@ -2254,3 +2263,63 @@ def test_reagendamento_apos_renomeacao_preserva_identidade(
         assert reserva.profissional == "Ana"
         assert reserva.data == nova_data
         assert reserva.horario == "10:00"
+
+
+
+def _criar_token_cliente_booking_teste(
+    *,
+    Session,
+    monkeypatch,
+    tenant,
+    telefone,
+):
+    """Prepara uma sessao OTP apenas no SQLite dos testes."""
+    from datetime import UTC, datetime, timedelta
+
+    from settings import get_settings
+    from services.cliente_verificacao_service import (
+        calcular_hash_sessao_cliente,
+        gerar_token_sessao_cliente,
+    )
+
+    chave = "segredo-isolado-booking-otp-testes"
+
+    monkeypatch.setattr(
+        get_settings(),
+        "jwt_secret_key",
+        chave,
+    )
+
+    models.SessaoVerificadaCliente.__table__.create(
+        bind=Session.kw["bind"],
+        checkfirst=True,
+    )
+
+    telefone_normalizado = (
+        agendamento_router.normalizar_telefone_cliente(
+            telefone
+        )
+    )
+
+    assert telefone_normalizado
+
+    token = gerar_token_sessao_cliente()
+    agora = datetime.now(UTC).replace(tzinfo=None)
+
+    with Session() as db:
+        db.add(
+            models.SessaoVerificadaCliente(
+                barbearia_slug=tenant,
+                telefone_cliente=telefone_normalizado,
+                token_hash=calcular_hash_sessao_cliente(
+                    token=token,
+                    tenant_slug=tenant,
+                    chave_secreta=chave,
+                ),
+                criado_em=agora,
+                expira_em=agora + timedelta(minutes=30),
+            )
+        )
+        db.commit()
+
+    return token

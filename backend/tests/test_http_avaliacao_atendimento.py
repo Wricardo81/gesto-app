@@ -306,14 +306,21 @@ def test_tenant_incorreto_nao_acessa_agendamento(
 
 def test_listagem_publica_indica_avaliacao_pendente(
     ambiente_avaliacao_http,
+    monkeypatch,
 ):
     client = ambiente_avaliacao_http["client"]
+
+    token = _criar_token_avaliacao_http_teste(
+        ambiente=ambiente_avaliacao_http,
+        monkeypatch=monkeypatch,
+    )
 
     resposta = client.get(
         "/api/tenant-a/agendamentos/publico",
         params={
             "telefone": "81999999999",
         },
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 200
@@ -327,6 +334,7 @@ def test_listagem_publica_indica_avaliacao_pendente(
 
 def test_listagem_publica_exibe_avaliacao_realizada(
     ambiente_avaliacao_http,
+    monkeypatch,
 ):
     client = ambiente_avaliacao_http["client"]
 
@@ -340,11 +348,17 @@ def test_listagem_publica_exibe_avaliacao_realizada(
 
     assert criada.status_code == 200
 
+    token = _criar_token_avaliacao_http_teste(
+        ambiente=ambiente_avaliacao_http,
+        monkeypatch=monkeypatch,
+    )
+
     resposta = client.get(
         "/api/tenant-a/agendamentos/publico",
         params={
             "telefone": "81999999999",
         },
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 200
@@ -373,3 +387,61 @@ def test_rejeita_comentario_acima_do_limite(
     )
 
     assert resposta.status_code == 422
+
+
+
+def _criar_token_avaliacao_http_teste(
+    *,
+    ambiente,
+    monkeypatch,
+):
+    """Cria sessao ficticia somente no SQLite em memoria."""
+    from datetime import UTC, datetime, timedelta
+
+    from settings import get_settings
+    from services.cliente_verificacao_service import (
+        calcular_hash_sessao_cliente,
+        gerar_token_sessao_cliente,
+    )
+
+    chave = "segredo-exclusivo-testes-avaliacao-otp"
+    tenant = "tenant-a"
+    telefone = agendamento_router.normalizar_telefone_cliente(
+        "81999999999"
+    )
+
+    assert telefone
+
+    monkeypatch.setattr(
+        get_settings(),
+        "jwt_secret_key",
+        chave,
+    )
+
+    Session = ambiente["Session"]
+
+    models.SessaoVerificadaCliente.__table__.create(
+        bind=Session.kw["bind"],
+        checkfirst=True,
+    )
+
+    token = gerar_token_sessao_cliente()
+    agora = datetime.now(UTC).replace(tzinfo=None)
+
+    with Session() as db:
+        db.add(
+            models.SessaoVerificadaCliente(
+                barbearia_slug=tenant,
+                telefone_cliente=telefone,
+                token_hash=calcular_hash_sessao_cliente(
+                    token=token,
+                    tenant_slug=tenant,
+                    chave_secreta=chave,
+                ),
+                criado_em=agora,
+                expira_em=agora + timedelta(minutes=30),
+            )
+        )
+        db.commit()
+
+    return token

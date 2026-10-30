@@ -102,3 +102,43 @@ def verificar_codigo_otp(
         esperado,
         codigo_hash,
     )
+
+def desafio_otp_pode_ser_verificado(
+    *,
+    agora,
+    expira_em,
+    tentativas,
+    usado_em=None,
+    bloqueado_em=None,
+) -> bool:
+    """Verifica se o estado do desafio permite conferir o OTP.
+
+    Esta funcao nao valida o codigo nem concede autorizacao.
+    O controle atomico de tentativas e uso unico deve ser
+    implementado na camada de persistencia.
+    """
+
+    from datetime import datetime, timezone
+
+    if not isinstance(agora, datetime):
+        return False
+
+    if not isinstance(expira_em, datetime):
+        return False
+
+    if agora.tzinfo is None or agora.utcoffset() is None:
+        if expira_em.tzinfo is not None and expira_em.utcoffset() is not None:
+            return False
+    elif expira_em.tzinfo is None or expira_em.utcoffset() is None:
+        return False
+
+    if not isinstance(tentativas, int) or isinstance(tentativas, bool):
+        return False
+
+    if tentativas < 0 or tentativas >= 5:
+        return False
+
+    if usado_em is not None or bloqueado_em is not None:
+        return False
+
+    return agora < expira_em

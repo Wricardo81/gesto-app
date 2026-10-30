@@ -221,3 +221,78 @@ def consumir_desafio_otp(
 
     resultado = db.execute(comando)
     return resultado.rowcount == 1
+
+def gerar_token_sessao_cliente() -> str:
+    """Gera token opaco com 256 bits de aleatoriedade."""
+    import secrets
+
+    return secrets.token_urlsafe(32)
+
+
+def calcular_hash_sessao_cliente(
+    *,
+    token,
+    tenant_slug,
+    chave_secreta,
+) -> str:
+    """Calcula HMAC-SHA256 do token vinculado ao tenant."""
+    import hashlib
+    import hmac
+
+    valores = (token, tenant_slug, chave_secreta)
+
+    if any(
+        not isinstance(valor, str) or not valor.strip()
+        for valor in valores
+    ):
+        raise ValueError(
+            "Parametros da sessao cliente invalidos."
+        )
+
+    campos = (
+        "bitsagenda-cliente-sessao-v1",
+        tenant_slug,
+        token,
+    )
+
+    mensagem = b"".join(
+        len(campo.encode("utf-8")).to_bytes(4, "big")
+        + campo.encode("utf-8")
+        for campo in campos
+    )
+
+    return hmac.new(
+        chave_secreta.encode("utf-8"),
+        mensagem,
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def sessao_cliente_esta_valida(
+    *,
+    agora,
+    expira_em,
+    revogado_em=None,
+) -> bool:
+    """Verifica apenas validade temporal e revogacao."""
+    from datetime import datetime
+
+    if not isinstance(agora, datetime):
+        return False
+
+    if not isinstance(expira_em, datetime):
+        return False
+
+    if revogado_em is not None:
+        return False
+
+    if (
+        (agora.tzinfo is None)
+        != (expira_em.tzinfo is None)
+    ):
+        return False
+
+    try:
+        return agora < expira_em
+    except (TypeError, ValueError):
+        return False

@@ -142,3 +142,82 @@ def desafio_otp_pode_ser_verificado(
         return False
 
     return agora < expira_em
+
+def registrar_tentativa_otp(
+    *,
+    db,
+    tenant_slug,
+    desafio_id,
+    agora,
+) -> bool:
+    """Registra atomicamente uma tentativa incorreta de OTP.
+
+    O chamador e responsavel por commit ou rollback.
+    """
+    from sqlalchemy import case, update
+    from models import DesafioVerificacaoCliente
+
+    modelo = DesafioVerificacaoCliente
+
+    comando = (
+        update(modelo)
+        .where(
+            modelo.barbearia_slug == tenant_slug,
+            modelo.desafio_id == desafio_id,
+            modelo.expira_em > agora,
+            modelo.usado_em.is_(None),
+            modelo.bloqueado_em.is_(None),
+            modelo.tentativas >= 0,
+            modelo.tentativas < 5,
+        )
+        .values(
+            tentativas=modelo.tentativas + 1,
+            bloqueado_em=case(
+                (
+                    modelo.tentativas >= 4,
+                    agora,
+                ),
+                else_=modelo.bloqueado_em,
+            ),
+        )
+        .execution_options(synchronize_session=False)
+    )
+
+    resultado = db.execute(comando)
+    return resultado.rowcount == 1
+
+
+def consumir_desafio_otp(
+    *,
+    db,
+    tenant_slug,
+    desafio_id,
+    agora,
+) -> bool:
+    """Consome atomicamente um desafio elegivel.
+
+    Nao realiza validacao criptografica do codigo OTP.
+    Nao concede sessao nem autorizacao ao cliente.
+    """
+    from sqlalchemy import update
+    from models import DesafioVerificacaoCliente
+
+    modelo = DesafioVerificacaoCliente
+
+    comando = (
+        update(modelo)
+        .where(
+            modelo.barbearia_slug == tenant_slug,
+            modelo.desafio_id == desafio_id,
+            modelo.expira_em > agora,
+            modelo.usado_em.is_(None),
+            modelo.bloqueado_em.is_(None),
+            modelo.tentativas >= 0,
+            modelo.tentativas < 5,
+        )
+        .values(usado_em=agora)
+        .execution_options(synchronize_session=False)
+    )
+
+    resultado = db.execute(comando)
+    return resultado.rowcount == 1

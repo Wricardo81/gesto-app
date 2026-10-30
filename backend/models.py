@@ -2197,3 +2197,81 @@ class OutboxPush(Base):
         nullable=True,
         index=True,
     )
+
+
+# ==========================================================
+# VERIFICACAO DE IDENTIDADE DE CLIENTES - OTP
+# ==========================================================
+
+class DesafioVerificacaoCliente(Base):
+    __tablename__ = "desafios_verificacao_cliente"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    barbearia_slug = Column(
+        String, nullable=False, index=True
+    )
+
+    telefone_cliente = Column(
+        String, nullable=False, index=True
+    )
+
+    desafio_id = Column(
+        String(64), nullable=False, unique=True, index=True
+    )
+
+    codigo_hash = Column(
+        String(64), nullable=False
+    )
+
+    criado_em = Column(
+        DateTime, nullable=False,
+        default=lambda: datetime.now(UTC).replace(tzinfo=None)
+    )
+
+    expira_em = Column(
+        DateTime, nullable=False, index=True
+    )
+
+    tentativas = Column(
+        Integer, nullable=False, default=0
+    )
+
+    usado_em = Column(
+        DateTime, nullable=True
+    )
+
+    bloqueado_em = Column(
+        DateTime, nullable=True
+    )
+
+
+class SessaoVerificadaCliente(Base):
+    __tablename__ = "sessoes_verificadas_cliente"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    barbearia_slug = Column(
+        String, nullable=False, index=True
+    )
+
+    telefone_cliente = Column(
+        String, nullable=False, index=True
+    )
+
+    token_hash = Column(
+        String(64), nullable=False, unique=True, index=True
+    )
+
+    criado_em = Column(
+        DateTime, nullable=False,
+        default=lambda: datetime.now(UTC).replace(tzinfo=None)
+    )
+
+    expira_em = Column(
+        DateTime, nullable=False, index=True
+    )
+
+    revogado_em = Column(
+        DateTime, nullable=True
+    )

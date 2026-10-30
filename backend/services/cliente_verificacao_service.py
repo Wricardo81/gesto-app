@@ -296,3 +296,106 @@ def sessao_cliente_esta_valida(
         return agora < expira_em
     except (TypeError, ValueError):
         return False
+
+def criar_sessao_verificada_cliente(
+    *,
+    db,
+    tenant_slug,
+    telefone,
+    chave_secreta,
+    agora,
+) -> str:
+    """Cria uma sessao interna apos verificacao do OTP.
+
+    O chamador deve garantir que o OTP foi comprovado e
+    que o desafio sera consumido na mesma transacao.
+    Nao realiza commit nem concede acesso HTTP.
+    """
+    from datetime import datetime, timedelta
+    from models import SessaoVerificadaCliente
+
+    if not isinstance(agora, datetime):
+        raise ValueError("Data de criacao invalida.")
+
+    if any(
+        not isinstance(valor, str) or not valor.strip()
+        for valor in (tenant_slug, telefone, chave_secreta)
+    ):
+        raise ValueError("Dados da sessao invalidos.")
+
+    token = gerar_token_sessao_cliente()
+
+    token_hash = calcular_hash_sessao_cliente(
+        token=token,
+        tenant_slug=tenant_slug,
+        chave_secreta=chave_secreta,
+    )
+
+    sessao = SessaoVerificadaCliente(
+        barbearia_slug=tenant_slug,
+        telefone_cliente=telefone,
+        token_hash=token_hash,
+        criado_em=agora,
+        expira_em=agora + timedelta(minutes=30),
+        revogado_em=None,
+    )
+
+    db.add(sessao)
+
+    return token
+
+
+def validar_sessao_verificada_cliente(
+    *,
+    db,
+    tenant_slug,
+    telefone,
+    token,
+    chave_secreta,
+    agora,
+) -> bool:
+    """Valida token contra sessao persistida e seu escopo."""
+    from datetime import datetime
+    from models import SessaoVerificadaCliente
+
+    if not isinstance(agora, datetime):
+        return False
+
+    if any(
+        not isinstance(valor, str) or not valor.strip()
+        for valor in (
+            tenant_slug,
+            telefone,
+            token,
+            chave_secreta,
+        )
+    ):
+        return False
+
+    token_hash = calcular_hash_sessao_cliente(
+        token=token,
+        tenant_slug=tenant_slug,
+        chave_secreta=chave_secreta,
+    )
+
+    sessao = (
+        db.query(SessaoVerificadaCliente)
+        .filter(
+            SessaoVerificadaCliente.barbearia_slug
+            == tenant_slug,
+            SessaoVerificadaCliente.telefone_cliente
+            == telefone,
+            SessaoVerificadaCliente.token_hash
+            == token_hash,
+        )
+        .first()
+    )
+
+    if sessao is None:
+        return False
+
+    return sessao_cliente_esta_valida(
+        agora=agora,
+        expira_em=sessao.expira_em,
+        revogado_em=sessao.revogado_em,
+    )

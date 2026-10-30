@@ -399,3 +399,98 @@ def validar_sessao_verificada_cliente(
         expira_em=sessao.expira_em,
         revogado_em=sessao.revogado_em,
     )
+
+def verificar_otp_e_criar_sessao_cliente(
+    *,
+    db,
+    tenant_slug,
+    telefone,
+    desafio_id,
+    codigo,
+    chave_secreta,
+    agora,
+) -> str | None:
+    """Confere OTP, consome desafio e prepara uma sessao.
+
+    Nao realiza commit. O chamador deve confirmar a transacao
+    antes de entregar o token ao cliente.
+
+    Tentativas incorretas tambem precisam de commit pelo chamador.
+    """
+    from datetime import datetime
+    from models import DesafioVerificacaoCliente
+
+    if not isinstance(agora, datetime):
+        return None
+
+    if any(
+        not isinstance(valor, str) or not valor.strip()
+        for valor in (
+            tenant_slug,
+            telefone,
+            desafio_id,
+            chave_secreta,
+        )
+    ):
+        return None
+
+    desafio = (
+        db.query(DesafioVerificacaoCliente)
+        .filter(
+            DesafioVerificacaoCliente.barbearia_slug
+            == tenant_slug,
+            DesafioVerificacaoCliente.telefone_cliente
+            == telefone,
+            DesafioVerificacaoCliente.desafio_id
+            == desafio_id,
+        )
+        .first()
+    )
+
+    if desafio is None:
+        return None
+
+    if not desafio_otp_pode_ser_verificado(
+        agora=agora,
+        expira_em=desafio.expira_em,
+        tentativas=desafio.tentativas,
+        usado_em=desafio.usado_em,
+        bloqueado_em=desafio.bloqueado_em,
+    ):
+        return None
+
+    codigo_correto = verificar_codigo_otp(
+        codigo=codigo,
+        codigo_hash=desafio.codigo_hash,
+        tenant_slug=tenant_slug,
+        telefone=telefone,
+        desafio_id=desafio_id,
+        chave_secreta=chave_secreta,
+    )
+
+    if not codigo_correto:
+        registrar_tentativa_otp(
+            db=db,
+            tenant_slug=tenant_slug,
+            desafio_id=desafio_id,
+            agora=agora,
+        )
+        return None
+
+    consumido = consumir_desafio_otp(
+        db=db,
+        tenant_slug=tenant_slug,
+        desafio_id=desafio_id,
+        agora=agora,
+    )
+
+    if not consumido:
+        return None
+
+    return criar_sessao_verificada_cliente(
+        db=db,
+        tenant_slug=tenant_slug,
+        telefone=telefone,
+        chave_secreta=chave_secreta,
+        agora=agora,
+    )

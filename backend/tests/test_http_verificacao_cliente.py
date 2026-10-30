@@ -60,7 +60,7 @@ def ambiente_confirmacao(monkeypatch):
 
     monkeypatch.setattr(
         get_settings(),
-        "jwt_secret_key",
+        "cliente_otp_secret_key",
         CHAVE,
     )
 
@@ -255,3 +255,31 @@ def test_token_confirmado_autoriza_historico_do_cliente(
             agendamento_router.get_db,
             None,
         )
+
+
+
+def test_sem_chave_otp_nao_emite_sessao_http(
+    ambiente_confirmacao,
+    monkeypatch,
+):
+    from settings import get_settings
+
+    client, engine = ambiente_confirmacao
+
+    monkeypatch.setattr(
+        get_settings(),
+        "cliente_otp_secret_key",
+        None,
+    )
+
+    resposta = confirmar(client)
+
+    assert resposta.status_code == 503
+    assert "token" not in resposta.text.lower()
+
+    with Session(engine) as db:
+        desafio = db.query(DesafioVerificacaoCliente).one()
+
+        assert desafio.usado_em is None
+        assert desafio.tentativas == 0
+        assert db.query(SessaoVerificadaCliente).count() == 0

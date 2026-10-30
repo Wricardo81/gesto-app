@@ -11,6 +11,12 @@ ENV_FILE = BACKEND_DIR / ".env"
 
 class Settings(BaseSettings):
 
+    # Verificacao de clientes por OTP.
+    # Valores obrigatorios para habilitar o fluxo real.
+    cliente_otp_secret_key: str | None = None
+    whatsapp_otp_phone_number_id: str | None = None
+    whatsapp_otp_template_name: str | None = None
+
     backend_public_url: str = "http://127.0.0.1:8000"
     frontend_public_url: str = "http://127.0.0.1:5500/frontend"
     app_env: str = "development"

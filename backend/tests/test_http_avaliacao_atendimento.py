@@ -414,7 +414,7 @@ def _criar_token_avaliacao_http_teste(
 
     monkeypatch.setattr(
         get_settings(),
-        "jwt_secret_key",
+        "cliente_otp_secret_key",
         chave,
     )
 

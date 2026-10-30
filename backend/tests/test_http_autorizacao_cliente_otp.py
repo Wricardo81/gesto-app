@@ -27,6 +27,14 @@ CHAVE = "segredo-isolado-exclusivo-dos-testes"
 
 @pytest.fixture()
 def ambiente_http(monkeypatch):
+    from settings import get_settings
+
+    monkeypatch.setattr(
+        get_settings(),
+        "cliente_otp_secret_key",
+        CHAVE,
+    )
+
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -158,7 +166,7 @@ def test_sessao_valida_autoriza_proprio_telefone(
 
     monkeypatch.setattr(
         get_settings(),
-        "jwt_secret_key",
+        "cliente_otp_secret_key",
         CHAVE,
     )
 
@@ -199,7 +207,7 @@ def test_sessao_valida_nao_autoriza_outro_telefone(
 
     monkeypatch.setattr(
         get_settings(),
-        "jwt_secret_key",
+        "cliente_otp_secret_key",
         CHAVE,
     )
 
@@ -225,3 +233,29 @@ def test_sessao_valida_nao_autoriza_outro_telefone(
     )
 
     assert resposta.status_code in (401, 403)
+
+
+
+def test_sem_chave_otp_nao_autoriza_historico_http(
+    ambiente_http,
+    monkeypatch,
+):
+    from settings import get_settings
+
+    client, _ = ambiente_http
+
+    monkeypatch.setattr(
+        get_settings(),
+        "cliente_otp_secret_key",
+        None,
+    )
+
+    resposta = client.get(
+        url(),
+        headers={
+            "Authorization": "Bearer token-ficticio-de-teste",
+        },
+    )
+
+    assert resposta.status_code == 503
+    assert "agendamentos" not in resposta.text.lower()

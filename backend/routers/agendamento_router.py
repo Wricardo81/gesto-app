@@ -2709,7 +2709,7 @@ def listar_agendamentos_cliente_publico(
             detail="Verificacao do cliente necessaria.",
         )
 
-    chave_secreta = get_settings().jwt_secret_key
+    chave_secreta = get_settings().cliente_otp_secret_key
 
     if not chave_secreta:
         raise HTTPException(

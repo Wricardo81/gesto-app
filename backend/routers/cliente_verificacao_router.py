@@ -48,7 +48,7 @@ def confirmar_otp_cliente(
             detail="Telefone invalido.",
         )
 
-    chave = get_settings().jwt_secret_key
+    chave = get_settings().cliente_otp_secret_key
 
     if not chave:
         raise HTTPException(

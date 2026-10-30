@@ -2286,7 +2286,7 @@ def _criar_token_cliente_booking_teste(
 
     monkeypatch.setattr(
         get_settings(),
-        "jwt_secret_key",
+        "cliente_otp_secret_key",
         chave,
     )
 

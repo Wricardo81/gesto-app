@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Minha Conta | BitsAgenda OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(140deg, #10203b, #173f67);
+      color: #f5fbff;
+    }
+    .topo {
+      padding: 24px;
+      border-bottom: 1px solid #ffffff25;
+    }
+    .marca {
+      font-weight: 700;
+      color: #64ffda;
+      letter-spacing: .3px;
+    }
+    main {
+      width: min(94%, 620px);
+      margin: 8vh auto 60px;
+    }
+    .card {
+      background: #152b49;
+      border: 1px solid #53738c;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 14px 36px #00000022;
+    }
+    .etiqueta {
+      font-size: 13px;
+      color: #64ffda;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 36px);
+      margin: 14px 0;
+    }
+    p { line-height: 1.6; }
+    .estado {
+      background: #29455e;
+      padding: 14px;
+      border-radius: 9px;
+      margin: 20px 0;
+    }
+    .dados {
+      background: #10243c;
+      padding: 18px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+    .dados div { margin-bottom: 14px; }
+    .dados div:last-child { margin-bottom: 0; }
+    .rotulo {
+      display: block;
+      font-size: 12px;
+      color: #b8cadb;
+      margin-bottom: 5px;
+    }
+    .valor {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    button, .link {
+      display: inline-block;
+      border-radius: 9px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button {
+      background: #64ffda;
+      border: 0;
+      color: #092638;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .link { color: #64ffda; }
+    button:focus-visible, .link:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .pendencia {
+      color: #d1e0eb;
+      font-size: 14px;
+      border-top: 1px solid #ffffff25;
+      padding-top: 16px;
+      margin-top: 24px;
+    }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) {
+      .card { padding: 22px 18px; }
+      main { margin-top: 35px; }
+    }
+  </style>
+  <script src="./js/config.js?v=97" defer></script>
+  <script src="./js/cliente-final-auth.js?v=1" defer></script>
+  <script src="./js/cliente-final-minha-conta.js?v=648" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">BitsAgenda OS</span>
+  </header>
+  <main>
+    <section class="card" aria-labelledby="titulo-conta">
+      <span class="etiqueta">Area do cliente - teste local</span>
+      <h1 id="titulo-conta">Minha Conta</h1>
+      <p id="estado-conta" class="estado" role="status" aria-live="polite">
+        Verificando sua sessao...
+      </p>
+
+      <div id="dados-conta" class="dados" hidden>
+        <div>
+          <span class="rotulo">Nome</span>
+          <span id="conta-nome" class="valor"></span>
+        </div>
+        <div>
+          <span class="rotulo">E-mail</span>
+          <span id="conta-email" class="valor"></span>
+        </div>
+        <div>
+          <span class="rotulo">Identificador da conta</span>
+          <span id="conta-id" class="valor"></span>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button type="button" id="sair-conta" disabled>Sair da conta</button>
+        <a class="link"
+          href="./cliente-entrar.html?teste_login_cliente=1">
+          Voltar ao login
+        </a>
+      </div>
+
+      <p class="pendencia">
+        A consulta dos agendamentos da conta ainda depende
+        da integracao com o endpoint autenticado.
+        O acesso anterior por telefone e OTP permanece separado.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

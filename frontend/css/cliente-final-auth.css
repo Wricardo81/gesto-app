@@ -1,0 +1,257 @@
+/* BitsAgenda OS - Conta do cliente */
+:root {
+  color-scheme: dark;
+  --cor-fundo: #0f172a;
+  --cor-card: #111827;
+  --cor-borda: #475569;
+  --cor-texto: #f8fafc;
+  --cor-secundaria: #cbd5e1;
+  --cor-destaque: #64ffda;
+  --cor-aviso: #f59e0b;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+input, button {
+  font: inherit;
+}
+
+a {
+  color: var(--cor-destaque);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--cor-destaque);
+  outline-offset: 3px;
+}
+
+.cliente-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cliente-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px clamp(16px, 5vw, 64px);
+  border-bottom: 1px solid #334155;
+  background: #020617;
+}
+
+.cliente-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cor-texto);
+  font-size: 17px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.cliente-marca strong {
+  color: var(--cor-destaque);
+}
+
+.cliente-marca-simbolo {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: #0f172a;
+  background: var(--cor-destaque);
+  border-radius: 11px;
+}
+
+.cliente-link-topo {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cliente-conteudo {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 40px 16px;
+}
+
+.cliente-card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 5vw, 40px);
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  border-radius: 20px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
+}
+
+.cliente-introducao {
+  margin-bottom: 26px;
+}
+
+.cliente-etiqueta {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--cor-destaque);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.cliente-introducao h1 {
+  margin: 0 0 12px;
+  font-size: clamp(25px, 5vw, 32px);
+  line-height: 1.2;
+}
+
+.cliente-introducao p,
+.cliente-rodape-card {
+  color: var(--cor-secundaria);
+  line-height: 1.6;
+}
+
+.cliente-campo {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.cliente-campo label {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.cliente-campo input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: #020617;
+  color: var(--cor-texto);
+  border: 1px solid #64748b;
+  border-radius: 10px;
+}
+
+.cliente-campo input::placeholder {
+  color: #b6c4d5;
+  opacity: 1;
+}
+
+.cliente-campo input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.cliente-senha-grupo {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cliente-senha-grupo input {
+  flex: 1;
+}
+
+.cliente-alternar-senha {
+  min-width: 82px;
+  padding: 0 10px;
+  color: var(--cor-destaque);
+  background: #1e293b;
+  border: 1px solid #64748b;
+  border-radius: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cliente-alternar-senha:hover {
+  background: #334155;
+}
+
+.cliente-acoes-auxiliares {
+  text-align: right;
+  margin: 0 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cliente-mensagem {
+  padding: 12px 14px;
+  margin: 16px 0;
+  color: #fde68a;
+  background: #422d0b;
+  border: 1px solid #a16207;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cliente-botao {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  background: var(--cor-destaque);
+  color: #0f172a;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.cliente-botao:disabled {
+  background: #475569;
+  color: #f1f5f9;
+  cursor: not-allowed;
+}
+
+.cliente-rodape-card {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 13px;
+}
+
+.cliente-rodape {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px clamp(16px, 5vw, 64px);
+  color: var(--cor-secundaria);
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .cliente-topo {
+    padding: 16px;
+  }
+
+  .cliente-link-topo {
+    max-width: 125px;
+    text-align: right;
+  }
+
+  .cliente-conteudo {
+    padding: 24px 12px;
+  }
+
+  .cliente-card {
+    border-radius: 16px;
+  }
+
+  .cliente-senha-grupo {
+    gap: 6px;
+  }
+}

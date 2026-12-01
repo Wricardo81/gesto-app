@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Recuperar acesso | BitsAgenda OS</title>
+  <link rel="stylesheet" href="./css/cliente-final-auth.css?v=2">
+</head>
+<body>
+  <div class="cliente-layout">
+    <header class="cliente-topo">
+      <a class="cliente-marca" href="./cliente-entrar.html">
+        <span class="cliente-marca-simbolo" aria-hidden="true">B</span>
+        <span>BitsAgenda <strong>OS</strong></span>
+      </a>
+      <a class="cliente-link-topo" href="./cliente-entrar.html">
+        Voltar ao login
+      </a>
+    </header>
+
+    <main class="cliente-conteudo">
+      <section class="cliente-card" aria-labelledby="titulo-recuperacao">
+        <div class="cliente-introducao">
+          <span class="cliente-etiqueta">&#193;rea do cliente</span>
+          <h1 id="titulo-recuperacao">Recuperar minha senha</h1>
+          <p>
+            Em breve, voc&#234; poder&#225; solicitar um link seguro
+            para redefinir sua senha.
+          </p>
+        </div>
+
+        <div class="cliente-campo">
+          <label for="cliente-email-recuperacao">E-mail</label>
+          <input
+            id="cliente-email-recuperacao"
+            type="email"
+            autocomplete="email"
+            placeholder="seuemail@exemplo.com"
+            disabled
+          >
+        </div>
+
+        <p class="cliente-mensagem" role="status">
+          A recupera&#231;&#227;o de senha ainda est&#225;
+          em prepara&#231;&#227;o. Nenhum e-mail ser&#225; enviado.
+        </p>
+
+        <button class="cliente-botao" type="button" disabled>
+          Enviar link de recupera&#231;&#227;o
+        </button>
+
+        <p class="cliente-rodape-card">
+          <a href="./cliente-entrar.html">Voltar para entrar</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="cliente-rodape">
+      <span>BitsAgenda OS</span>
+      <a href="./agendamento.html">Fazer um agendamento</a>
+    </footer>
+  </div>
+</body>
+</html>

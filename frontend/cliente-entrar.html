@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Entrar na minha conta | BitsAgenda OS</title>
+  <link rel="stylesheet" href="./css/cliente-final-auth.css?v=2">
+  <script src="./js/config.js?v=97" defer></script>
+  <script src="./js/cliente-final-auth.js?v=1" defer></script>
+  <script src="./js/cliente-final-login.js?v=648" defer></script>
+  <script src="./js/cliente-final-visual.js?v=1" defer></script>
+</head>
+<body>
+  <div class="cliente-layout">
+    <header class="cliente-topo">
+      <a class="cliente-marca" href="./agendamento.html">
+        <span class="cliente-marca-simbolo" aria-hidden="true">B</span>
+        <span>BitsAgenda <strong>OS</strong></span>
+      </a>
+      <a class="cliente-link-topo" href="./agendamento.html">
+        Voltar ao agendamento
+      </a>
+    </header>
+
+    <main class="cliente-conteudo">
+      <section class="cliente-card" aria-labelledby="titulo-login">
+        <div class="cliente-introducao">
+          <span class="cliente-etiqueta">&#193;rea do cliente</span>
+          <h1 id="titulo-login">Entrar na minha conta</h1>
+          <p>Acesse seus agendamentos com seu e-mail e senha.</p>
+        </div>
+
+        <form id="form-login-cliente" autocomplete="on">
+          <div class="cliente-campo">
+            <label for="cliente-email">E-mail</label>
+            <input
+              id="cliente-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              maxlength="254"
+              placeholder="seuemail@exemplo.com"
+              required
+            >
+          </div>
+
+          <div class="cliente-campo">
+            <label for="cliente-senha">Senha</label>
+            <div class="cliente-senha-grupo">
+              <input
+                id="cliente-senha"
+                name="senha"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Digite sua senha"
+                required
+              >
+              <button
+                id="cliente-alternar-senha"
+                class="cliente-alternar-senha"
+                type="button"
+                aria-controls="cliente-senha"
+                aria-pressed="false"
+                aria-label="Mostrar senha"
+              >Mostrar</button>
+            </div>
+          </div>
+
+          <div class="cliente-acoes-auxiliares">
+            <a href="./cliente-esqueci-senha.html">
+              Esqueci minha senha
+            </a>
+          </div>
+
+          <p
+            id="cliente-login-mensagem"
+            class="cliente-mensagem"
+            role="status"
+            aria-live="polite"
+          >
+            Acesso em prepara&#231;&#227;o. O login ainda
+            n&#227;o est&#225; dispon&#237;vel.
+          </p>
+
+          <button
+            id="cliente-login-enviar"
+            class="cliente-botao"
+            type="submit"
+            disabled
+          >Entrar</button>
+        </form>
+
+        <p class="cliente-rodape-card">
+          O acesso por conta ser&#225; disponibilizado
+          ap&#243;s a conclus&#227;o dos testes de seguran&#231;a.
+        </p>
+      </section>
+    </main>
+
+    <footer class="cliente-rodape">
+      <span>BitsAgenda OS</span>
+      <a href="./agendamento.html">Fazer um agendamento</a>
+    </footer>
+  </div>
+</body>
+</html>

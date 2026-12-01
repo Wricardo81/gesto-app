@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Criar conta | BitsAgenda OS</title>
+  <link rel="stylesheet" href="./css/cliente-criar-conta.css?v=1">
+</head>
+<body class="cadastro-page">
+  <main class="cadastro-container">
+    <section class="cadastro-card" aria-labelledby="cadastro-titulo">
+
+      <header class="cadastro-cabecalho">
+        <div class="cadastro-marca">
+          <span class="cadastro-simbolo" aria-hidden="true">B</span>
+          <span>BitsAgenda <strong>OS</strong></span>
+        </div>
+        <h1 id="cadastro-titulo">Crie sua conta</h1>
+        <p>Agende seus hor&#225;rios com praticidade e seguran&#231;a.</p>
+      </header>
+
+      <form id="form-cadastro-cliente"
+            class="cadastro-formulario" autocomplete="on">
+
+        <div class="cadastro-grid">
+          <div class="cadastro-campo cadastro-largo">
+            <label for="cadastro-nome">Nome completo</label>
+            <input id="cadastro-nome" name="nome"
+                   type="text" autocomplete="name"
+                   maxlength="160" minlength="2"
+                   placeholder="Como podemos chamar voc&#234;?"
+                   required>
+          </div>
+
+          <div class="cadastro-campo cadastro-largo">
+            <label for="cadastro-email">E-mail</label>
+            <input id="cadastro-email" name="email"
+                   type="email" autocomplete="email"
+                   maxlength="255"
+                   placeholder="voce@exemplo.com"
+                   required>
+          </div>
+
+          <div class="cadastro-campo cadastro-largo">
+            <label for="cadastro-telefone">
+              Telefone / WhatsApp
+            </label>
+            <input id="cadastro-telefone" name="telefone"
+                   type="tel" inputmode="tel"
+                   autocomplete="tel"
+                   placeholder="(81) 99999-9999"
+                   required>
+            <small>Para contatos sobre seus agendamentos.</small>
+          </div>
+
+          <div class="cadastro-campo">
+            <label for="cadastro-senha">Senha</label>
+            <input id="cadastro-senha" name="senha"
+                   type="password" autocomplete="new-password"
+                   minlength="12" placeholder="M?n. 12 caracteres"
+                   required>
+          </div>
+
+          <div class="cadastro-campo">
+            <label for="cadastro-confirmar-senha">
+              Confirmar senha
+            </label>
+            <input id="cadastro-confirmar-senha"
+                   name="confirmar_senha" type="password"
+                   autocomplete="new-password" minlength="12"
+                   placeholder="Repita sua senha" required>
+          </div>
+        </div>
+
+        <div class="cadastro-consentimentos">
+          <label class="cadastro-check">
+            <input id="cadastro-aceite-termos"
+                   name="aceite_termos" type="checkbox" required>
+            <span>Li e aceito os termos de uso e a
+            pol&#237;tica de privacidade.</span>
+          </label>
+
+          <label class="cadastro-check">
+            <input id="cadastro-promocoes"
+                   name="aceita_promocoes" type="checkbox">
+            <span>Quero receber promo&#231;&#245;es pelo WhatsApp.
+            (Opcional)</span>
+          </label>
+        </div>
+
+        <p id="cadastro-mensagem" class="cadastro-aviso"
+           role="status" aria-live="polite">
+          P&#225;gina em prepara&#231;&#227;o. O cadastro ainda n&#227;o est&#225; ativo.
+        </p>
+
+        <button id="cadastro-enviar"
+                class="cadastro-botao" type="submit" disabled>
+          Criar minha conta
+        </button>
+      </form>
+
+      <footer class="cadastro-rodape">
+        J&#225; possui uma conta?
+        <a href="./cliente-entrar.html">Entrar</a>
+      </footer>
+    </section>
+    <p class="cadastro-assinatura">BitsAgenda OS &#183; Seu tempo, organizado.</p>
+  </main>
+  <script src="./js/cliente-final-cadastro-validacao.js?v=1" defer></script>
+  <script src="./js/cliente-final-cadastro-formulario.js?v=1" defer></script>
+</body>
+</html>

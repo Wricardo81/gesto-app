@@ -2275,3 +2275,284 @@ class SessaoVerificadaCliente(Base):
     revogado_em = Column(
         DateTime, nullable=True
     )
+
+
+class CredencialGerenciamentoCliente(Base):
+    """
+    Credencial individual para gerenciamento de agendamento.
+
+    O token original nunca deve ser persistido.
+    Apenas seu hash e seus metadados sao armazenados.
+    """
+
+    __tablename__ = "credenciais_gerenciamento_cliente"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    barbearia_slug = Column(
+        String,
+        nullable=False,
+        index=True,
+    )
+
+    agendamento_id = Column(
+        Integer,
+        ForeignKey("agendamentos.id"),
+        nullable=False,
+        index=True,
+    )
+
+    token_hash = Column(
+        String(64),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        nullable=False,
+    )
+
+    expira_em = Column(
+        DateTime,
+        nullable=False,
+    )
+
+    revogado_em = Column(
+        DateTime,
+        nullable=True,
+    )
+
+
+class ContaClienteFinal(Base):
+    """
+    Identidade global do cliente final do BitsAgenda OS.
+
+    Nao concede acesso administrativo.
+    Reservas exigem vinculo de titularidade separado.
+    """
+
+    __tablename__ = "contas_clientes_finais"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    nome = Column(String(160), nullable=False)
+
+    email = Column(
+        String(255),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+
+    telefone = Column(String(30), nullable=True)
+
+    senha_hash = Column(String(255), nullable=False)
+
+    email_confirmado_em = Column(DateTime, nullable=True)
+
+    ativo = Column(Boolean, nullable=False, default=True)
+
+    criado_em = Column(DateTime, nullable=False)
+
+    atualizado_em = Column(DateTime, nullable=False)
+
+    sessao_versao = Column(
+        Integer,
+        nullable=False,
+        default=0,
+    )
+
+
+class TokenConfirmacaoEmailCliente(Base):
+    """
+    Token de confirmacao de e-mail do cliente final.
+
+    Armazena somente o hash do token.
+    Nao concede acesso administrativo.
+    """
+
+    __tablename__ = "tokens_confirmacao_email_cliente"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    conta_cliente_id = Column(
+        Integer,
+        ForeignKey("contas_clientes_finais.id"),
+        nullable=False,
+        index=True,
+    )
+
+    token_hash = Column(
+        String(64),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+
+    criado_em = Column(DateTime, nullable=False)
+
+    expira_em = Column(DateTime, nullable=False)
+
+    utilizado_em = Column(DateTime, nullable=True)
+
+
+class LimiteLoginClienteFinal(Base):
+    """
+    Estado persistente de limitacao de login do cliente.
+
+    chave_hash identifica uma conta ou origem sem
+    armazenar diretamente email ou endereco IP.
+
+    A atualizacao atomica e a politica de bloqueio
+    serao implementadas no servico de autenticacao.
+    """
+
+    __tablename__ = "limites_login_cliente_final"
+
+    id = Column(Integer, primary_key=True)
+
+    chave_hash = Column(
+        String(64),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+
+    janela_inicio = Column(DateTime, nullable=False)
+
+    tentativas = Column(
+        Integer,
+        nullable=False,
+        default=0,
+    )
+
+    bloqueado_ate = Column(DateTime, nullable=True)
+
+
+class TokenRecuperacaoSenhaClienteFinal(Base):
+    """
+    Token de recuperacao da conta do cliente final.
+
+    Armazena somente o hash do token.
+    Nao concede acesso administrativo.
+    """
+
+    __tablename__ = "tokens_recuperacao_senha_cliente_final"
+
+    id = Column(Integer, primary_key=True)
+
+    conta_cliente_id = Column(
+        Integer,
+        ForeignKey("contas_clientes_finais.id"),
+        nullable=False,
+        index=True,
+    )
+
+    token_hash = Column(
+        String(64),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+
+    criado_em = Column(DateTime, nullable=False)
+
+    expira_em = Column(DateTime, nullable=False)
+
+    utilizado_em = Column(DateTime, nullable=True)
+
+    revogado_em = Column(DateTime, nullable=True)
+
+
+class VinculoContaAgendamento(Base):
+    """
+    Vinculo persistente entre conta e agendamento.
+
+    A posse deve ser comprovada pelo servico antes da
+    criacao do vinculo. Telefone nao comprova propriedade.
+    """
+
+    __tablename__ = "vinculos_contas_agendamentos"
+
+    id = Column(Integer, primary_key=True)
+
+    conta_cliente_id = Column(
+        Integer,
+        ForeignKey("contas_clientes_finais.id"),
+        nullable=False,
+        index=True,
+    )
+
+    agendamento_id = Column(
+        Integer,
+        ForeignKey("agendamentos.id"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+
+    origem_comprovacao = Column(
+        String(40),
+        nullable=False,
+    )
+
+    vinculado_em = Column(
+        DateTime,
+        nullable=False,
+    )
+
+
+from sqlalchemy import UniqueConstraint as _UniqueConstraintContaEstabelecimento
+
+
+class VinculoContaEstabelecimento(Base):
+    """Relacionamento autorizado entre conta global e estabelecimento."""
+
+    __tablename__ = "vinculos_contas_estabelecimentos"
+
+    __table_args__ = (
+        _UniqueConstraintContaEstabelecimento(
+            "conta_cliente_id",
+            "barbearia_id",
+            name="uq_vinculo_conta_estabelecimento",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    conta_cliente_id = Column(
+        Integer,
+        ForeignKey("contas_clientes_finais.id"),
+        nullable=False,
+        index=True,
+    )
+
+    barbearia_id = Column(
+        Integer,
+        ForeignKey("barbearias.id"),
+        nullable=False,
+        index=True,
+    )
+
+    ativo = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    origem_comprovacao = Column(
+        String,
+        nullable=True,
+    )
+
+    criado_em = Column(
+        DateTime,
+        nullable=False,
+    )
+
+    ativado_em = Column(
+        DateTime,
+        nullable=True,
+    )

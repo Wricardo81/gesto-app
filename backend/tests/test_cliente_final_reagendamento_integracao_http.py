@@ -1,6 +1,6 @@
 """HTTP de reagendamento: JWT real, SQLite e isolamento."""
 
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import Mock
 
 import pytest
@@ -23,7 +23,7 @@ from test_cliente_final_listagem_integracao_http import (
 
 
 ROTA = "/api/cliente-final/agendamentos"
-DATA_NOVA = "2026-12-20"
+DATA_NOVA = (date.today() + timedelta(days=20)).isoformat()
 HORARIO_NOVO = "15:00"
 
 
@@ -153,7 +153,7 @@ def test_outra_conta_nao_reagenda(cenario):
 
     assert resposta.status_code == 404
     assert estado(engine, "RESERVA-B1") == (
-        "2026-12-12", "14:00"
+        (date.today() + timedelta(days=12)).isoformat(), "14:00"
     )
     reagendar.assert_not_called()
     outbox.assert_not_called()
@@ -219,7 +219,7 @@ def test_conflito_de_disponibilidade_retorna_409(cenario):
 
     assert resposta.status_code == 409
     assert estado(engine, "RESERVA-A1") == (
-        "2026-12-10", "14:00"
+        (date.today() + timedelta(days=10)).isoformat(), "14:00"
     )
     outbox.assert_not_called()
 
@@ -281,7 +281,7 @@ def test_falha_outbox_desfaz_reagendamento(cenario):
         )
 
     assert estado(engine, "RESERVA-A1") == (
-        "2026-12-10", "14:00"
+        (date.today() + timedelta(days=10)).isoformat(), "14:00"
     )
 
 

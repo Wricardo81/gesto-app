@@ -1,6 +1,6 @@
 """HTTP real: reservas visiveis somente para o proprietario."""
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from fastapi import FastAPI
@@ -99,7 +99,7 @@ def ambiente():
                 telefone_cliente="81999999999",
                 servico="Corte",
                 profissional="Profissional Teste",
-                data=date(2026, 12, dia),
+                data=date.today() + timedelta(days=dia),
                 horario="14:00",
                 status="confirmado",
                 valor=50.0,

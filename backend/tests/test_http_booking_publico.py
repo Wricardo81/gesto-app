@@ -1086,10 +1086,34 @@ def test_gets_publicos_expoem_permissao_reagendamento(
         is True
     )
 
+    from types import SimpleNamespace
+    from services.acesso_individual_cliente_service import (
+        gerar_credencial_acesso_individual,
+    )
+
+    chave_individual = "chave-isolada-detalhe-booking-testes"
+
+    monkeypatch.setattr(
+        agendamento_router,
+        "get_settings",
+        lambda: SimpleNamespace(
+            cliente_acesso_individual_secret_key=chave_individual
+        ),
+    )
+
+    credencial_individual = gerar_credencial_acesso_individual(
+        tenant_slug="tenant-booking",
+        codigo_publico=original["codigo_publico"],
+        chave_secreta=chave_individual,
+    )
+
     detalhe = client.get(
         "/api/tenant-booking/"
         "agendamentos/publico/"
-        + original["codigo_publico"]
+        + original["codigo_publico"],
+        headers={
+            "Authorization": f"Bearer {credencial_individual}"
+        },
     )
 
     assert detalhe.status_code == 200
@@ -1106,6 +1130,7 @@ def test_gets_publicos_expoem_permissao_reagendamento(
 
 def test_reagendamento_publico_valido_preserva_identidade(
     ambiente_booking_publico,
+    monkeypatch,
 ):
     client = ambiente_booking_publico[
         "client"
@@ -1132,6 +1157,13 @@ def test_reagendamento_publico_valido_preserva_identidade(
         + timedelta(days=1)
     )
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81999999999",
+    )
+
     resposta = client.put(
         url_reagendamento(
             original["codigo_publico"]
@@ -1140,6 +1172,7 @@ def test_reagendamento_publico_valido_preserva_identidade(
             nova_data,
             "10:00",
         ),
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 200
@@ -1204,6 +1237,7 @@ def test_reagendamento_publico_valido_preserva_identidade(
 
 def test_reagendamento_publico_limpa_confirmacao_cliente(
     ambiente_booking_publico,
+    monkeypatch,
 ):
     client = ambiente_booking_publico[
         "client"
@@ -1237,6 +1271,13 @@ def test_reagendamento_publico_limpa_confirmacao_cliente(
         + timedelta(days=1)
     )
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81999999999",
+    )
+
     resposta = client.put(
         url_reagendamento(
             original["codigo_publico"]
@@ -1245,6 +1286,7 @@ def test_reagendamento_publico_limpa_confirmacao_cliente(
             nova_data,
             "10:00",
         ),
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 200
@@ -1287,6 +1329,7 @@ def test_reagendamento_publico_limpa_confirmacao_cliente(
 
 def test_reagendamento_publico_recusa_telefone_incorreto(
     ambiente_booking_publico,
+    monkeypatch,
 ):
     client = ambiente_booking_publico[
         "client"
@@ -1307,6 +1350,13 @@ def test_reagendamento_publico_recusa_telefone_incorreto(
         )
     )
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81900000000",
+    )
+
     resposta = client.put(
         url_reagendamento(
             original["codigo_publico"]
@@ -1320,6 +1370,7 @@ def test_reagendamento_publico_recusa_telefone_incorreto(
             telefone=
                 "81900000000",
         ),
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 403
@@ -1327,6 +1378,7 @@ def test_reagendamento_publico_recusa_telefone_incorreto(
 
 def test_reagendamento_publico_recusa_horario_ocupado(
     ambiente_booking_publico,
+    monkeypatch,
 ):
     client = ambiente_booking_publico[
         "client"
@@ -1390,6 +1442,13 @@ def test_reagendamento_publico_recusa_horario_ocupado(
     finally:
         db.close()
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81999999999",
+    )
+
     resposta = client.put(
         url_reagendamento(
             original["codigo_publico"]
@@ -1398,6 +1457,7 @@ def test_reagendamento_publico_recusa_horario_ocupado(
             data_alvo,
             "10:00",
         ),
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 409
@@ -1436,6 +1496,7 @@ def test_reagendamento_publico_recusa_horario_ocupado(
 def test_reagendamento_publico_recusa_status_finalizado(
     ambiente_booking_publico,
     status,
+    monkeypatch,
 ):
     client = ambiente_booking_publico[
         "client"
@@ -1457,6 +1518,13 @@ def test_reagendamento_publico_recusa_status_finalizado(
         )
     )
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81999999999",
+    )
+
     resposta = client.put(
         url_reagendamento(
             original["codigo_publico"]
@@ -1467,6 +1535,7 @@ def test_reagendamento_publico_recusa_status_finalizado(
 
             "10:00",
         ),
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 403
@@ -1681,6 +1750,7 @@ def test_horarios_reagendamento_recusam_status_finalizado(
 
 def test_reagendamento_publico_recusa_mesma_data_e_horario(
     ambiente_booking_publico,
+    monkeypatch,
 ):
     client = ambiente_booking_publico[
         "client"
@@ -1702,6 +1772,13 @@ def test_reagendamento_publico_recusa_mesma_data_e_horario(
         )
     )
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81999999999",
+    )
+
     resposta = client.put(
         url_reagendamento(
             original["codigo_publico"]
@@ -1710,6 +1787,7 @@ def test_reagendamento_publico_recusa_mesma_data_e_horario(
             data_alvo,
             "09:00",
         ),
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 422
@@ -2192,6 +2270,7 @@ def test_id_diferente_nao_bloqueia_horario_pelo_nome(
 
 def test_reagendamento_apos_renomeacao_preserva_identidade(
     ambiente_booking_publico,
+    monkeypatch,
 ):
     client = ambiente_booking_publico["client"]
     Session = ambiente_booking_publico["Session"]
@@ -2224,12 +2303,20 @@ def test_reagendamento_apos_renomeacao_preserva_identidade(
 
     nova_data = data_alvo + timedelta(days=1)
 
+    token = _criar_token_cliente_booking_teste(
+        Session=Session,
+        monkeypatch=monkeypatch,
+        tenant="tenant-booking",
+        telefone="81999999999",
+    )
+
     resposta = client.put(
         url_reagendamento(original["codigo_publico"]),
         json=payload_reagendamento(
             nova_data,
             "10:00",
         ),
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert resposta.status_code == 200, resposta.text

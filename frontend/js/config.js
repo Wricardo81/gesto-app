@@ -9,7 +9,7 @@
 
     window.GESTO_CONFIG = {
         API_BASE_URL: ambienteLocal
-            ? "http://127.0.0.1:8010"
+            ? "http://127.0.0.1:8001"
             : BACKEND_PRODUCAO,
 
         FRONTEND_BASE_URL: ambienteLocal

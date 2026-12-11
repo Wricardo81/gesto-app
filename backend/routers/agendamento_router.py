@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from services.trial_service import tenant_pode_receber_agendamento
 
+from settings import get_settings
 from services.acesso_empresa_service import validar_empresa_pode_operar
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -182,7 +183,8 @@ def confirmar_agendamento(
         empresa=empresa,
     )
 
-    return (
+    # A reserva deve ser persistida antes da emissao.
+    resultado = (
         agendamento_service
         .criar_novo_agendamento_publico(
             db=db,
@@ -190,6 +192,42 @@ def confirmar_agendamento(
             dados=dados,
         )
     )
+
+    if not isinstance(resultado, dict):
+        return resultado
+
+    configuracao = get_settings()
+
+    chave_acesso = (
+        configuracao.cliente_acesso_individual_secret_key
+    )
+
+    if not isinstance(chave_acesso, str) or not chave_acesso.strip():
+        return resultado
+
+    codigo_publico = resultado.get("codigo_publico")
+
+    if not codigo_publico:
+        return resultado
+
+    from services.acesso_individual_cliente_service import (
+        gerar_credencial_acesso_individual,
+    )
+
+    credencial = gerar_credencial_acesso_individual(
+        tenant_slug=tenant_slug,
+        codigo_publico=codigo_publico,
+        chave_secreta=chave_acesso,
+        validade_segundos=900,
+    )
+
+    return {
+        **resultado,
+        "acesso_individual": {
+            "credencial": credencial,
+            "expires_in": 900,
+        },
+    }
 
 
 # ==========================================
@@ -2823,7 +2861,43 @@ def obter_agendamento_cliente_publico(
     tenant_slug: str,
     codigo_publico: str,
     db: Session = Depends(get_db),
+    autorizacao_cliente: str | None = Header(
+        default=None,
+        alias="Authorization",
+    ),
 ):
+    configuracao = get_settings()
+    chave_acesso = (
+        configuracao.cliente_acesso_individual_secret_key
+    )
+
+    if not isinstance(chave_acesso, str) or not chave_acesso.strip():
+        raise HTTPException(
+            status_code=503,
+            detail="Consulta individual temporariamente indisponivel.",
+        )
+
+    from services.acesso_individual_cliente_service import (
+        validar_credencial_acesso_individual,
+    )
+
+    partes = (autorizacao_cliente or "").strip().split()
+
+    if (
+        len(partes) != 2
+        or partes[0].lower() != "bearer"
+        or not validar_credencial_acesso_individual(
+            credencial=partes[1],
+            tenant_slug=tenant_slug,
+            codigo_publico=codigo_publico,
+            chave_secreta=chave_acesso,
+        )
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Acesso individual nao autorizado.",
+        )
+
     agendamento = (
         db.query(models.Agendamento)
         .filter(
@@ -3033,6 +3107,10 @@ def reagendar_agendamento_cliente_publico(
     codigo_publico: str,
     dados: ReagendarAgendamentoCliente,
     db: Session = Depends(get_db),
+    autorizacao_cliente: str | None = Header(
+        default=None,
+        alias="Authorization",
+    ),
 ):
     empresa = (
         db.query(
@@ -3067,6 +3145,17 @@ def reagendar_agendamento_cliente_publico(
             status_code=422,
             detail="Telefone invalido.",
         )
+
+    from services.cliente_otp_autorizacao_http import (
+        exigir_sessao_otp_cliente,
+    )
+
+    exigir_sessao_otp_cliente(
+        db=db,
+        tenant_slug=tenant_slug,
+        telefone=telefone_normalizado,
+        autorizacao=autorizacao_cliente,
+    )
 
     agendamento = (
         db.query(
@@ -3390,6 +3479,10 @@ def cancelar_agendamento_cliente_publico(
     codigo_publico: str,
     dados: CancelarAgendamentoCliente,
     db: Session = Depends(get_db),
+    autorizacao_cliente: str | None = Header(
+        default=None,
+        alias="Authorization",
+    ),
 ):
     telefone_normalizado = normalizar_telefone_cliente(
         dados.telefone_cliente
@@ -3400,6 +3493,17 @@ def cancelar_agendamento_cliente_publico(
             status_code=422,
             detail="Telefone inválido.",
         )
+
+    from services.cliente_otp_autorizacao_http import (
+        exigir_sessao_otp_cliente,
+    )
+
+    exigir_sessao_otp_cliente(
+        db=db,
+        tenant_slug=tenant_slug,
+        telefone=telefone_normalizado,
+        autorizacao=autorizacao_cliente,
+    )
 
     agendamento = (
         db.query(models.Agendamento)

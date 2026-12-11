@@ -1570,3 +1570,8 @@ body {
 .topo-publico .link-voltar {
     color: var(--bits-cor-link-fundo, var(--cor-destaque));
 }
+
+/* Formulario OTP: respeitar o estado hidden do HTML. */
+#form-confirmacao-otp[hidden] {
+    display: none !important;
+}

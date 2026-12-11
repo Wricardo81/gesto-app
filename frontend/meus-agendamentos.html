@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Meus Agendamentos | BitsAgenda</title>
-    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=27" />
+    <link rel="stylesheet" href="./css/meus-agendamentos.css?v=28" />
     <link rel="stylesheet" href="./css/pwa.css?v=1">
     <link rel="stylesheet" href="./css/ui-clean.css?v=1">
 
@@ -74,7 +74,49 @@
             required
           />
 
-          <button type="submit" id="btn-buscar">Buscar</button>
+          <button type="submit" id="btn-buscar">
+            Enviar codigo pelo WhatsApp
+          </button>
+        </form>
+
+        <!-- Verificacao de identidade antes da consulta -->
+        <form
+          id="form-confirmacao-otp"
+          class="form-busca"
+          hidden
+        >
+          <div class="campo-verificacao-otp">
+            <label for="codigo-otp-cliente">
+              Codigo de verificacao
+            </label>
+
+            <input
+              type="text"
+              id="codigo-otp-cliente"
+              name="codigo_otp"
+              placeholder="Digite o codigo recebido"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              minlength="6"
+              required
+              disabled
+            />
+
+            <p id="ajuda-codigo-otp">
+              Digite o codigo de 6 digitos enviado
+              para o WhatsApp informado.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            id="btn-confirmar-otp"
+            disabled
+          >
+            Confirmar e consultar agendamentos
+          </button>
         </form>
 
         <div
@@ -486,10 +528,10 @@
       </div>
     </div>
 
-    <script src="./js/config.js?v=95"></script>
+    <script src="./js/config.js?v=97"></script>
     <script src="./js/api.js?v=95"></script>
     <script src="./js/bitsagenda-contraste.js?v=1"></script>
-<script src="./js/meus-agendamentos.js?v=103"></script>
+<script src="./js/meus-agendamentos.js?v=105"></script>
     <script src="./js/pwa.js?v=1"></script>
     <script src="./js/diagnostico.js?v=1"></script>
   </body>

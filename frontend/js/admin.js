@@ -1344,7 +1344,13 @@ function atualizarLinkPublico() {
 }
 
 function adminProntoParaRequisicao() {
-    return Boolean(tenantSlugLogado && tenantSlugLogado.trim());
+    return Boolean(
+        tenantSlugLogado
+        && tenantSlugLogado.trim()
+        && typeof existeSessaoLocal === 'function'
+        && existeSessaoLocal()
+        && obterTenantLogado() === tenantSlugLogado
+    );
 }
 
 
@@ -3660,12 +3666,14 @@ function renderizarAvisosAdmin(avisos) {
     const contador = document.getElementById("avisos-admin-contador");
     const lista = document.getElementById("avisos-admin-lista");
     const banner = document.getElementById("avisos-admin-banner");
+    const caixa = document.getElementById("avisos-admin-caixa");
 
     if (
         !flutuante
         || !contador
         || !lista
         || !banner
+        || !caixa
     ) {
         return;
     }
@@ -23071,6 +23079,16 @@ async function carregarDashboardComparativoFinanceiroAdmin() {
     }
 
     try {
+        const planoPermite =
+            await validarPlanoParaRelatorioFinanceiroAdmin();
+
+        if (!planoPermite) {
+            renderizarErroDashboardComparativoFinanceiroAdmin(
+                "Relatorios financeiros indisponiveis para este plano."
+            );
+            return;
+        }
+
         const periodoAnterior =
             obterPeriodoAnteriorComparativoFinanceiroAdmin(
                 inicio.value,

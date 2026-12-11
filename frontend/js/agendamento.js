@@ -1495,7 +1495,20 @@ async function buscarHorariosLivres() {
 
 // BITSAGENDA DADOS COMPROVANTE 22F19
 function criarDadosComprovantePublico(dadosApi) {
+    const acessoIndividual = dadosApi?.acesso_individual;
+
+    const credencialIndividual = (
+        typeof acessoIndividual?.credencial === "string"
+        && acessoIndividual.credencial.length > 0
+    )
+        ? acessoIndividual.credencial
+        : null;
+
     return {
+        codigo_publico: String(
+            dadosApi?.codigo_publico || ""
+        ),
+        credencial_individual: credencialIndividual,
         servico: String(reserva.servico?.nome || ""),
         profissional: String(reserva.profissional?.nome || ""),
         data: formatarDataResumoPublico(
@@ -1547,6 +1560,73 @@ function exibirComprovanteAgendamentoPublico(comprovante) {
 
     if (linkHistorico && linkExistente) {
         linkHistorico.href = linkExistente.href;
+
+        // A credencial permanece apenas no fechamento
+        // desta funcao, sem URL ou armazenamento persistente.
+        const credencial = comprovante.credencial_individual;
+        const codigo = comprovante.codigo_publico;
+
+        if (credencial && codigo) {
+            linkHistorico.textContent = (
+                "Consultar esta reserva"
+            );
+
+            linkHistorico.onclick = async function(event) {
+                event.preventDefault();
+
+                linkHistorico.setAttribute(
+                    "aria-busy",
+                    "true"
+                );
+
+                try {
+                    const resposta = await apiRequest(
+                        `/api/${encodeURIComponent(tenantSlug)}`
+                        + `/agendamentos/publico/`
+                        + `${encodeURIComponent(codigo)}`,
+                        {
+                            method: "GET",
+                            headers: {
+                                Authorization: `Bearer ${credencial}`
+                            }
+                        }
+                    );
+
+                    const agendamento = resposta?.agendamento;
+
+                    if (!agendamento) {
+                        throw new Error(
+                            "Agendamento nao encontrado."
+                        );
+                    }
+
+                    exibirMensagem(
+                        "Reserva localizada. "
+                        + `Status: ${agendamento.status || "confirmado"}. `
+                        + `Data: ${agendamento.data || "-"}. `
+                        + `Horario: ${agendamento.horario || "-"}.`,
+                        "sucesso"
+                    );
+
+                } catch (erro) {
+                    exibirMensagem(
+                        "Nao foi possivel consultar esta reserva. "
+                        + "O acesso pode ter expirado.",
+                        "erro"
+                    );
+
+                } finally {
+                    linkHistorico.removeAttribute(
+                        "aria-busy"
+                    );
+                }
+            };
+        } else {
+            linkHistorico.textContent = (
+                "Consultar meus agendamentos"
+            );
+            linkHistorico.onclick = null;
+        }
     }
 
     painel.hidden = false;

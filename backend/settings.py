@@ -138,6 +138,13 @@ class Settings(BaseSettings):
             if origem.strip()
         ]
 
+    # Credenciais temporarias de acesso individual.
+    # Nao reutilizar a chave OTP ou JWT.
+    cliente_final_confirmacao_base_url: str | None = None
+    cliente_final_recuperacao_base_url: str | None = None
+
+    cliente_acesso_individual_secret_key: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

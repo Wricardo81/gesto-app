@@ -1,5 +1,10 @@
 let tenantSlug = "";
 let telefoneAtual = "";
+let tokenVerificacaoCliente = null;
+let desafioVerificacaoCliente = null;
+let telefoneVerificacaoCliente = "";
+let solicitacaoOtpEmAndamento = false;
+let versaoAutenticacaoCliente = 0;
 let codigoSelecionadoParaCancelar = "";
 let codigoSelecionadoParaReagendar = "";
 let horarioSelecionadoParaReagendar = "";
@@ -795,6 +800,15 @@ function renderizarEstadoVazioCliente() {
 
 
 function renderizarAgendamentos(dados) {
+    const painelProtegido = document.getElementById(
+        "painel-resultados"
+    );
+
+    if (painelProtegido) {
+        painelProtegido.hidden = false;
+        painelProtegido.style.display = "";
+    }
+
     const resumo = document.getElementById(
         "resumo-agendamentos"
     );
@@ -1224,6 +1238,9 @@ async function enviarAvaliacaoCliente() {
             + `/avaliacao`,
             {
                 method: "POST",
+                headers: {
+                    Authorization: `Bearer ${tokenVerificacaoCliente}`,
+                },
                 body: {
                     telefone_cliente: telefoneAtual,
                     nota: notaSelecionadaAvaliacao,
@@ -1275,13 +1292,116 @@ async function enviarAvaliacaoCliente() {
 }
 
 
+function limparResultadosProtegidosCliente() {
+    agendamentosPorCodigo = new Map();
+
+    for (const id of [
+        "resumo-agendamentos",
+        "lista-agendamentos",
+        "proximo-agendamento",
+        "lista-proximos",
+        "lista-concluidos",
+        "lista-cancelados",
+    ]) {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            elemento.replaceChildren();
+        }
+    }
+
+    const painel = document.getElementById("painel-resultados");
+
+    if (painel) {
+        painel.classList.remove("visivel");
+        painel.hidden = true;
+        painel.style.display = "none";
+    }
+
+    const resumo = document.getElementById(
+        "resumo-agendamentos"
+    );
+
+    if (resumo) {
+        resumo.style.display = "none";
+    }
+}
+
+
+function limparAutenticacaoCliente() {
+    versaoAutenticacaoCliente += 1;
+    limparResultadosProtegidosCliente();
+    tokenVerificacaoCliente = null;
+    desafioVerificacaoCliente = null;
+    telefoneVerificacaoCliente = "";
+
+    const formulario = document.getElementById(
+        "form-confirmacao-otp"
+    );
+
+    const campo = document.getElementById(
+        "codigo-otp-cliente"
+    );
+
+    const botao = document.getElementById(
+        "btn-confirmar-otp"
+    );
+
+    if (formulario) {
+        formulario.hidden = true;
+    }
+
+    if (campo) {
+        campo.value = "";
+        campo.disabled = true;
+    }
+
+    if (botao) {
+        botao.disabled = true;
+    }
+}
+
+
+async function consultarAgendamentosAutenticados() {
+    if (
+        !tenantSlug
+        || !telefoneAtual
+        || !tokenVerificacaoCliente
+        || telefoneVerificacaoCliente !== telefoneAtual
+    ) {
+        throw new Error(
+            "Confirme seu telefone para consultar seus agendamentos."
+        );
+    }
+
+    const endpoint = (
+        `/api/${encodeURIComponent(tenantSlug)}`
+        + `/agendamentos/publico`
+        + `?telefone=${encodeURIComponent(telefoneAtual)}`
+    );
+
+    return apiRequest(endpoint, {
+        headers: {
+            Authorization: `Bearer ${tokenVerificacaoCliente}`,
+        },
+    });
+}
+
+
 async function buscarAgendamentos(event) {
     event.preventDefault();
 
+    if (solicitacaoOtpEmAndamento) {
+        return;
+    }
+
     limparMensagem();
 
-    const inputTelefone = document.getElementById("telefone-cliente");
-    const telefone = normalizarTelefone(inputTelefone.value);
+    const campoTelefone = document.getElementById(
+        "telefone-cliente"
+    );
+
+    const telefone = normalizarTelefone(campoTelefone.value);
 
     if (!telefone) {
         exibirMensagem(
@@ -1291,6 +1411,10 @@ async function buscarAgendamentos(event) {
         return;
     }
 
+    limparAutenticacaoCliente();
+
+    const versaoSolicitacao = versaoAutenticacaoCliente;
+
     telefoneAtual = telefone;
 
     localStorage.setItem(
@@ -1299,27 +1423,227 @@ async function buscarAgendamentos(event) {
     );
 
     const botao = document.getElementById("btn-buscar");
+
+    solicitacaoOtpEmAndamento = true;
     botao.disabled = true;
-    botao.textContent = "Buscando...";
+    botao.textContent = "Enviando código...";
 
     try {
-        const dados = await apiRequest(
-            `/api/${tenantSlug}/agendamentos/publico?telefone=${telefoneAtual}`
+        const resposta = await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/cliente/verificacao/solicitar`,
+            {
+                method: "POST",
+                body: {
+                    telefone: telefoneAtual,
+                },
+            }
         );
 
-        renderizarAgendamentos(dados);
+        if (
+            !resposta
+            || typeof resposta.desafio_id !== "string"
+            || !resposta.desafio_id
+        ) {
+            throw new Error(
+                "Não foi possível iniciar a verificação."
+            );
+        }
 
-    } catch (erro) {
-        console.error(erro);
+        if (
+            versaoSolicitacao !== versaoAutenticacaoCliente
+            || normalizarTelefone(campoTelefone.value) !== telefone
+        ) {
+            return;
+        }
+
+        desafioVerificacaoCliente = resposta.desafio_id;
+        telefoneVerificacaoCliente = telefone;
+
+        const formulario = document.getElementById(
+            "form-confirmacao-otp"
+        );
+
+        const campoCodigo = document.getElementById(
+            "codigo-otp-cliente"
+        );
+
+        const botaoConfirmar = document.getElementById(
+            "btn-confirmar-otp"
+        );
+
+        formulario.hidden = false;
+        campoCodigo.disabled = false;
+        botaoConfirmar.disabled = false;
+
+        campoCodigo.focus();
 
         exibirMensagem(
-            erro.message || "Não foi possível buscar seus agendamentos.",
+            "Código solicitado. Confira seu WhatsApp e informe os seis dígitos."
+        );
+
+    } catch (erro) {
+        console.error(
+            "Falha ao solicitar verificação:",
+            erro?.status || "indisponível"
+        );
+
+        exibirMensagem(
+            erro.status === 429
+                ? "Aguarde antes de solicitar outro código."
+                : "Não foi possível solicitar o código. Tente novamente.",
             "erro"
         );
 
     } finally {
+        solicitacaoOtpEmAndamento = false;
         botao.disabled = false;
-        botao.textContent = "Buscar";
+        botao.textContent = "Enviar código pelo WhatsApp";
+    }
+}
+
+
+async function confirmarCodigoOtpCliente(event) {
+    event.preventDefault();
+
+    if (
+        !desafioVerificacaoCliente
+        || !telefoneVerificacaoCliente
+    ) {
+        exibirMensagem(
+            "Solicite um novo código de verificação.",
+            "erro"
+        );
+        return;
+    }
+
+    const telefoneInformado = normalizarTelefone(
+        document.getElementById("telefone-cliente").value
+    );
+
+    if (telefoneInformado !== telefoneVerificacaoCliente) {
+        limparAutenticacaoCliente();
+        exibirMensagem(
+            "O telefone foi alterado. Solicite outro código.",
+            "erro"
+        );
+        return;
+    }
+
+    const campoCodigo = document.getElementById(
+        "codigo-otp-cliente"
+    );
+
+    const codigo = campoCodigo.value.trim();
+
+    if (!/^[0-9]{6}$/.test(codigo)) {
+        exibirMensagem(
+            "Informe os seis dígitos do código.",
+            "erro"
+        );
+        return;
+    }
+
+    const botao = document.getElementById(
+        "btn-confirmar-otp"
+    );
+
+    const versaoConfirmacao = versaoAutenticacaoCliente;
+    const telefoneConfirmacao = telefoneVerificacaoCliente;
+    const desafioConfirmacao = desafioVerificacaoCliente;
+
+    botao.disabled = true;
+    botao.textContent = "Verificando...";
+
+    try {
+        const resposta = await apiRequest(
+            `/api/${encodeURIComponent(tenantSlug)}`
+            + `/cliente/verificacao/confirmar`,
+            {
+                method: "POST",
+                body: {
+                    telefone: telefoneConfirmacao,
+                    desafio_id: desafioConfirmacao,
+                    codigo,
+                },
+            }
+        );
+
+        if (
+            !resposta
+            || typeof resposta.token !== "string"
+            || !resposta.token
+        ) {
+            throw new Error("Sessão de verificação inválida.");
+        }
+
+        if (
+            versaoConfirmacao !== versaoAutenticacaoCliente
+            || normalizarTelefone(
+                document.getElementById("telefone-cliente").value
+            ) !== telefoneConfirmacao
+        ) {
+            return;
+        }
+
+        tokenVerificacaoCliente = resposta.token;
+        telefoneAtual = telefoneConfirmacao;
+        desafioVerificacaoCliente = null;
+
+        campoCodigo.value = "";
+
+        const dados = await consultarAgendamentosAutenticados();
+
+        if (
+            versaoConfirmacao !== versaoAutenticacaoCliente
+            || normalizarTelefone(
+                document.getElementById("telefone-cliente").value
+            ) !== telefoneConfirmacao
+        ) {
+            return;
+        }
+
+        renderizarAgendamentos(dados);
+
+        document.getElementById(
+            "form-confirmacao-otp"
+        ).hidden = true;
+
+        exibirMensagem(
+            "Telefone confirmado. Seus agendamentos estão disponíveis."
+        );
+
+    } catch (erro) {
+        if (versaoConfirmacao !== versaoAutenticacaoCliente) {
+            return;
+        }
+
+        console.error(
+            "Falha na confirmação OTP:",
+            erro?.status || "indisponível"
+        );
+
+        if (erro.status === 401 || erro.status === 403) {
+            limparAutenticacaoCliente();
+            exibirMensagem(
+                "Sua verificação expirou. Solicite um novo código.",
+                "erro"
+            );
+            return;
+        }
+
+        exibirMensagem(
+            erro.status === 400
+                ? "Código inválido ou expirado. Confira e tente novamente."
+                : "Não foi possível confirmar e consultar os agendamentos.",
+            "erro"
+        );
+
+    } finally {
+        if (versaoConfirmacao === versaoAutenticacaoCliente) {
+            botao.disabled = false;
+            botao.textContent = "Confirmar e consultar agendamentos";
+        }
     }
 }
 
@@ -1733,7 +2057,11 @@ async function buscarHorariosReagendamento() {
             + `${encodeURIComponent(codigoSelecionadoParaReagendar)}`
             + `/horarios-reagendamento`
             + `?telefone=${encodeURIComponent(telefoneAtual)}`
-            + `&data=${encodeURIComponent(data)}`
+            + `&data=${encodeURIComponent(data)}`, {
+                headers: {
+                    Authorization: `Bearer ${tokenVerificacaoCliente}`,
+                },
+            }
         );
 
         renderizarHorariosReagendamento(
@@ -1832,6 +2160,9 @@ async function confirmarReagendamentoCliente() {
             + `/reagendar`,
             {
                 method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${tokenVerificacaoCliente}`,
+                },
                 body: {
                     telefone_cliente:
                         telefoneAtual,
@@ -1849,11 +2180,7 @@ async function confirmarReagendamentoCliente() {
 
         fecharModalReagendamento();
 
-        const dados = await apiRequest(
-            `/api/${encodeURIComponent(tenantSlug)}`
-            + `/agendamentos/publico`
-            + `?telefone=${encodeURIComponent(telefoneAtual)}`
-        );
+        const dados = await consultarAgendamentosAutenticados();
 
         renderizarAgendamentos(
             dados
@@ -1939,6 +2266,9 @@ async function confirmarPresencaCliente(
             + `/confirmar-presenca`,
             {
                 method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${tokenVerificacaoCliente}`,
+                },
                 body: {
                     telefone_cliente:
                         telefoneAtual,
@@ -1946,11 +2276,7 @@ async function confirmarPresencaCliente(
             }
         );
 
-        const dados = await apiRequest(
-            `/api/${encodeURIComponent(tenantSlug)}`
-            + `/agendamentos/publico`
-            + `?telefone=${encodeURIComponent(telefoneAtual)}`
-        );
+        const dados = await consultarAgendamentosAutenticados();
 
         renderizarAgendamentos(
             dados
@@ -2032,6 +2358,9 @@ async function confirmarCancelamentoCliente() {
             `/api/${tenantSlug}/agendamentos/publico/${codigoSelecionadoParaCancelar}/cancelar`,
             {
                 method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${tokenVerificacaoCliente}`,
+                },
                 body: {
                     telefone_cliente: telefoneAtual,
                     motivo_cancelamento: motivo || "Cancelado pelo cliente",
@@ -2046,9 +2375,7 @@ async function confirmarCancelamentoCliente() {
             "sucesso"
         );
 
-        const dados = await apiRequest(
-            `/api/${tenantSlug}/agendamentos/publico?telefone=${telefoneAtual}`
-        );
+        const dados = await consultarAgendamentosAutenticados();
 
         renderizarAgendamentos(dados);
 
@@ -2130,6 +2457,13 @@ function inicializarPagina() {
             buscarAgendamentos
         );
 
+    document
+        .getElementById("form-confirmacao-otp")
+        .addEventListener(
+            "submit",
+            confirmarCodigoOtpCliente
+        );
+
 
     const inputDataReagendamento = (
         document.getElementById(
@@ -2143,6 +2477,26 @@ function inicializarPagina() {
             buscarHorariosReagendamento
         );
     }
+
+    document
+        .getElementById("telefone-cliente")
+        .addEventListener("input", () => {
+            const telefoneInformado = normalizarTelefone(
+                document.getElementById("telefone-cliente").value
+            );
+
+            if (
+                telefoneVerificacaoCliente
+                && telefoneInformado !== telefoneVerificacaoCliente
+            ) {
+                limparAutenticacaoCliente();
+            } else if (
+                tokenVerificacaoCliente
+                && telefoneInformado !== telefoneAtual
+            ) {
+                limparAutenticacaoCliente();
+            }
+        });
 
     configurarAcessibilidadeReagendamento();
 

@@ -1,70 +1,89 @@
-# Deploy do Backend — Gesto App
+# Deploy do Backend — BitsAgenda
 
-## Serviço
+## Aplicacao
 
-Backend FastAPI.
+Framework: FastAPI
 
-## Diretório raiz do backend
-
+Diretorio raiz:
 backend
 
-## Comando de instalação
-
+Instalacao:
 pip install -r requirements.txt
 
-## Comando de start em produção
-
+Inicializacao:
 uvicorn main:app --host 0.0.0.0 --port $PORT
 
-## Health check
-
+Health check:
 /health
 
-## Variáveis de ambiente obrigatórias
+## Requisitos de producao
 
+O backend do BitsAgenda deve utilizar PostgreSQL em producao.
+
+SQLite e permitido apenas em desenvolvimento e testes locais.
+
+Variaveis principais:
+
+APP_ENV=production
 DATABASE_URL=
+DATABASE_DIRECT_URL=
 JWT_SECRET_KEY=
 CORS_ORIGINS=
 BACKEND_PUBLIC_URL=
 FRONTEND_PUBLIC_URL=
-APP_ENV=production
-
+FRONTEND_BASE_URL=
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_STORAGE_BUCKET=branding
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:contato@engenhariadebits.com.br
 
-MERCADO_PAGO_ACCESS_TOKEN=
-MERCADO_PAGO_WEBHOOK_SECRET=
-MERCADO_PAGO_NOTIFICATION_URL=
+Consulte backend/.env.example para a lista completa.
 
-TRIAL_DIAS_PADRAO=7
-TRIAL_LIMITE_AGENDAMENTOS=30
+## Banco de dados
 
-## Observações
+Antes de iniciar a aplicacao em uma nova infraestrutura:
 
-- Nunca enviar backend/.env para o GitHub.
-- Em produção, usar HTTPS.
-- Em produção, CORS_ORIGINS deve apontar para a URL real do frontend.
-- Em produção, BACKEND_PUBLIC_URL deve apontar para a URL pública da API.
-- Em produção, FRONTEND_PUBLIC_URL deve apontar para a URL pública do frontend.
-- Webhooks de Stripe e Mercado Pago devem apontar para a URL pública do backend.
+alembic upgrade head
 
-## CORS em produção
+Em producao, a aplicacao recusa inicializacao com SQLite.
 
-Quando o frontend estiver publicado, atualizar CORS_ORIGINS no backend.
+## Storage
 
-Exemplo:
+Uploads de branding devem utilizar Supabase Storage em producao.
 
-CORS_ORIGINS=https://app.seudominio.com,https://seudominio.com
+O fallback local em uploads/ fica restrito a desenvolvimento e testes.
 
-Se usar subdomínio para API:
+## URLs planejadas
 
-BACKEND_PUBLIC_URL=https://api.seudominio.com
-FRONTEND_PUBLIC_URL=https://app.seudominio.com
+https://bitsagenda.com.br
+https://app.bitsagenda.com.br
+https://api.bitsagenda.com.br
 
-## URL pública atual do backend
+As URLs definitivas so devem ser configuradas depois que os servicos estiverem publicados e validados.
 
-https://gesto-app.onrender.com
+## CORS
 
-## URL pública atual do frontend
+CORS_ORIGINS deve conter apenas origens autorizadas em producao.
 
-https://pontocomum.netlify.app
+Exemplo futuro:
+
+https://bitsagenda.com.br,https://app.bitsagenda.com.br
+
+## Checklist
+
+- PostgreSQL configurado
+- Alembic atualizado
+- APP_ENV=production
+- JWT configurado
+- Supabase Storage configurado
+- CORS configurado
+- URLs publicas configuradas
+- Stripe configurado
+- Webhooks configurados
+- VAPID configurado
+- /health respondendo
+- testes automatizados verdes

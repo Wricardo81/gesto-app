@@ -1,68 +1,105 @@
-# Deploy do Frontend — Gesto App
+# Deploy do Frontend — BitsAgenda
 
-## Tipo de frontend
+## Aplicacao
 
-Frontend estático com HTML, CSS e JavaScript puro.
+O frontend atual do BitsAgenda e composto por HTML, CSS e JavaScript estaticos.
 
-## Pasta pública
+Diretorio publicado:
+frontend/
 
-frontend
+Pagina principal:
+frontend/index.html
 
-## Arquivo principal
+Principais interfaces:
 
 index.html
+cadastro.html
+admin.html
+agendamento.html
+meus-agendamentos.html
+saas.html
 
-## Páginas principais
+## Configuracao da API
 
-- index.html
-- saas.html
-- admin.html
-- agendamento.html
-- meus-agendamentos.html
-
-## Configuração da API
-
-A URL da API é definida em:
+A URL da API e definida em:
 
 frontend/js/config.js
 
-Local:
+Em desenvolvimento:
 
-API_BASE_URL=http://127.0.0.1:8000
+http://127.0.0.1:8010
 
-Produção:
+Em producao, a URL sera alterada somente depois que o novo backend estiver publicado e validado.
 
-API_BASE_URL=https://api.seudominio.com
+Destino planejado:
 
-## Antes do deploy
+https://api.bitsagenda.com.br
 
-Atualizar em frontend/js/config.js:
+Nao altere a URL de producao antes que o novo backend esteja operacional.
 
-API_BASE_URL=https://api.seudominio.com
-FRONTEND_BASE_URL=https://app.seudominio.com
-AMBIENTE=production
+## Dominios planejados
 
-## Hospedagem recomendada
+https://bitsagenda.com.br
+https://app.bitsagenda.com.br
 
-Pode ser publicado em:
+Separacao planejada:
 
-- Netlify
-- Vercel
-- Render Static Site
-- Cloudflare Pages
-- Hospedagem comum com arquivos estáticos
+bitsagenda.com.br
+Marketing, SEO e aquisicao.
 
-## Atenção
+app.bitsagenda.com.br
+Aplicacao, login e paineis.
 
-- Não colocar chaves secretas no frontend.
-- Stripe Secret Key e Mercado Pago Access Token ficam somente no backend.
-- O frontend pode conter apenas URLs públicas.
-- O backend precisa liberar o domínio do frontend em CORS_ORIGINS.
+## Hospedagem
 
-## Backend produção
+O frontend pode ser publicado em CDN ou plataforma de frontend estatico.
 
-https://gesto-app.onrender.com
+A escolha definitiva deve considerar:
 
-## Frontend produção
+- HTTPS automatico
+- dominio personalizado
+- CDN
+- cache
+- disponibilidade
+- deploy via Git
+- baixo custo
+- boa latencia no Brasil
 
-https://pontocomum.netlify.app
+## PWA
+
+Antes da publicacao definitiva validar:
+
+- manifests
+- service worker
+- icones
+- instalacao
+- modo offline
+- URLs absolutas
+- cache
+- atualizacao de versao
+
+## SEO
+
+As paginas publicas devem ter:
+
+- title
+- meta description
+- canonical
+- Open Graph
+- robots.txt
+- sitemap.xml
+- structured data quando aplicavel
+
+## Checklist
+
+- novo backend publicado
+- API validada
+- frontend/js/config.js atualizado
+- dominio configurado
+- HTTPS ativo
+- CORS liberado no backend
+- manifests validados
+- service worker validado
+- paginas publicas testadas
+- Search Console configurado
+- analytics e consentimento LGPD configurados

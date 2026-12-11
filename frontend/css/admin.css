@@ -22856,3 +22856,25 @@ td:nth-child(6) {
     min-height: 42px;
   }
 }
+
+
+/* =========================================================
+   BIT SAG ENDA - MENU MOBILE UNIFICADO - ETAPA 728
+
+   Usa o botao existente "Menu do painel".
+   Evita o segundo botao flutuante sobre o conteudo.
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    body .btn-abrir-sidebar-admin,
+    body.admin-sidebar-retraida .btn-abrir-sidebar-admin {
+        display: none !important;
+    }
+
+    #painel-principal .btn-menu-mobile {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+}
